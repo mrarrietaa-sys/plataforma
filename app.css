@@ -11622,3 +11622,8 @@ html body .kd-hero h2{font-size:24px!important;margin:4px 0!important}
 }
 /* v823 · entrada (PC): cuadros Adultos / Niños y jóvenes más compactos */
 @media(min-width:900px){html body .ld-path{max-width:480px!important;gap:10px!important}html body .ld-pc2{padding:8px 12px!important}html body .ld-pc2 .ic{width:38px!important;height:38px!important}html body .ld-pc2 .ic svg{width:26px!important;height:26px!important}}
+/* v824 · reservar con profe: 6 días centrados · «RECOMENDADO» en verde · foto del módulo actual visible */
+html body .vw-days{grid-template-columns:repeat(6,1fr)!important}
+html body .vb-m.cur{background-color:#F4F7FC!important;background-image:none}
+html body .vb-m.cur.vb-mi{background:var(--mi) center/cover no-repeat!important}
+html body .vb-c2b .vb-rec{background:#16a34a!important;color:#fff!important;border:0!important}
