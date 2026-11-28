@@ -11584,3 +11584,41 @@ html body .zd-k,html body .zd-tx p,
 html body .md3-hx2 .md3-k,html body .md3-hx2 .md3-hs,html body .md3-hx2 .md3-hm,
 html body .t2-cx .t2-k,html body .t2-cx p{color:#fff!important}
 html body .card.db-hero .db-hero-tx .db-sub,html body .card.db-hero .db-hero-tx .ad-k,html body .card.db-hero .ad-pct,html body .card.db-hero .ad-lnk{color:#fff!important}
+/* v823 · estrellas amarillas en toda la plataforma (calificaciones, opiniones y lecciones) */
+html body .st5 i.on,html body .vf-st,html body .as-stars i.on,html body .t2-st i.on,html body .t2-pgh .t2-st i.on,html body .t2r-stars i.on,html body .zd-stars i.on,html body .g1-stars i,html body .g5b-stars i.on,html body .vk-stars{color:#F5B301!important}
+html body .as-stars i{color:#D6DEEA}html body .as-stars{color:#0B2A5B}
+html body .srv-stars button.on svg,html body .srv-st5 svg{fill:#F5B301!important;filter:drop-shadow(0 3px 6px rgba(245,179,1,.35))!important}
+/* v823 · opiniones: las estrellas en su propia línea */
+.ld-rev .st5{display:block;margin-bottom:4px}
+/* v823 · reservar: lista de profes con nombre y estrellas arriba, día y hora abajo · «disponible» en verde */
+html body .vf-tc2{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-items:center}
+html body .vf-tc2 .vf-av{grid-row:1/3}
+html body .vf-tc2 .vf-ti{grid-column:2;grid-row:1;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+html body .vf-tc2 .vf-ti .vf-badge{flex-basis:100%}
+html body .vf-tc2 .vf-ti b{white-space:normal!important;overflow:visible!important}
+html body .vf-tc2 .vf-h{grid-column:2;grid-row:2;justify-self:start}
+html body .vf-tc2 .vf-chev{grid-column:3;grid-row:1/3;display:block!important}
+html body .vf-ok,html body .vf-right .vf-ok{color:#16a34a!important}
+/* v823 · niños · paso 3: cuadro completo con borde rojo */
+html body .vb-kc{background:#fff!important;margin-bottom:16px!important}
+/* v823 · jóvenes: sin contadores (lecciones, días, frases) */
+html body .tn-hero .tn-k{display:none!important}
+/* v823 · celular: inicio de jóvenes y niños completo a la vista */
+@media(max-width:560px){
+html body .card.pt-nc.empty{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;padding:10px 12px!important}
+html body .pt-nc.empty .pt-nc-d{width:50px!important;height:50px!important;min-width:0!important;padding:0!important;border-radius:12px!important}
+html body .pt-nc.empty .pt-nc-d b{font-size:19px!important}html body .pt-nc.empty .pt-nc-d small{font-size:8.5px!important}
+html body .pt-nc.empty .pt-nc-l,html body .pt-nc.empty .pt-nc-t p{display:none!important}
+html body .pt-nc.empty h3{font-size:14px!important;margin:0!important;line-height:1.2!important}
+html body .pt-nc.empty .pt-nc-b{grid-column:auto!important;margin:0!important;width:auto!important}
+html body .pt-nc.empty .pt-nc-b .btn{width:auto!important;padding:9px 12px!important;font-size:13px!important;margin:0!important;white-space:nowrap}
+html body .pt-nc.empty .pt-nc-b .btn svg,html body .pt-nc.empty .pt-nc-b .btn .mri{display:none!important}
+html body .card.tn-hero{padding:16px 16px 14px!important;min-height:0!important}
+html body .tn-hero h2{font-size:24px!important;margin:4px 0!important}
+html body .tn-hero .tn-htx p{font-size:13.5px!important;margin:0 0 10px!important}
+html body .tn-hero .tn-hb{margin-top:0!important;gap:8px!important}
+html body .card.kd-hero{padding:14px 16px!important;min-height:0!important}
+html body .kd-hero h2{font-size:24px!important;margin:4px 0!important}
+}
+/* v823 · entrada (PC): cuadros Adultos / Niños y jóvenes más compactos */
+@media(min-width:900px){html body .ld-path{max-width:480px!important;gap:10px!important}html body .ld-pc2{padding:8px 12px!important}html body .ld-pc2 .ic{width:38px!important;height:38px!important}html body .ld-pc2 .ic svg{width:26px!important;height:26px!important}}

@@ -45,9 +45,9 @@
     const STL = (t) => t && t.stars ? `<span class="vf-st">★ ${String(t.stars).replace('.', ',')}</span><span class="vf-op"> · ${+t.nrev || 1} ${(+t.nrev || 1) === 1 ? 'opinión' : 'opiniones'}</span>` : t && t.nuevo ? '<span class="vf-new">PROFE NUEVO</span>' : '';
     const ROT = (id) => { const k = String(id) + '|' + P.todayISO() + '|' + String(FK.code || ''); let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return ((h >>> 0) % 1000) / 1000; };
     const PIC = (t) => { const u = t.photo || (window.MRPROFPIC && MRPROFPIC(t.name)); return u ? `<img src="${esc(u)}" alt="">` : `<span class="vf-ini">${esc((t.name || '?').split(' ').map(x => x[0]).slice(0, 2).join(''))}</span>`; };
-    const BKD = () => { const ISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const days = []; for (let k = 1; days.length < 7 && k <= 20; k++) { const d = new Date(); d.setDate(d.getDate() + k); const s = ISO(d); if (!(window.MRFEST ? MRFEST.isOff(s) : d.getDay() === 0) && !(r.credits && r.credits.free && s > String(r.credits.cycleEnd).slice(0, 10))) days.push(s); } return days; };
+    const BKD = () => { const ISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const days = []; for (let k = 1; days.length < 6 && k <= 20; k++) { const d = new Date(); d.setDate(d.getDate() + k); const s = ISO(d); if (!(window.MRFEST ? MRFEST.isOff(s) : d.getDay() === 0) && !(r.credits && r.credits.free && s > String(r.credits.cycleEnd).slice(0, 10))) days.push(s); } return days; };
     const CAP = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
-    /* v813 · los horarios de UN profe: sus 7 días de reserva (con cuántas horas libres tiene cada uno) y sus horas por mañana, tarde y noche */
+    /* v813 · los horarios de UN profe: sus 6 días de reserva (con cuántas horas libres tiene cada uno) y sus horas por mañana, tarde y noche */
     function weekView() {
       const days = BKD(), cnt = (d) => T.slots.filter(x => x.date === d).length;
       if (!D || !cnt(D)) D = days.find(d => cnt(d)) || T.slots[0] && T.slots[0].date;
@@ -165,14 +165,14 @@
         const other = $('#vb-topic', b).value.trim(); const topic = TP === 'p' ? (() => { const W = WKF(MS), TT2 = TOPICS[MS] || tops; return `El profe elige el tema · Módulo ${MS} · ` + (W.length ? 'Por reforzar: ' + W.map(x => `Tema ${x.i + 1} ${TT2[x.i][0]} ${x.pc}%`).join('; ') : 'Estudiante nuevo: primeros temas del módulo'); })() : TP === 'o' ? (other ? 'Otro tema: ' + other : 'Otro tema') : TP != null ? `Módulo ${MS} · Tema ${TP + 1}: ${(TOPICS[MS] || tops)[TP][0]} (${(TOPICS[MS] || tops)[TP][1]})` : '';
         const res = await MRAC.call('vipBook', { code: FK.code, slotId: S.id, topic, fcode: FK.fcode }); if (res.ok || res.err === 'taken' || res.err === 'clash' || res.err === 'no_credits') cm.remove();
         if (res.ok) { m.remove(); FK.done(res, T, S); }
-        else { M.toast({ taken: 'Ese espacio acaba de ser reservado. Elige otro 🙏', clash: 'Ya tiene una clase a esa hora. Elige otro horario.', window: r.credits && r.credits.free ? 'Tu clase gratis debe quedar dentro de tu acceso gratis. Elige otro día.' : 'Las clases se reservan desde el día siguiente y durante los próximos 7 días de clase.', no_credits: r.credits && r.credits.free ? 'Ya reservaste tu clase gratis.' : 'Ya reservaste todas tus clases de este periodo.', fc_late: 'El tiempo para reservar tu clase gratis ya pasó.', fc_soon: 'Ese horario ya está muy cerca para una clase gratis. Elige uno más adelante.', holiday: 'Ese día es domingo o festivo en Colombia: no hay clases. Elige otro día 🙏', too_late: 'Ese espacio ya no se puede reservar (muy pronto).' }[res.err] || 'No se pudo reservar. Inténtalo de nuevo.');
+        else { M.toast({ taken: 'Ese espacio acaba de ser reservado. Elige otro 🙏', clash: 'Ya tiene una clase a esa hora. Elige otro horario.', window: r.credits && r.credits.free ? 'Tu clase gratis debe quedar dentro de tu acceso gratis. Elige otro día.' : 'Las clases se reservan desde el día siguiente y durante los próximos 6 días de clase.', no_credits: r.credits && r.credits.free ? 'Ya reservaste tu clase gratis.' : 'Ya reservaste todas tus clases de este periodo.', fc_late: 'El tiempo para reservar tu clase gratis ya pasó.', fc_soon: 'Ese horario ya está muy cerca para una clase gratis. Elige uno más adelante.', holiday: 'Ese día es domingo o festivo en Colombia: no hay clases. Elige otro día 🙏', too_late: 'Ese espacio ya no se puede reservar (muy pronto).' }[res.err] || 'No se pudo reservar. Inténtalo de nuevo.');
           if (res.err === 'taken') { const rr = await MRAC.call('vipOptions', { code: FK.code }); if (rr.ok) { r.teachers = rr.teachers; T = r.teachers.find(t => t.id === T.id) || null; S = null; D = null; CONF = false; } step(); } else { ok.disabled = false; ok.textContent = 'Reintentar'; } } };
     };
     /* 🔎 buscador por hora: el estudiante dice cuándo y la plataforma busca con quién */
     function finder() {
       const all = []; r.teachers.forEach(t => t.slots.forEach(x => all.push(Object.assign({ t }, x))));
       const ISO = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      const days = []; for (let k = 1; days.length < 7 && k <= 20; k++) { const d = new Date(); d.setDate(d.getDate() + k); const s = ISO(d); if (!(window.MRFEST ? MRFEST.isOff(s) : d.getDay() === 0) && !(r.credits && r.credits.free && s > String(r.credits.cycleEnd).slice(0, 10))) days.push(s); } // 🎁 v603: la clase gratis, dentro de su acceso · v590: 5 días de clase (sin domingos ni festivos)
+      const days = []; for (let k = 1; days.length < 6 && k <= 20; k++) { const d = new Date(); d.setDate(d.getDate() + k); const s = ISO(d); if (!(window.MRFEST ? MRFEST.isOff(s) : d.getDay() === 0) && !(r.credits && r.credits.free && s > String(r.credits.cycleEnd).slice(0, 10))) days.push(s); } // 🎁 v603: la clase gratis, dentro de su acceso · v590: 5 días de clase (sin domingos ni festivos)
       const dow = (s) => new Date(s + 'T12:00:00').getDay(), endH = (s) => s && dow(s) === 6 ? 16 : 20;
       const hrs = []; for (let hh = 7; hh <= 20; hh++) hrs.push(String(hh).padStart(2, '0') + ':00');
       const hOf = (t) => String(t).slice(0, 2), okH = (s, h) => !s || s === 'any' ? +h.slice(0, 2) <= 20 : +h.slice(0, 2) <= endH(s);
@@ -252,7 +252,7 @@
 
   function rules() {
     const mm = M.modal(`<h3>Antes de reservar la clase de ${esc(FK.name)}</h3><ul class="lv-rules">
-        <li><span>📅</span><div><b>¿Cuándo se puede reservar?</b> Desde <b>mañana</b> y durante los <b>próximos 7 días de clase</b> (sin domingos ni festivos). Para hoy no se puede reservar.</div></li>
+        <li><span>📅</span><div><b>¿Cuándo se puede reservar?</b> Desde <b>mañana</b> y durante los <b>próximos 6 días de clase</b> (sin domingos ni festivos). Para hoy no se puede reservar.</div></li>
         <li><span>✅</span><div><b>¿Se puede cancelar?</b> Sí, gratis hasta <b>12 horas antes</b> de la clase. La clase vuelve al saldo de ${esc(FK.name)}.</div></li>
         <li><span>⚠️</span><div><b>Si se cancela con menos de 12 horas o ${esc(FK.name)} no se conecta,</b> la clase se descuenta de su plan.</div></li>
         <li><span>⏱️</span><div>Cada clase dura <b>50 minutos</b>.</div></li></ul><button class="btn k block lg" id="vb-go">Entendido, reservar →</button>`, { x: true });
