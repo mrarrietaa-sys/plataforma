@@ -289,7 +289,7 @@
         const lbl = !un ? `${SVL}Bloqueado` : all ? (rev ? 'Repasar otra vez' : 'Repasar') : rev ? (nd ? 'Seguir repasando' : 'Repasar') : started ? (N > 1 ? `Continuar<em class="t2-gbn"> · Lección ${tgt.part}</em>` : 'Continuar') : 'Empezar';
         const nxt = t.parts.some(p => p.id === curId), cls = !un ? 'lk' : all ? 'rv' : started ? 'go' : nxt ? 'nw' : 'sf'; /* rojo solo en el tema que sigue */
         const b = h(`<button class="t2-gb t2r-go ${cls}" title="${esc(lbl.replace(/<[^>]+>/g, ''))}" aria-label="${esc(lbl.replace(/<[^>]+>/g, ''))}">${!un ? SVL : all ? '<b>↻</b>' : arr}</button>`);
-        b.onclick = (e) => { e.stopPropagation(); un ? route('class', tgt.id) : lockGate(t.n); };
+        b.onclick = (e) => { e.stopPropagation(); if (!un) return lockGate(t.n); if (all && N > 1) return pickRev(t); route('class', tgt.id); }; /* v829: en un tema completado, el estudiante elige qué lección repasar */
         const stH = stv ? `<span class="t2r-stars">${[1, 2, 3].map(i => `<i class="${i <= stv ? 'on' : ''}">★</i>`).join('')}</span>` : '';
         $('.t2-ls', card).innerHTML = `<span class="t2r-st">${all ? `${ok}<b>${rev ? 'Repasado' : 'Completado'}</b>` : !un ? `${SVL}<b>Bloqueado</b>` : `<b>${nd} de ${N}</b>&nbsp;${N === 1 ? 'lección' : 'lecciones'}`}</span><span class="t2-bar">${segs}</span>${stH}`;
         card.appendChild(b); card.onclick = () => b.click(); card.setAttribute('role', 'button');
@@ -1464,6 +1464,13 @@
         line.classList.add(ok ? 'right' : 'wrong'); bar.remove(); res(ok);
       };
     });
+  }
+
+  /* v829 · Repasar: el estudiante elige la lección (Lección 1 / Lección 2) */
+  function pickRev(t) {
+    const st = (id) => { const v = M.partStars(id) || 0; return `<span class="rvp-st">${[1, 2, 3].map(i => `<i class="${i <= v ? 'on' : ''}">★</i>`).join('')}</span>`; };
+    const m = M.modal(`<div class="rvp-h"><h3>¿Qué lección quieres repasar?</h3><p class="muted">${esc(t.title)}</p></div><div class="rvp">${t.parts.map((p, k) => `<button type="button" class="rvp-b" data-id="${esc(p.id)}"><span><b>Lección ${k + 1}</b>${st(p.id)}</span><span class="rvp-go">Repasar →</span></button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn w" id="rvx">Cancelar</button></div>`);
+    $$('.rvp-b', m).forEach(b => b.onclick = () => { m.remove(); route('class', b.dataset.id); }); $('#rvx', m).onclick = () => m.remove();
   }
 
   /* ---------- HOMEWORK (writing with automatic feedback) ---------- */

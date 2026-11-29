@@ -11736,3 +11736,21 @@ html body .m4b-sl b span.slw-w>.m4b-pl{width:30px;height:30px;min-width:30px;mar
 .wt9-ghost{position:fixed;z-index:9999;pointer-events:none;margin:0!important;transform:rotate(-3deg) scale(1.06);box-shadow:0 12px 26px rgba(11,42,91,.28);background:#fff;opacity:1!important}
 .wt9-caret{display:inline-block;width:3px;height:40px;border-radius:2px;background:#E3242B;align-self:center;flex:none}
 .wt9-slot.drop{border-color:#1D4A9A!important;background:#EEF3FB!important}
+/* v829 · «Escuchar» de la regla en azul (no abusar del rojo) */
+html body .ml10-au{background:#1D4A9A;color:#fff}
+html body .ml10-au .mri{color:#fff}
+/* v829 · feedback corto centrado (ej. «¡Orden perfecto!») */
+html body .as-fbk{justify-content:center;text-align:center}
+/* v829 · lectura módulo 4: botón en pausa */
+html body .m4l9 .m4l-pl.ps{background:#0B2A5B;color:#fff}
+/* v829 · elegir qué lección repasar */
+.rvp{display:grid;gap:10px;margin-top:12px}
+.rvp-b{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1.5px solid #DCE4F0;background:#fff;border-radius:14px;padding:12px 14px;font:inherit;color:#0B2A5B;cursor:pointer;text-align:left}
+.rvp-b b{font:800 16px Poppins,sans-serif}.rvp-b small{display:block;color:#64748b;font-size:13px;margin-top:2px}
+.rvp-b .rvp-st{margin-left:8px}.rvp-b .rvp-st i{font-style:normal;color:#CBD5E1;font-size:15px}.rvp-b .rvp-st i.on{color:#F5B301}
+.rvp-b .rvp-go{flex:none;background:#0B2A5B;color:#fff;border-radius:10px;padding:7px 12px;font:700 13px Poppins,sans-serif}
+.rvp-h{text-align:center}.rvp-h h3{margin:0 0 4px}.rvp-h p{margin:0}
+/* v829 · tarjetas de módulos (reserva): foto completa con bordes redondeados limpios y el texto con aire */
+.vb-m.vb-mi{background-origin:border-box!important;background-clip:border-box!important;padding:8px 6px 7px!important}
+.vb-m.vb-mi:before{inset:-2px;border-radius:12px}
+html body .vb-m.vb-mi b{font-size:clamp(10.5px,3vw,13px)!important;max-width:100%}

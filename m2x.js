@@ -615,12 +615,22 @@
       const SIL = (window.MRRDSIL && MRRDSIL[r.au]) || [];
       const times = () => { const D = A0.duration; if (!D || !isFinite(D)) return null; if (P.tm && P.tm.D === D) return P.tm; const b = [0]; for (let k = 1; k < P.length; k++) { const est = P[k].t0 * D; let best = est, sc = 1e9; SIL.forEach(([m, d]) => { const dd = Math.abs(m - est); if (dd > 2.5) return; const v = dd - 0.8 * d; if (v < sc) { sc = v; best = m; } }); b.push(Math.max(b[k - 1] + 0.3, best)); } b.push(D); P.tm = { D, b }; return P.tm; }; /* corte en la pausa real de la voz */
       const hlSeg = (pp, f) => { const cd = pp.card; if (!cd || !cd.isConnected) return; const sp = cd.querySelectorAll('p .m4l-s'); let acc = 0, tl = pp.s.join('').length || 1, on = -1; if (f >= 0) for (let j = 0; j < pp.s.length; j++) { acc += pp.s[j].length; if (f <= acc / tl) { on = j; break; } } sp.forEach((x, j) => x.classList.toggle('hl', j === on)); };
-      let segIv = null, segDone = null, segTok = 0; const stopSeg = () => { segTok++; try { A0.pause(); } catch (e) { } if (segIv) { clearInterval(segIv); segIv = null; } if (segDone) { const d = segDone; segDone = null; d(false); } };
-      const playSeg = (k, btn) => new Promise(done => { stopA(); stopSeg(); const tok = segTok, pp = P[k]; segDone = (full) => { if (btn) btn.classList.remove('on'); hlSeg(pp, -1); done(full); }; if (btn) btn.classList.add('on');
-        const fin = (full) => { if (tok !== segTok) return; try { A0.pause(); } catch (e) { } if (segIv) { clearInterval(segIv); segIv = null; } const d = segDone; segDone = null; if (d) d(full); };
-        const go = () => { if (tok !== segTok) return; const T = times(); if (!T) return fin(true); const s0 = T.b[k], s1 = T.b[k + 1]; try { A0.currentTime = s0; } catch (e) { } try { A0.playbackRate = window.__mraSlow ? 0.75 : 1; A0.preservesPitch = true; } catch (e) { } let started = false, fix = 0; A0.play().then(() => { started = true; }).catch(() => fin(true)); if (btn) btn.classList.add('on'); const t0 = Date.now();
-          segIv = setInterval(() => { if (!stage.isConnected) return stopSeg(); if (!started && Date.now() - t0 > 3000) return fin(true); if (started && A0.currentTime < s0 - 1) { if (++fix > 3) return fin(true); try { A0.currentTime = s0; } catch (e) { } } if ((started && A0.paused) || A0.currentTime >= s1 - 0.05) return fin(true); hlSeg(pp, (A0.currentTime - s0) / Math.max(0.01, s1 - s0)); }, 80); };
+      let segIv = null, segDone = null, segTok = 0, segK = -1, segSt = 'idle', segBtn = null, segRun = null, hideF = null; /* v829: Detener / Continuar donde quedó, como en las demás lecturas */
+      const STP9 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>', PLY9 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      const lbl = (b, st) => { if (!b || !b.isConnected) return; b.classList.toggle('on', st === 'play'); b.classList.toggle('ps', st === 'pause'); b.innerHTML = st === 'play' ? `${STP9} Detener` : st === 'pause' ? `${PLY9} Continuar` : `${SV(IC.vol)} Escuchar esta parte`; };
+      const unF = () => { if (hideF) { try { hideF(); } catch (e) { } hideF = null; } };
+      const stopSeg = () => { segTok++; try { A0.pause(); } catch (e) { } if (segIv) { clearInterval(segIv); segIv = null; } unF(); segSt = 'idle'; segK = -1; lbl(segBtn, 'idle'); if (segDone) { const d = segDone; segDone = null; d(false); } };
+      const playSeg = (k, btn) => new Promise(done => { stopA(); stopSeg(); const tok = segTok, pp = P[k]; segK = k; segBtn = btn; segSt = 'play'; lbl(btn, 'play'); segDone = (full) => { hlSeg(pp, -1); done(full); };
+        const fin = (full) => { if (tok !== segTok) return; try { A0.pause(); } catch (e) { } if (segIv) { clearInterval(segIv); segIv = null; } unF(); segSt = 'idle'; segK = -1; lbl(btn, 'idle'); const d = segDone; segDone = null; if (d) d(full); };
+        const go = () => { if (tok !== segTok) return; const T = times(); if (!T) return fin(true); const s0 = T.b[k], s1 = T.b[k + 1];
+          segRun = (at) => { if (tok !== segTok) return; try { M().trackAudio(A0); } catch (e) { } try { A0.currentTime = at; } catch (e) { } try { A0.playbackRate = window.__mraSlow ? 0.75 : 1; A0.preservesPitch = true; } catch (e) { } let started = false, fix = 0; A0.play().then(() => { started = true; }).catch(() => fin(true)); segSt = 'play'; lbl(btn, 'play'); unF(); try { hideF = M().floatStop ? M().floatStop(btn) : null; } catch (e) { } const t0 = Date.now(); if (segIv) clearInterval(segIv);
+            segIv = setInterval(() => { if (!stage.isConnected) return stopSeg(); if (!started && Date.now() - t0 > 3000) return fin(true); if (started && A0.currentTime < at - 1) { if (++fix > 3) return fin(true); try { A0.currentTime = at; } catch (e) { } }
+              if (A0.currentTime >= s1 - 0.05) return fin(true);
+              if (started && A0.paused) { clearInterval(segIv); segIv = null; unF(); segSt = 'pause'; btn._pos = A0.currentTime; lbl(btn, 'pause'); return; } /* detenido: queda donde iba */
+              hlSeg(pp, (A0.currentTime - s0) / Math.max(0.01, s1 - s0)); }, 80); };
+          segRun(s0); };
         ready.then(() => { if (tok !== segTok) return; if (A0.readyState >= 1) go(); else { A0.addEventListener('loadedmetadata', go, { once: true }); A0.load && A0.load(); setTimeout(() => { if (A0.readyState < 1) fin(true); }, 5000); } }); });
+      const resumeSeg = () => { if (segSt !== 'pause' || !segRun || !segBtn) return; stopA(); segRun(segBtn._pos || 0); };
       let cur = 0, view = 0, finished = false, endRes = null; const ended = new Promise(r0 => { endRes = r0; });
       const L = a === 'teens' ? ['TRUE', 'FALSE'] : ['YES', 'NO'], last = P.length - 1;
       const advance = (j) => { if (cur !== j) return; cur = j + 1; show(cur); };
@@ -642,7 +652,7 @@
         parts.innerHTML = ''; const card = H(`<div class="m4l-p view in"><button type="button" class="m4l-pl">${SV(IC.vol)} Escuchar esta parte</button><p>${pp.s.map(s => `<span class="m4l-s">${esc(s.trim())}</span>`).join(' ')}</p><div class="m4l-q"></div><div class="m4l-nav"></div></div>`); pp.card = card; parts.appendChild(card); try { stage.scrollIntoView({ block: 'start' }); } catch (e) { }
         const pb = card.querySelector('.m4l-pl'); renderQ(j);
         const listen = () => playSeg(j, pb).then(full => { if (!full || view !== j || pp.card !== card) return; if (!pp.heard) { pp.heard = true; renderQ(j); } });
-        pb.onclick = () => listen(); listen(); };
+        pb.onclick = () => { if (segK === j && segSt === 'play') { try { A0.pause(); } catch (e) { } } else if (segK === j && segSt === 'pause') resumeSeg(); else listen(); }; setTimeout(() => { if (view === j && pp.card === card && stage.isConnected) listen(); }, 350); }; /* deja que aparezca la tortuga antes de empezar */
       const wd = setInterval(() => { if (!stage.isConnected) { clearInterval(wd); stopSeg(); endRes(); } }, 1000);
       show(0); await ended; clearInterval(wd); if (!stage.isConnected) return A().result(c, n, 'reading');
       await A().waitNext(stage, 'Seguir adelante'); stopSeg(); return A().result(c, n, 'reading');
