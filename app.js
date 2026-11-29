@@ -109,6 +109,8 @@
 
 
   /* ---------------- TOUR GUIADO (primera vez) ---------------- */
+  /* v826 · el recorrido del módulo sale una sola vez (el primer módulo que abre), nunca otra vez al pasar de módulo */
+  function mtSeen() { try { const pf = (window.MRAP && MRAP.get()) || {}; if (pf.mtour) return true; for (let n = 1; n <= 4; n++) { const x = JSON.parse(localStorage.getItem('mra_m' + n + '_progress_v1') || '{}'); if (x && x.tourDone) return true; } } catch (e) { } return false; }
   function tour() {
     if ($('#tour')) return;
     const first = esc(S.name.split(' ')[0]);
@@ -127,7 +129,7 @@
     const ov = h(`<div id="tour"><div class="tour-hole"></div><div class="tour-card"></div></div>`); document.body.appendChild(ov);
     const hole = $('.tour-hole', ov), card = $('.tour-card', ov);
     let i = 0;
-    const end = (start) => { ov.remove(); window.removeEventListener('resize', place); window.removeEventListener('scroll', place); S.tourDone = true; save(); if (start) { M.confetti(2200); sfx('win'); const nu = nextUp(); if (nu && M.isUnlocked(nu.topic)) route('class', nu.id); } };
+    const end = (start) => { ov.remove(); window.removeEventListener('resize', place); window.removeEventListener('scroll', place); S.tourDone = true; save(); try { const pf = window.MRAP && MRAP.get(); if (pf && !pf.mtour) { pf.mtour = Date.now(); MRAP.save(pf); } } catch (e) { } if (start) { M.confetti(2200); sfx('win'); const nu = nextUp(); if (nu && M.isUnlocked(nu.topic)) route('class', nu.id); } };
     function place() {
       const s = steps[i]; const el = s.sel && $(s.sel);
       if (!el) { hole.style.cssText = 'left:50%;top:40%;width:0;height:0'; card.classList.add('center'); card.style.cssText = ''; return; }
@@ -310,7 +312,7 @@
     const pt = $('#pend-t', app); if (pt) pt.onclick = () => { const l = $('#pend-l', app); const open = l.classList.toggle('hidden') === false; pt.innerHTML = `📋 ${open ? 'Ocultar' : 'Ver'} mis tareas pendientes (${pendingHW().length}) ${open ? '▴' : '▾'}`; sfx('tap'); };
     if ($('#rem-b')) $('#rem-b').onclick = reminderModal;
     if (window.MRTEACH && MRTEACH.on()) return;
-    if (!S.tourDone) setTimeout(tour, 700); else if (!(window.MRSRV && MRSRV.check({ mod: M.MOD.id, done: doneN, total: totP, review: rev }))) dailyReminder(); // ⭐ opinión de la escuela (mitad y final del módulo)
+    if (!S.tourDone && !mtSeen()) setTimeout(tour, 700); else if (!(window.MRSRV && MRSRV.check({ mod: M.MOD.id, done: doneN, total: totP, review: rev }))) dailyReminder(); // ⭐ opinión de la escuela (mitad y final del módulo)
   }
 
   /* ---------------- tareas pendientes + recordatorio diario ---------------- */
@@ -994,6 +996,7 @@
       const SVT0 = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z"/><path d="M4.82 7.9 8 10"/><path d="M15.18 7.9 12 10"/><path d="M16.93 10H20a2 2 0 0 1 0 4H2"/></svg>';
       for (let mi = 0; mi < N; mi++) {
         if (!stage.isConnected) break; const x = list[mi];
+        try { /* v826 · la foto de quien pregunta coincide con su voz (mujer u hombre) y con la edad */ const fem = !!(window.MRVOXF && MRVOXF.has(x.qau)), ag9 = M.ageGroup(), av9 = $e('.ms9-ch:not(.me) .ms9-av'); const AVS = { adult: ['u:photo-1598013924228-f336656b163c', 'u:photo-1500648767791-00dcc994a43e'], teens: ['u:photo-1438761681033-6461ffad8d80', 'u:photo-1583596608816-20dc8b46fced'], kids: ['u:photo-1531123897727-8f129e1688ce', null] }[ag9] || []; const want = fem ? AVS[0] : AVS[1]; if (av9 && av9.dataset.v9 !== String(want)) { av9.dataset.v9 = String(want); av9.innerHTML = want ? photo(want) : '<img src="mra-smile.webp" alt="Mr. Arrieta" style="object-fit:cover;object-position:top">'; } } catch (e) { }
         $e('.ms9-sit').textContent = x.sit || ''; $e('.mvx-cnt').textContent = 'Pregunta ' + (mi + 1) + ' de ' + N; el.querySelectorAll('.mvx-seg i').forEach((g, j) => g.className = j < mi ? 'd' : j === mi ? 'c' : '');
         { const qs = $e('.ms9-qs'); qs.classList.remove('in'); void qs.offsetWidth; qs.innerHTML = `<span class="mvx-av">${$e('.ms9-ch:not(.me) .ms9-av').innerHTML}</span><div class="mvx-ln"><b>${esc(x.q)}</b>${x.es ? `<span>${esc(x.es)}</span>` : ''}<div class="ms9-qb" data-noslw><button type="button" class="ms9-qp" aria-label="Escuchar la pregunta">${I('vol')}</button><button type="button" class="ms9-qt slw-b" aria-label="Escuchar más lento">${SVT0}</button></div></div>`; qs.classList.add('in', 'talk');
           qs.querySelector('.ms9-qp').onclick = () => { stop(); window.__mraSlow = false; play(x.qau); }; qs.querySelector('.ms9-qt').onclick = e => { e.stopPropagation(); stop(); window.__mraSlow = true; play(x.qau); }; }

@@ -16,6 +16,9 @@
   const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = { vol: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>', mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>', end: '<path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5a10 10 0 0 0-7 0V16l-3 1.5z"/>', play: '<path d="M8 5v14l11-7z" fill="currentColor"/>', ck: '<path d="M5 12.5 10 17l9-10"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>' };
   const mod = () => { try { return +(M().MOD && M().MOD.n) || 0; } catch (e) { return 0; } };
+  /* v827 · en walkie-talkie, noticias y control de misión (niños) las preguntas suenan con voz de hombre, como Mr. Arrieta */
+  const MK = au => (window.AUD && window.AUD['mk_' + au]) ? 'mk_' + au : au;
+  const MKL = () => window.__mkl || (window.__mkl = (M().loadAudio ? M().loadAudio(['kqm' + mod()]) : Promise.resolve()).catch(() => null));
   const on = () => mod() === 2 || mod() === 3 || mod() === 4; // v523: el Módulo 4 también // v520: el Módulo 3 también tiene su experiencia propia
   const theme = () => { const a = ag(); document.documentElement.classList.add('m2x'); document.documentElement.classList.toggle('m3x', mod() === 3); document.documentElement.classList.toggle('m4x', mod() === 4); ['adult', 'teens', 'kids'].forEach(x => document.documentElement.classList.toggle('m2x-' + x, x === a)); };
   function frame(stage, lbl, title, ins) { theme(); stage.classList.toggle('dk', ag() === 'teens'); stage.classList.add('as-stage', 'as-' + ag(), 'm2x-st'); return A().head(stage, { lbl, title, ins }); }
@@ -85,7 +88,7 @@
 
   /* ---------- 🔴 Teens · responder en un live ---------- */
   async function live(stage, p) {
-    const Q = KQ(p); if (!Q.length) return null; let c = 0; const NK = ['nico_gg', 'vale.art', 'sam_plays', 'lu.dance'];
+    const Q = KQ(p); if (!Q.length) return null; let c = 0; const NK = ['nico_gg', 'vale.art', 'sam_plays', 'lu.dance']; const NKF = ['vale.art', 'lu.dance', 'mia.music', 'sofi_cam']; /* v827: quien pregunta es mujer, igual que la voz */
     const body = frame(stage, 'Practice', 'Responde en la transmisión', 'Tus seguidores te preguntan en el chat. Responde en voz alta.');
     body.insertAdjacentHTML('beforeend', `<div class="m2l"><div class="m2l-sc" style="background-image:url('${M().imgURL('u:photo-1758612214848-04e700d192ce', 900, 520)}')"><span class="m2l-badge"><i></i>LIVE</span><span class="m2l-v">1.2K</span><div class="m2l-cm"></div></div><div class="m2l-qc"></div><div class="m2l-turn"></div></div>`);
     const cm = body.querySelector('.m2l-cm'), turn = body.querySelector('.m2l-turn'), vw = body.querySelector('.m2l-v'); let views = 1200;
@@ -93,7 +96,7 @@
     const add = (html, cls) => { const e = H(`<div class="m2l-c ${cls || ''}">${html}</div>`); cm.appendChild(e); while (cm.children.length > 3) cm.firstChild.remove(); return e; };
     for (let i = 0; i < Q.length; i++) {
       if (!stage.isConnected) break; const k = Q[i];
-      const qc = body.querySelector('.m2l-qc'); qc.innerHTML = `<em>@${NK[i % NK.length]}</em><b>${esc(k.q)}</b>${k.es ? `<small>${esc(k.es)}</small>` : ''}<div class="m2l-qb"><button type="button" class="m2l-pl" aria-label="Escuchar la pregunta">${SV(IC.vol)}</button></div>`; qc.querySelector('.m2l-pl').onclick = () => { stopA(); play(k.qau); }; /* v696: la pregunta va centrada debajo del video, con su traducción */
+      const qc = body.querySelector('.m2l-qc'); qc.innerHTML = `<em>@${NKF[i % NKF.length]}</em><b>${esc(k.q)}</b>${k.es ? `<small>${esc(k.es)}</small>` : ''}<div class="m2l-qb"><button type="button" class="m2l-pl" aria-label="Escuchar la pregunta">${SV(IC.vol)}</button></div>`; qc.querySelector('.m2l-pl').onclick = () => { stopA(); play(k.qau); }; /* v696: la pregunta va centrada debajo del video, con su traducción */
       turn.innerHTML = ''; await play(k.qau); if (!stage.isConnected) break;
       const r = await voiceTurn(turn, k, { lbl: 'RESPONDE EN EL LIVE', mode: 'tap' });
       if (r.ok) { c++; add(`<b>@tú</b> ${esc(r.text)} <span class="m2l-ok">${SV(IC.ck)}</span>`, 'me'); setTimeout(() => stage.isConnected && add(`<b>@${NK[(i + 1) % NK.length]}</b> ${['nice!', 'so cool', 'great answer', 'love it'][i % 4]}`, 'h'), 500); }
@@ -106,14 +109,14 @@
 
   /* ---------- 📻 Kids · walkie-talkie con Mr. Arrieta ---------- */
   async function walkie(stage, p) {
-    const Q = KQ(p); if (!Q.length) return null; let c = 0; const POSE = ['point', 'wink', 'present', 'idea'];
+    const Q = KQ(p); if (!Q.length) return null; MKL(); let c = 0; const POSE = ['point', 'wink', 'present', 'idea'];
     const body = frame(stage, 'Practice', 'Walkie-talkie con Mr. Arrieta', 'Mr. Arrieta te habla por el walkie-talkie. Mantén presionado el botón y responde.');
     body.insertAdjacentHTML('beforeend', `<div class="m2w"><div class="m2w-top"><img class="m2w-mr" src="mra-point.webp" alt="Mr. Arrieta"><div class="m2w-b"></div></div><div class="m2w-radio"><span class="m2w-ch">CANAL 2</span><span class="m2w-led"></span><div class="m2w-turn"></div></div><div class="m2w-st">${Q.map(() => '<i></i>').join('')}</div></div>`);
     const b = body.querySelector('.m2w-b'), turn = body.querySelector('.m2w-turn'), mr = body.querySelector('.m2w-mr'), led = body.querySelector('.m2w-led');
     for (let i = 0; i < Q.length; i++) {
       if (!stage.isConnected) break; const k = Q[i]; mr.src = 'mra-' + POSE[i % POSE.length] + '.webp';
-      b.innerHTML = `<b>${esc(k.q)}</b><small>${esc(k.es || '')}</small><button type="button" class="m2w-pl">${SV(IC.vol)}</button>`; b.querySelector('.m2w-pl').onclick = () => { stopA(); play(k.qau); };
-      turn.innerHTML = ''; led.classList.add('rx'); sfx('tap'); await play(k.qau); led.classList.remove('rx'); if (!stage.isConnected) break;
+      b.innerHTML = `<b>${esc(k.q)}</b><small>${esc(k.es || '')}</small><button type="button" class="m2w-pl">${SV(IC.vol)}</button>`; b.querySelector('.m2w-pl').onclick = () => { stopA(); play(MK(k.qau)); };
+      turn.innerHTML = ''; led.classList.add('rx'); sfx('tap'); await MKL(); await play(MK(k.qau)); led.classList.remove('rx'); if (!stage.isConnected) break;
       const r = await voiceTurn(turn, k, { lbl: 'RESPONDE POR EL WALKIE-TALKIE', mode: 'hold' });
       if (r.ok) { c++; mr.src = 'mra-thumbs.webp'; } body.querySelectorAll('.m2w-st i')[i].className = r.ok ? 'on' : 'off'; await sleep(400);
     }
@@ -349,14 +352,14 @@
     }
     /* ---------- 📺 Kids · reportero de noticias ---------- */
     async function news(stage, p) {
-      const Q = KQ(p); if (!Q.length) return null; let c = 0; const POSE = ['present', 'point', 'idea', 'wink'];
+      const Q = KQ(p); if (!Q.length) return null; MKL(); let c = 0; const POSE = ['present', 'point', 'idea', 'wink'];
       const body = frame(stage, 'Practice', 'Reportero de noticias', 'Mr. Arrieta presenta las noticias. Tú eres el reportero: responde en vivo.');
       body.insertAdjacentHTML('beforeend', `<div class="m3n"><div class="m3n-tv"><img class="m3n-mr" src="mra-present.webp" alt="Mr. Arrieta"><div class="m3n-br"><span class="m3n-live">EN VIVO</span><b>KIDS NEWS</b></div><div class="m3n-tk">Reportero: tú · Reporte <span>1</span> de ${Q.length}</div></div><div class="m3n-q"></div><div class="m3n-turn"></div></div>`);
       const qn = body.querySelector('.m3n-q'), turn = body.querySelector('.m3n-turn'), mr = body.querySelector('.m3n-mr'), tk = body.querySelector('.m3n-tk span');
       for (let i = 0; i < Q.length; i++) {
         if (!stage.isConnected) break; const k = Q[i]; mr.src = 'mra-' + POSE[i % POSE.length] + '.webp'; tk.textContent = i + 1;
-        qn.innerHTML = `<button type="button" class="m2c-ql">${SV(IC.vol)}</button><div><b>${esc(k.q)}</b><small>${esc(k.es || '')}</small></div>`; qn.querySelector('.m2c-ql').onclick = () => { stopA(); play(k.qau); };
-        turn.innerHTML = ''; await play(k.qau); if (!stage.isConnected) break;
+        qn.innerHTML = `<button type="button" class="m2c-ql">${SV(IC.vol)}</button><div><b>${esc(k.q)}</b><small>${esc(k.es || '')}</small></div>`; qn.querySelector('.m2c-ql').onclick = () => { stopA(); play(MK(k.qau)); };
+        turn.innerHTML = ''; await MKL(); await play(MK(k.qau)); if (!stage.isConnected) break;
         const r = await voiceTurn(turn, k, { lbl: 'TU REPORTE', mode: 'tap' }); if (r.ok) { c++; mr.src = 'mra-thumbs.webp'; } await sleep(300);
       }
       if (!stage.isConnected) return A().result(c, Q.length, 'speaking');
@@ -482,7 +485,7 @@
       const el = body.querySelector('.m4b'), sl = el.querySelector('.m4b-sl b'), turn = el.querySelector('.m4b-turn'), avs = el.querySelectorAll('.m4b-av');
       for (let i = 0; i < Q.length; i++) {
         if (!stage.isConnected) break; const k = Q[i]; el.querySelectorAll('.m2c-dots i').forEach((d, j) => d.className = j < i ? 'ok' : j === i ? 'cur' : '');
-        avs.forEach((a, j) => a.classList.toggle('on', j === i % avs.length)); sl.innerHTML = `${esc(k.q)} <button type="button" class="m4b-pl">${SV(IC.vol)}</button><span>${esc(k.es || '')}</span>`; sl.querySelector('.m4b-pl').onclick = () => { stopA(); play(k.qau); };
+        { const fem = !window.MRVOXF || MRVOXF.has(k.qau), pool = fem ? [0, 2] : [1]; const w = pool[i % pool.length]; avs.forEach((a, j) => a.classList.toggle('on', j === w)); } /* v826: se resalta quien pregunta según su voz (las preguntas las hace una mujer) */ sl.innerHTML = `${esc(k.q)} <button type="button" class="m4b-pl">${SV(IC.vol)}</button><span>${esc(k.es || '')}</span>`; sl.querySelector('.m4b-pl').onclick = () => { stopA(); play(k.qau); };
         turn.innerHTML = ''; await play(k.qau); if (!stage.isConnected) break;
         const r = await voiceTurn(turn, k, { lbl: 'TU RESPUESTA A LA JUNTA', mode: 'tap' }); if (r.ok) c++;
       }
@@ -492,9 +495,9 @@
     }
     /* ---------- 🎙️ Teens · podcast ON AIR ---------- */
     async function podcast(stage, p) {
-      const Q = KQ(p); if (!Q.length) return null; let c = 0; const NM = ['Kai', 'Mia', 'Leo', 'Zoe'][Math.floor(Math.random() * 4)];
+      const Q = KQ(p); if (!Q.length) return null; let c = 0; const NM = ['Mia', 'Zoe'][Math.floor(Math.random() * 2)]; /* v826: la co-host es mujer, como su voz */
       const body = frame(stage, 'Practice', 'Podcast ON AIR', `Estás al aire con ${NM}, tu co-host. Escucha cada pregunta y responde.`);
-      body.insertAdjacentHTML('beforeend', `<div class="m4p"><div class="m4p-st"><span class="m4p-on"><i></i>ON AIR</span><span class="m4p-t">00:00</span><div class="m4p-mics"><span class="m4p-h" style="background-image:url('${M().imgURL('u:photo-1500648767791-00dcc994a43e', 160, 160)}')"></span><span class="m4p-lv">${'<i></i>'.repeat(9)}</span><span class="m4p-me">TÚ</span></div><small>EP. ${(+p.topic || 1) * 2 + (+p.part || 1)} · con ${NM}</small></div><div class="m4p-q"></div><div class="m4p-turn"></div></div>`);
+      body.insertAdjacentHTML('beforeend', `<div class="m4p"><div class="m4p-st"><span class="m4p-on"><i></i>ON AIR</span><span class="m4p-t">00:00</span><div class="m4p-mics"><span class="m4p-h" style="background-image:url('${M().imgURL('u:photo-1438761681033-6461ffad8d80', 160, 160)}')"></span><span class="m4p-lv">${'<i></i>'.repeat(9)}</span><span class="m4p-me">TÚ</span></div><small>EP. ${(+p.topic || 1) * 2 + (+p.part || 1)} · con ${NM}</small></div><div class="m4p-q"></div><div class="m4p-turn"></div></div>`);
       const el = body.querySelector('.m4p'), qn = el.querySelector('.m4p-q'), turn = el.querySelector('.m4p-turn'), tm = el.querySelector('.m4p-t'), t0 = Date.now();
       const tick = setInterval(() => { if (!stage.isConnected) return clearInterval(tick); const s = Math.floor((Date.now() - t0) / 1000); tm.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
       for (let i = 0; i < Q.length; i++) {
@@ -509,14 +512,14 @@
     }
     /* ---------- 🚀 Kids · control de misión ---------- */
     async function control(stage, p) {
-      const Q = KQ(p); if (!Q.length) return null; let c = 0;
+      const Q = KQ(p); if (!Q.length) return null; MKL(); let c = 0;
       const body = frame(stage, 'Practice', 'Control de misión', 'Mr. Arrieta viaja en el cohete. Tú eres la base: escucha y responde.');
       body.insertAdjacentHTML('beforeend', `<div class="m4k"><div class="m4k-sp"><img class="m4k-rk" src="mra-x-rocket4.webp?v=7" alt="Mr. Arrieta en su cohete"><div class="m4k-hud"><small>MISSION CONTROL</small><b>T-minus <span>${Q.length}</span></b></div></div><div class="m4k-q"></div><div class="m4k-turn"></div></div>`);
       const qn = body.querySelector('.m4k-q'), turn = body.querySelector('.m4k-turn'), cnt = body.querySelector('.m4k-hud span'), sp = body.querySelector('.m4k-sp');
       for (let i = 0; i < Q.length; i++) {
         if (!stage.isConnected) break; const k = Q[i];
-        qn.innerHTML = `<button type="button" class="m2c-ql">${SV(IC.vol)}</button><div><b>${esc(k.q)}</b><small>${esc(k.es || '')}</small></div>`; qn.querySelector('.m2c-ql').onclick = () => { stopA(); play(k.qau); };
-        turn.innerHTML = ''; sp.classList.add('rx'); await play(k.qau); sp.classList.remove('rx'); if (!stage.isConnected) break;
+        qn.innerHTML = `<button type="button" class="m2c-ql">${SV(IC.vol)}</button><div><b>${esc(k.q)}</b><small>${esc(k.es || '')}</small></div>`; qn.querySelector('.m2c-ql').onclick = () => { stopA(); play(MK(k.qau)); };
+        turn.innerHTML = ''; sp.classList.add('rx'); await MKL(); await play(MK(k.qau)); sp.classList.remove('rx'); if (!stage.isConnected) break;
         const r = await voiceTurn(turn, k, { lbl: 'RESPONDE A LA BASE', mode: 'tap' }); if (r.ok) c++; cnt.textContent = Q.length - i - 1;
       }
       if (!stage.isConnected) return A().result(c, Q.length, 'speaking');
@@ -599,20 +602,22 @@
       const body = frame(stage, 'Reading', r.title, a === 'kids' ? 'Lee cada página, escúchala y responde antes de seguir.' : 'Lee por partes. Después de cada parte responde una pregunta rápida.');
       body.insertAdjacentHTML('beforeend', `<div class="m4l"><div class="m4l-hd"><small></small><div class="m4l-st">${P.map(() => '<i></i>').join('')}</div></div><div class="m4l-parts"></div><button class="rd-tr" id="rdtr" type="button" aria-expanded="false" hidden><span>ES</span> Ver traducción al español</button></div>`);
       const parts = body.querySelector('.m4l-parts'), hd = body.querySelector('.m4l-hd small'); let c = 0, n = 0; const A0 = M().audioEl ? M().audioEl(r.au) : new Audio(M().audioSrc(r.au)); try { M().trackAudio(A0); } catch (e) { }
-      const playSeg = (pp, btn) => { stopA(); const go = () => { try { A0.currentTime = pp.t0 * A0.duration; } catch (e) { } try { A0.playbackRate = window.__mraSlow ? 0.75 : 1; A0.preservesPitch = true; } catch (e) { } A0.play().catch(() => { }); /* v603: «Más lento» también en la lectura por partes */ btn.classList.add('on'); const iv = setInterval(() => { if (!A0.duration || A0.paused || A0.currentTime >= pp.t1 * A0.duration - 0.05) { A0.pause(); btn.classList.remove('on'); clearInterval(iv); } }, 80); }; if (A0.readyState >= 1) go(); else A0.addEventListener('loadedmetadata', go, { once: true }); A0.load && A0.readyState < 1 && A0.load(); };
+      const hlSeg = (pp, f) => { const cd = pp.card; if (!cd) return; const sp = cd.querySelectorAll('p .m4l-s'); let acc = 0, tot = pp.s.join('').length || 1, on = -1; for (let j = 0; j < pp.s.length; j++) { acc += pp.s[j].length; if (f <= acc / tot) { on = j; break; } } sp.forEach((x, j) => x.classList.toggle('hl', j === on)); }; /* v826: resalta la frase que se está leyendo */
+      const playSeg = (pp, btn) => { stopA(); const go = () => { try { A0.currentTime = pp.t0 * A0.duration; } catch (e) { } try { A0.playbackRate = window.__mraSlow ? 0.75 : 1; A0.preservesPitch = true; } catch (e) { } A0.play().catch(() => { }); /* v603: «Más lento» también en la lectura por partes */ btn.classList.add('on'); const iv = setInterval(() => { if (!A0.duration || A0.paused || A0.currentTime >= pp.t1 * A0.duration - 0.05) { A0.pause(); btn.classList.remove('on'); clearInterval(iv); hlSeg(pp, -1); return; } hlSeg(pp, (A0.currentTime / A0.duration - pp.t0) / Math.max(0.0001, pp.t1 - pp.t0)); }, 80); }; if (A0.readyState >= 1) go(); else A0.addEventListener('loadedmetadata', go, { once: true }); A0.load && A0.readyState < 1 && A0.load(); };
+      let cur = 0; const viewP = (j) => { const cards = parts.querySelectorAll('.m4l-p'); cards.forEach((x, i) => x.classList.toggle('view', i === j)); hd.textContent = `${kick} ${j + 1} DE ${P.length}`; body.querySelectorAll('.m4l-st i').forEach((d, i) => d.className = i < cur ? 'd' : i === cur ? 'c' : ''); cards.forEach((x, i) => { const nv = x.querySelector('.m4l-nav'); if (!nv) return; const back = i > 0 ? `<button type="button" data-go="${i - 1}">← Parte anterior</button>` : '<span></span>'; const fw = (i < cur && i + 1 < P.length) ? `<button type="button" class="k" data-go="${i + 1}">${i + 1 === cur ? 'Volver a la parte ' + (cur + 1) : 'Parte siguiente'} →</button>` : ''; nv.innerHTML = back + fw; nv.hidden = !(i > 0 || fw); nv.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { try { A0.pause(); } catch (e) { } viewP(+b.dataset.go); }); }); try { stage.scrollIntoView({ block: 'start' }); } catch (e) { } };
       for (let k = 0; k < P.length; k++) {
-        if (!stage.isConnected) break; const pp = P[k]; hd.textContent = `${kick} ${k + 1} DE ${P.length}`; body.querySelectorAll('.m4l-st i').forEach((d, j) => d.className = j < k ? 'd' : j === k ? 'c' : '');
-        const card = H(`<div class="m4l-p in"><button type="button" class="m4l-pl">${SV(IC.vol)} Escuchar esta parte</button><p>${pp.s.map(s => esc(s.trim())).join(' ')}</p><div class="m4l-q"></div></div>`); parts.querySelectorAll('.m4l-p').forEach(x => x.classList.add('past')); parts.appendChild(card); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        if (!stage.isConnected) break; const pp = P[k]; cur = k; hd.textContent = `${kick} ${k + 1} DE ${P.length}`; body.querySelectorAll('.m4l-st i').forEach((d, j) => d.className = j < k ? 'd' : j === k ? 'c' : '');
+        const card = H(`<div class="m4l-p in"><button type="button" class="m4l-pl">${SV(IC.vol)} Escuchar esta parte</button><p>${pp.s.map(s => `<span class="m4l-s">${esc(s.trim())}</span>`).join(' ')}</p><div class="m4l-q"></div><div class="m4l-nav"></div></div>`); pp.card = card; parts.querySelectorAll('.m4l-p').forEach(x => x.classList.add('past')); parts.appendChild(card); viewP(k); /* v826: una parte a la vez, sin bajar */
         const pb = card.querySelector('.m4l-pl'); pb.onclick = () => playSeg(pp, pb); playSeg(pp, pb);
         const qh = card.querySelector('.m4l-q');
         for (const q of pp.q) { n++; const L = a === 'teens' ? ['TRUE', 'FALSE'] : ['YES', 'NO'];
           const ok = await new Promise(done => { qh.innerHTML = `<div class="m4l-qq"><span>${esc(q.s)}</span><div><button type="button" data-v="yes">${L[0]}</button><button type="button" data-v="no">${L[1]}</button></div></div>`; window.__m2t = { a: q.a };
             qh.querySelectorAll('button').forEach(b => b.onclick = () => { const good = b.dataset.v === q.a; qh.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.v === q.a) x.classList.add('ok'); }); if (!good) b.classList.add('bad'); sfx(good ? 'ok' : 'bad'); setTimeout(() => done(good), 900); }); });
           if (ok) c++; qh.insertAdjacentHTML('beforeend', `<div class="m4l-ans ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${esc(q.s)}</div>`); qh.querySelector('.m4l-qq').remove(); }
-        if (k < P.length - 1) await new Promise(res => { const b = H(`<button type="button" class="btn k m4l-nx">${a === 'kids' ? 'Pasar la página' : 'Siguiente parte'} ↓</button>`); card.appendChild(b); b.onclick = () => { A0.pause(); b.remove(); res(); }; });
+        if (k < P.length - 1) await new Promise(res => { const b = H(`<button type="button" class="k m4l-nx">${a === 'kids' ? 'Pasar la página' : 'Siguiente parte'} →</button>`); const nv = card.querySelector('.m4l-nav'); nv.hidden = false; if (!nv.firstElementChild) nv.innerHTML = '<span></span>'; nv.appendChild(b); b.onclick = () => { A0.pause(); b.remove(); res(); }; });
       }
       try { A0.pause(); } catch (e) { } if (!stage.isConnected) return A().result(c, n, 'reading');
-      body.querySelectorAll('.m4l-st i').forEach(d => d.className = 'd'); parts.querySelectorAll('.m4l-p').forEach(x => x.classList.remove('past'));
+      body.querySelectorAll('.m4l-st i').forEach(d => d.className = 'd'); cur = P.length; viewP(P.length - 1);
       parts.insertAdjacentHTML('beforeend', `<div class="m2-sum"><b>${c} de ${n}</b><span>respuestas correctas</span>${MRMOOD(c, n).k === 'lo' ? '<em class="m2-mood">Try again! Repasa y vuelve a intentarlo.</em>' : ''}</div>`); sfx(c === n ? 'win' : 'ok');
       await A().waitNext(stage, `${c}/${n} correctas — Continuar`); return A().result(c, n, 'reading');
     }

@@ -11632,3 +11632,92 @@ html body .wr-fb:not(.hidden){display:block!important}html body .wr-fb{padding:1
 html body .wr-fb>img{display:none!important}
 html body .wr-fb h4{justify-content:center!important}
 html body .wr-fb p{margin-top:6px}
+/* v826 · lectura por partes: una parte a la vez (sin bajar), navegación de lado y frase resaltada mientras suena */
+html body .m4l-parts .m4l-p:not(.view){display:none!important}
+html body .m4l-parts .m4l-p.view{opacity:1!important}
+html body .m4l-parts .m4l-p.view .m4l-pl{display:inline-flex!important}
+html body .m4l-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+html body .m4l-nav[hidden]{display:none!important}
+html body .m4l-nav button{border:1.5px solid #CBD5E1;background:#fff;color:#0B2A5B;border-radius:12px;padding:9px 14px;font:700 13.5px Poppins,sans-serif;cursor:pointer;margin:0!important;width:auto!important}
+html body .m4l-nav button.k{background:#0B2A5B;color:#fff;border-color:#0B2A5B}
+html body .m4l-p p .m4l-s{transition:background .2s,color .2s;border-radius:4px}
+html body .m4l-p p .m4l-s.hl{background:#FDECEC;color:#E3242B;box-shadow:0 0 0 2px #FDECEC}
+
+/* v826 · fin de módulo, examen final y certificado */
+html body .wrap.t2 .t2-cont.t2-end .t2-cx>.t2-k{margin-bottom:2px!important}
+html body .wrap.t2 .t2-cont.t2-end .t2-cx>h2{margin:0 0 2px!important;line-height:1.15!important}
+html body .wrap.t2 .t2-cont.t2-end .t2-cx>p{margin:0 0 6px!important}
+html body .wrap.t2 .t2-cont.t2-end .t2-cx{padding-top:11px!important;padding-bottom:11px!important}
+/* 2 · encuesta compacta en el celular */
+@media(max-width:560px){
+html body .srv{padding:12px!important}
+html body .srv-card{max-width:360px!important;padding:0 16px 12px!important;max-height:calc(100vh - 24px);overflow:auto}
+html body .srv-top{height:auto!important;margin:0 -16px 6px!important;padding:12px 0 0!important}
+html body .srv-mra{height:64px!important}
+html body .srv-chip{font-size:10px!important;margin-top:4px}
+html body .srv-card h3{font-size:18px!important;margin:6px 0 2px!important}
+html body .srv-sub{font-size:12.5px!important;line-height:1.35!important}
+html body .srv-stars{margin:8px 0 0!important;gap:4px!important}
+html body .srv-stars svg{width:30px!important;height:30px!important}
+html body .srv-lab{font-size:12px!important;min-height:14px!important}
+html body .srv-more{margin-top:6px!important}
+html body .srv-q{font-size:13px!important;margin:0 0 6px!important}
+html body .srv-tags{gap:5px!important;margin-bottom:8px!important}
+html body .srv-tags button,html body .srv-tags label,html body .srv-tags span{font-size:12px!important;padding:4px 9px!important}
+html body .srv-card textarea{min-height:48px!important;height:48px!important;font-size:13px!important}
+html body .srv-ok{font-size:12px!important;margin-top:6px!important}
+html body .srv-go{margin-top:10px!important;padding:11px!important}
+html body .srv-note{margin-top:6px!important;font-size:11px!important}
+}
+/* 3 · examen: sin foto, solo el nivel */
+html body .ex-cover{margin:0 0 6px!important;background:none!important;box-shadow:none!important}
+html body .ex-cover .ex-cimg{height:auto!important;background:none!important;box-shadow:none!important;border:0!important;display:flex;justify-content:center;aspect-ratio:auto!important}
+html body .ex-cover .ex-cimg img{display:none!important}
+html body .ex-cover .ex-cbadge{position:static!important;font-size:18px!important;padding:6px 18px!important}
+/* 4 · preguntas: título centrado y las 4 habilidades caben */
+html body .fx-item .hd{flex-direction:column!important;align-items:center!important;gap:8px}
+html body .fx-item .hd .lbl{text-align:center!important;justify-content:center!important;margin:0 auto!important}
+html body .secbar.fx-pills{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;overflow:visible!important}
+html body .secbar.fx-pills span{min-width:0!important;justify-content:center!important;text-align:center;padding:6px 2px!important;font-size:clamp(9.5px,2.6vw,13px)!important;letter-spacing:.04em!important;white-space:nowrap}
+/* 5 · certificado: sin el personaje, felicitación que siempre cabe */
+html body .fx-congrats .mascot{display:none!important}
+html body .fx-congrats{justify-content:center!important;padding:0 8px}
+html body .fx-congrats .bubble{margin:0 auto!important;max-width:100%;box-sizing:border-box;padding:12px 16px!important;text-align:center;white-space:nowrap!important;font-size:clamp(12px,3.7vw,20px)!important;line-height:1.3}
+html body .fx-congrats .bubble:after,html body .fx-congrats .bubble:before{display:none!important}
+
+/* v826 · repaso rápido y misión */
+/* 1 · repaso: sin «Calentamiento», título centrado */
+html body .wu .wu-k{display:none!important}
+html body .wu h2,html body .wu .wu-s{text-align:center!important}
+html body .wu .wu-rd,html body .wu [class*=wu-r]{justify-content:center}
+/* 4 · misión: botones separados y en una sola línea */
+html body .m3ini-h{display:flex!important;flex-wrap:nowrap!important;justify-content:center;align-items:center;gap:6px!important;margin-top:10px!important}
+html body .m3ini-h>*{margin:0!important;flex:none}
+html body .m3ini-h button{font-size:11px!important;padding:6px 9px!important;white-space:nowrap;gap:4px!important}
+html body .m3ini-h svg{width:13px!important;height:13px!important}
+html body .m3ini-h .slw-b{width:28px!important;height:28px!important;padding:0!important;display:grid!important;place-items:center}
+html body .m3ini-h .slw-w{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;margin:0!important}
+html body .m3ini-h .slw-w>*{margin:0!important;flex:none}
+/* v827 · niños: walkie-talkie en azul corporativo y parlante redondo */
+.m2w-radio{background:#0B2A5B}
+.m2w-ch{color:#fff}
+.m2w-led{background:#E3242B}
+.m2w-radio .m2v-card{background:#173E7C}
+.m2w-radio .mel9-cv{background:#fff}
+.m2w-st i{background:#DCE4F2}
+.m2w-b .slw-w .m2w-pl{width:34px;min-width:34px;height:34px;padding:0;flex:none}
+/* v827 · niños: noticias (Mr. Arrieta más pequeño, reporte centrado, KIDS NEWS en blanco) y control de misión (cohete a la medida, texto en blanco) */
+.m3n-mr{height:calc(100% - 46px);bottom:30px}
+.m3n-tk{text-align:center}
+.m3n-br b{color:#fff}
+.m4k-rk{height:60%;bottom:8%}
+.m4k-hud{border-color:#fff}
+.m4k-hud small{color:#fff}
+@media (min-width:700px){.m4k-sp,.m3n-tv{width:min(100%,500px);margin-left:auto;margin-right:auto}.m4k-sp .m4k-rk{height:80%}}
+/* v827 · Mr. Arrieta flotando (sin tocar los bordes) */
+@keyframes mrflo{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.m3n-mr{animation:mrflo 1.8s ease-in-out infinite alternate}
+.m4k-sp:not(.go) .m4k-rk{animation:mrflo 1.8s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.m3n-mr,.m4k-sp:not(.go) .m4k-rk{animation:none}}
+/* v827 · jóvenes: teleprompter en blanco y centrado */
+.m3t-tp b{color:#fff;text-align:center}
