@@ -113,7 +113,7 @@
   /* ====== t9p2 — CHOQUE CULTURAL ====== */
   function gaugeSVG(lv) {
     const ang = [-62, 0, 62][lv];
-    return `<svg viewBox="0 0 200 118" class="g5b-gsvg"><path d="M20 105 A80 80 0 0 1 60 36" stroke="#E3242B" stroke-width="18" fill="none"/><path d="M64 33 A80 80 0 0 1 136 33" stroke="#E3242B" stroke-width="18" fill="none"/><path d="M140 36 A80 80 0 0 1 180 105" stroke="#0B2A5B" stroke-width="18" fill="none"/>
+    return `<svg viewBox="0 0 200 118" class="g5b-gsvg"><path d="M20 105 A80 80 0 0 1 60 36" stroke="#E3242B" stroke-width="18" fill="none"/><path d="M64 33 A80 80 0 0 1 136 33" stroke="#F5B700" stroke-width="18" fill="none"/><path d="M140 36 A80 80 0 0 1 180 105" stroke="#16A34A" stroke-width="18" fill="none"/>
       <g class="ndl" style="transform:rotate(${ang}deg)"><line x1="100" y1="105" x2="100" y2="38" stroke="#0B2A5B" stroke-width="6" stroke-linecap="round"/></g><circle cx="100" cy="105" r="10" fill="#0B2A5B"/>
       <text x="16" y="116" font-size="16">😰</text><text x="91" y="18" font-size="16">😐</text><text x="168" y="116" font-size="16">😎</text></svg>`;
   }

@@ -1593,7 +1593,7 @@
         slot.classList.add(okSeq ? 'ok' : 'no');
         if (it.f === 'c') { const me = $('.wr-me', body); if (okSeq && it.mes) { me.textContent = it.mes; me.classList.add('es'); } else { me.textContent = txt || tgt; me.classList.remove('es'); } me.classList.remove('hidden'); } /* v817: M3-M4 · si la armó bien, en vez de repetir la frase se muestra su traducción */
         if (it.f === 'f') $('.wr-start', body).innerHTML = esc(String(it.s).trim() + ' ' + (okSeq ? tgt : txt));
-        if (okSeq) return verdict(2, txt, it.f === 'x' ? '¡Bien visto! +10' : '¡Perfecto! +10', it.f === 'x' ? esc(it.why) : 'Frase bien armada.', '');
+        if (okSeq) return verdict(2, txt, it.f === 'x' ? '¡Bien hecho! +10' : '¡Perfecto! +10', it.f === 'x' ? esc(it.why) : 'Frase bien armada.', '');
         if (!picked.length) return verdict(0, txt, 'Se acabó el tiempo', 'No pasa nada. Así se escribe:', esc(it.f === 'f' ? String(it.s).trim() + ' ' + tgt : tgt));
         if (!wrongW && picked.length === TK.length) return verdict(1, txt, '¡Casi! +5', 'Usaste las palabras correctas. Revisa el orden:', esc(it.f === 'f' ? String(it.s).trim() + ' ' + tgt : tgt));
         return verdict(0, txt, it.f === 'x' && wrongW ? 'El error sigue ahí' : 'Revisa la frase', it.f === 'x' ? esc(it.why) : 'Así se escribe:', esc(it.f === 'f' ? String(it.s).trim() + ' ' + tgt : tgt));
@@ -1604,8 +1604,8 @@
         if (!auto && esLike(txt) && tries < 1) { tries++; ta.focus(); show('no', 'Escríbelo en inglés', 'Usa las palabras de la lección.', ''); sfx('bad'); return; }
         if (it.f === 'x') {
           const n = nz(txt), oks = it.ok.map(nz), nc = x => dia(x).replace(/[’‘`´ʼʹʻʽ′＇]/g, "'").replace(/[^A-Za-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim(), caseIt = oks.includes(nz(it.bad));
-          if (it.ok.map(nc).includes(nc(txt))) return verdict(2, txt, '¡Bien visto! +10', esc(it.why), '');
-          if (oks.includes(n)) return caseIt ? (nc(txt) === nc(it.bad) ? verdict(0, txt, 'El error sigue ahí', esc(it.why), esc(it.ok[0])) : verdict(1, txt, '¡Casi! +5', 'Revisa las mayúsculas:', esc(it.ok[0]))) : verdict(2, txt, '¡Bien visto! +10', esc(it.why), ''); /* v696: si el error no era de mayúsculas, las mayúsculas del teclado no restan */
+          if (it.ok.map(nc).includes(nc(txt))) return verdict(2, txt, '¡Bien hecho! +10', esc(it.why), '');
+          if (oks.includes(n)) return caseIt ? (nc(txt) === nc(it.bad) ? verdict(0, txt, 'El error sigue ahí', esc(it.why), esc(it.ok[0])) : verdict(1, txt, '¡Casi! +5', 'Revisa las mayúsculas:', esc(it.ok[0]))) : verdict(2, txt, '¡Bien hecho! +10', esc(it.why), ''); /* v696: si el error no era de mayúsculas, las mayúsculas del teclado no restan */
           const best = oks.reduce((b, o) => Math.min(b, M.lev(n, o)), 99), stillErr = nz(it.bad) === n ? !caseIt || nc(txt) === nc(it.bad) : caseIt ? new RegExp('(^|\\s)' + nc(it.err).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)').test(nc(txt)) : new RegExp('(^|\\s)' + nz(it.err).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)').test(n);
           if (!stillErr && best <= Math.max(3, Math.round(oks[0].length * .12))) return verdict(1, txt, '¡Casi! +5', 'Corregiste el error. Revisa cómo se escribe:', esc(it.ok[0]));
           return verdict(0, txt, stillErr ? 'El error sigue ahí' : 'Revisa la frase', esc(it.why), esc(it.ok[0]));

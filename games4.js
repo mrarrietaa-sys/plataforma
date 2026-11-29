@@ -184,7 +184,7 @@
   }
 
   /* ---------- avatar (cara) ---------- */
-  const HC = { blond: '#E3242B', dark: '#0B2A5B', red: '#B5462A', gray: '#A8A8A8' }, EC = { blue: '#2F6FE0', brown: '#0B2A5B', green: '#0B2A5B' };
+  const HC = { blond: '#E8C15A', dark: '#0B2A5B', red: '#B5462A', gray: '#A8A8A8' }, EC = { blue: '#2F6FE0', brown: '#0B2A5B', green: '#1E9E4A' };
   function avatar(o, w = 140) {
     const hc = HC[o.color] || '#0B2A5B'; let back = '', front = '';
     if (o.len === 'long') back = o.style === 'curly' ? Array.from({ length: 9 }, (_, i) => `<circle cx="${i % 2 ? 36 : 164}" cy="${70 + Math.floor(i / 2) * 18}" r="16" fill="${hc}"/>`).join('') : `<rect x="30" y="50" width="140" height="110" rx="30" fill="${hc}"/>`;
@@ -192,7 +192,7 @@
     else front = `<path d="M50 70 Q52 60 58 58 L58 80Z M150 70 Q148 60 142 58 L142 80Z" fill="${hc}"/>`;
     const eyes = [76, 124].map(x => `<circle cx="${x}" cy="82" r="10" fill="#fff"/><circle cx="${x}" cy="83" r="6" fill="${EC[o.eyes] || '#0B2A5B'}"/><circle cx="${x}" cy="83" r="2.5" fill="#111"/>`).join('');
     const gl = o.glasses ? `<g fill="none" stroke="#111" stroke-width="4"><circle cx="76" cy="82" r="16"/><circle cx="124" cy="82" r="16"/><path d="M92 82 L108 82"/></g>` : '';
-    const beard = o.beard ? `<path d="M56 100 Q60 150 100 156 Q140 150 144 100 Q132 126 100 126 Q68 126 56 100Z" fill="${o.color === 'blond' ? '#E3242B' : hc}"/>` : '';
+    const beard = o.beard ? `<path d="M56 100 Q60 150 100 156 Q140 150 144 100 Q132 126 100 126 Q68 126 56 100Z" fill="${o.color === 'blond' ? '#C9A040' : hc}"/>` : '';
     const lips = o.sex === 'f' ? '#E3242B' : '#E3242B';
     return `<svg viewBox="0 0 200 175" width="${w}" class="g4-av">${back}<circle cx="100" cy="88" r="56" fill="#E3242B"/>${front}${eyes}${gl}<path d="M100 92 L95 106 L104 106" fill="none" stroke="#E3242B" stroke-width="3" stroke-linecap="round"/>${beard}<path d="M86 120 Q100 130 114 120" fill="none" stroke="${lips}" stroke-width="4" stroke-linecap="round"/></svg>`;
   }

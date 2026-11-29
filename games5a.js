@@ -194,7 +194,7 @@
       const y = 8 + i * rowH, open = b.b == null, x1 = X(b.a), x2 = X(open ? y1 : b.b);
       const col = open ? '#E3242B' : '#0B2A5B', hl = i === hi;
       s += `<g class="${hl ? 'hl' : ''}"><text x="${Math.min(x1, 200)}" y="${y + 8}" font-size="10.5" font-weight="800" fill="#0B2A5B">${b.e} ${esc(b.en)}</text>
-        <rect x="${x1}" y="${y + 12}" width="${x2 - x1}" height="9" rx="4.5" fill="${col}" opacity="${hi == null || hl ? 1 : .35}" ${hl ? 'stroke="#E3242B" stroke-width="3"' : ''}/>
+        <rect x="${x1}" y="${y + 12}" width="${x2 - x1}" height="9" rx="4.5" fill="${col}" opacity="${hi == null || hl ? 1 : .35}" ${hl ? 'stroke="#FACC15" stroke-width="3"' : ''}/>
         ${open ? `<path d="M${x2} ${y + 10} l7 6.5 l-7 6.5z" fill="${col}"/>` : ''}<text x="${x1}" y="${y + 30}" font-size="8.5" fill="#64748B">${b.a}${open ? ' → now' : '–' + b.b}</text></g>`;
     });
     return s + '</svg>';
@@ -306,10 +306,10 @@
 
   /* ====== t7p1 — PILOTO DE DRON ====== */
   const MAP_SVG = `<svg viewBox="0 0 320 220" class="g5a-map" preserveAspectRatio="none">
-    <rect width="320" height="220" fill="#C2D4F0"/>
+    <rect width="320" height="220" fill="#BBF7D0"/>
     <path d="M0 96 Q80 88 160 98 T320 94 L320 126 Q240 132 160 124 T0 128Z" fill="#1D4A9A"/>
-    <rect x="236" y="88" width="28" height="42" fill="#E3242B" rx="3"/><line x1="240" y1="92" x2="240" y2="126" stroke="#E3242B" stroke-width="2"/><line x1="260" y1="92" x2="260" y2="126" stroke="#E3242B" stroke-width="2"/>
-    <rect x="28" y="176" width="126" height="32" rx="14" fill="#0B2A5B"/>
+    <rect x="236" y="88" width="28" height="42" fill="#A16207" rx="3"/><line x1="240" y1="92" x2="240" y2="126" stroke="#FDE68A" stroke-width="2"/><line x1="260" y1="92" x2="260" y2="126" stroke="#FDE68A" stroke-width="2"/>
+    <rect x="28" y="176" width="126" height="32" rx="14" fill="#15803D"/>
     <polygon points="262,52 284,18 306,52" fill="#78716C"/><polygon points="246,52 262,30 278,52" fill="#A8A29E"/><polygon points="280,18 284,12 288,18" fill="#fff"/>
     <text x="72" y="104" font-size="9" font-weight="800" fill="#1E3A8A">RIVER</text>
   </svg>`;
