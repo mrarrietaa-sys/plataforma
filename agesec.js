@@ -103,10 +103,8 @@
       const key = (e) => { if (!stage.isConnected) return removeEventListener('keydown', key); if (e.key === 'ArrowRight') answer(true); if (e.key === 'ArrowLeft') answer(false); }; addEventListener('keydown', key);
       show();
     });
-    body.innerHTML = `<div class="as-sbar">${items.map(() => '<i class="on"></i>').join('')}</div><div class="as-kpi"><div><b>${c}/${items.length}</b><small>correctas</small></div><div><b>x${best}</b><small>mejor racha</small></div><div><b>${c === items.length ? '100%' : Math.round(c / items.length * 100) + '%'}</b><small>acierto</small></div></div>
-      ${missed.length ? `<div class="as-rdes"><span class="as-cl">REPASA ESTAS</span>${missed.map(m => `<div class="as-rr"><div class="as-rw"><i class="no">${SV(I.x)}</i><span><b>${esc(m.en)}</b> = ${esc(m.es)}</span></div><button type="button" class="as-pl sm" data-au="${esc(m.au)}">${SV(I.vol)}</button></div>`).join('')}</div>` : `<div class="as-res"><div class="as-rr"><span>¡Perfecto! Recordaste todo lo de la lección pasada.</span></div></div>`}${snapList(items.map(q => ({ en: q.it.en, shown: q.shown, es: q.it.es, you: q.yes ? 'Sí' : 'No', ok: q.ok, truth: q.truth })))}`;
-    body.querySelectorAll('[data-au]').forEach(b => b.onclick = () => play(b.dataset.au)); sfx(c >= items.length / 2 ? 'win' : 'ok');
-    await A().waitNext(stage, 'Continuar');
+    /* v828: sin pantalla de resultados (1/3 correctas · mejor racha · acierto): al responder la última tarjeta pasa directo al siguiente paso. Al volver atrás se ve la lista de frases. */
+    body.innerHTML = snapList(items.map(q => ({ en: q.it.en, shown: q.shown, es: q.it.es, you: q.yes ? 'Sí' : 'No', ok: q.ok, truth: q.truth })));
     return A().result(c, items.length, 'listening', missed);
   }
 

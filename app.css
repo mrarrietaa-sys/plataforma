@@ -11721,3 +11721,18 @@ html body .m3ini-h .slw-w>*{margin:0!important;flex:none}
 @media (prefers-reduced-motion:reduce){.m3n-mr,.m4k-sp:not(.go) .m4k-rk{animation:none}}
 /* v827 · jóvenes: teleprompter en blanco y centrado */
 .m3t-tp b{color:#fff;text-align:center}
+/* v828 · lectura por partes (módulo 4): título centrado en blanco, resaltado azul, botón siguiente centrado */
+html body .m4l9 .m4l-hd small{text-align:center;color:#fff}
+html body .m4l9 .m4l-p p .m4l-s.hl{background:#D5E1F4;color:#0B2A5B;box-shadow:0 0 0 2px #D5E1F4}
+html body .m4l9 .m4l-nx{display:block;margin:10px auto 0;border:0;background:#0B2A5B;color:#fff;border-radius:12px;padding:10px 18px;font:700 14px Poppins,sans-serif;cursor:pointer;width:auto}
+html body .m4l9 .m4l-ans{text-align:center}
+html body .m4l9 .m4l-sumb:empty{display:none}
+/* v828 · junta: parlante y tortuga alineados, mismo tamaño */
+html body .m4b-sl b span.slw-w{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px auto 4px;opacity:1;font-size:inherit}
+html body .m4b-sl b span.slw-w>.m4b-pl{width:30px;height:30px;min-width:30px;margin:0;flex:none}
+/* v828 · writing «Arma la frase»: arrastrar palabras con el dedo o el mouse */
+.wt9-w{touch-action:none;-webkit-user-select:none;user-select:none}
+.wt9-w.wt9-src{opacity:.3}
+.wt9-ghost{position:fixed;z-index:9999;pointer-events:none;margin:0!important;transform:rotate(-3deg) scale(1.06);box-shadow:0 12px 26px rgba(11,42,91,.28);background:#fff;opacity:1!important}
+.wt9-caret{display:inline-block;width:3px;height:40px;border-radius:2px;background:#E3242B;align-self:center;flex:none}
+.wt9-slot.drop{border-color:#1D4A9A!important;background:#EEF3FB!important}

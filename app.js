@@ -1550,12 +1550,25 @@
     body.appendChild(h(`<div class="wr-top">${top}</div>`));
     const ta = h(`<textarea class="wr-in" rows="2" hidden tabindex="-1" aria-hidden="true"></textarea>`); /* v763: guarda la frase armada (sin teclado) */
     body.appendChild(ta);
-    const tw = h(`<div class="wt9"><div class="wt9-slot" aria-label="Tu frase"><span class="wt9-ph">Toca las palabras en orden</span></div><div class="wt9-pool"></div></div>`); body.appendChild(tw);
+    const tw = h(`<div class="wt9"><div class="wt9-slot" aria-label="Tu frase"><span class="wt9-ph"></span></div><div class="wt9-pool"></div></div>`); body.appendChild(tw);
     const slot = $('.wt9-slot', tw), pool = $('.wt9-pool', tw); let picked = [];
-    const paintT = () => { slot.innerHTML = picked.length ? '' : '<span class="wt9-ph">Toca las palabras en orden</span>'; picked.forEach((x, k) => { const b = h(`<button type="button" class="wt9-w in">${esc(x.w)}</button>`); b.onclick = () => { if (ta.readOnly) return; picked.splice(k, 1); sfx('tap'); paintT(); }; slot.appendChild(b); });
-      pool.innerHTML = ''; POOL.forEach(x => { const used = picked.includes(x); const b = h(`<button type="button" class="wt9-w${used ? ' used' : ''}"${used ? ' disabled' : ''}>${esc(x.w)}</button>`); b.onclick = () => { if (ta.readOnly || used) return; picked.push(x); sfx('tap'); paintT(); }; pool.appendChild(b); });
+    const PH9 = (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 'Arrastra las palabras aquí con el dedo' : 'Arrastra las palabras aquí'; let noClick = 0; /* v828: las palabras se arrastran (dedo o mouse); tocar sigue funcionando */
+    const paintT = () => { slot.innerHTML = picked.length ? '' : `<span class="wt9-ph">${PH9}</span>`; picked.forEach((x, k) => { const b = h(`<button type="button" class="wt9-w in" data-k="${k}">${esc(x.w)}</button>`); b.onclick = () => { if (ta.readOnly || Date.now() < noClick) return; picked.splice(k, 1); sfx('tap'); paintT(); }; slot.appendChild(b); });
+      pool.innerHTML = ''; POOL.forEach((x, i) => { const used = picked.includes(x); const b = h(`<button type="button" class="wt9-w${used ? ' used' : ''}" data-i="${i}"${used ? ' disabled' : ''}>${esc(x.w)}</button>`); b.onclick = () => { if (ta.readOnly || used || Date.now() < noClick) return; picked.push(x); sfx('tap'); paintT(); }; pool.appendChild(b); });
       ta.value = picked.map(x => x.w).join(' '); slot.classList.toggle('full', picked.length >= TK.length); };
     const resetT = () => { picked = []; slot.classList.remove('ok', 'no'); paintT(); }; paintT();
+    { /* v828 · arrastrar: subir al cuadro, ordenar dentro del cuadro o bajar para quitar */
+      let dg = null; const slotIdx = (x, y) => { const L = [...slot.querySelectorAll('.wt9-w')].filter(b => !b.classList.contains('wt9-src')); for (let j = 0; j < L.length; j++) { const r = L[j].getBoundingClientRect(); if (y < r.top) return j; if (y <= r.bottom && x < r.left + r.width / 2) return j; } return L.length; };
+      const inSlot = (x, y) => { const r = slot.getBoundingClientRect(); return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 18 && y <= r.bottom + 18; };
+      const caret = () => { let c = slot.querySelector('.wt9-caret'); if (!c) { c = document.createElement('span'); c.className = 'wt9-caret'; } return c; };
+      const move = (e) => { if (!dg) return; const x = e.clientX, y = e.clientY; if (!dg.on) { if (Math.abs(x - dg.x0) + Math.abs(y - dg.y0) < 8) return; dg.on = true; const r = dg.el.getBoundingClientRect(); dg.gh = dg.el.cloneNode(true); dg.gh.classList.remove('used', 'in'); dg.gh.classList.add('wt9-ghost'); dg.gh.style.width = r.width + 'px'; dg.dx = x - r.left; dg.dy = y - r.top; document.body.appendChild(dg.gh); dg.el.classList.add('wt9-src'); const ph = slot.querySelector('.wt9-ph'); if (ph) ph.style.visibility = 'hidden'; }
+        e.preventDefault(); dg.gh.style.left = (x - dg.dx) + 'px'; dg.gh.style.top = (y - dg.dy) + 'px'; const over = inSlot(x, y); slot.classList.toggle('drop', over); const c = caret(); if (over) { const L = [...slot.querySelectorAll('.wt9-w')].filter(b => !b.classList.contains('wt9-src')), j = slotIdx(x, y); if (j < L.length) slot.insertBefore(c, L[j]); else slot.appendChild(c); } else c.remove(); };
+      const up = (e) => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!dg) return; const d = dg; dg = null; if (!d.on) return; noClick = Date.now() + 250; try { d.gh.remove(); } catch (er) { } slot.classList.remove('drop');
+        const over = e.type !== 'pointercancel' && inSlot(e.clientX, e.clientY), j = over ? slotIdx(e.clientX, e.clientY) : -1;
+        if (d.from === 'slot') { const x = picked.splice(d.k, 1)[0]; if (over) picked.splice(Math.min(j, picked.length), 0, x); } else if (over) picked.splice(Math.min(j, picked.length), 0, POOL[d.i]);
+        sfx('tap'); paintT(); };
+      tw.addEventListener('pointerdown', (e) => { const b = e.target.closest('.wt9-w'); if (!b || ta.readOnly || b.disabled || (e.button && e.button !== 0)) return; dg = { el: b, x0: e.clientX, y0: e.clientY, on: false, from: b.closest('.wt9-slot') ? 'slot' : 'pool', k: +b.dataset.k, i: +b.dataset.i }; addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
+    }
     ['paste', 'drop'].forEach(ev => ta.addEventListener(ev, e => { e.preventDefault(); M.toast('Escríbela tú mismo: así aprendes de verdad.'); }));
     const fbBox = h(`<div class="wr-fb hidden"></div>`); body.appendChild(fbBox);
     const bar = h(`<div class="actionbar wr-bar"><button class="btn k lg" id="wrgo">Comprobar</button></div>`); body.appendChild(bar);
@@ -1591,7 +1604,7 @@
       try { M.loadDict && M.loadDict(); } catch (e) { }
       const check = (auto) => { /* v763 · revisión de la frase armada con fichas: compara palabra por palabra con la frase modelo */
         if (done) return; const txt = picked.map(x => x.w).join(' ');
-        if (!auto && picked.length < TK.length) { M.toast(picked.length ? 'Termina de armar la frase' : 'Toca las palabras para armar la frase'); sfx('bad'); return; }
+        if (!auto && picked.length < TK.length) { M.toast(picked.length ? 'Termina de armar la frase' : 'Arrastra las palabras para armar la frase'); sfx('bad'); return; }
         const okSeq = picked.length === TK.length && picked.every((x, k) => x.w === TK[k]), wrongW = picked.some(x => x.i >= 100);
         slot.classList.add(okSeq ? 'ok' : 'no');
         if (it.f === 'c') { const me = $('.wr-me', body); if (okSeq && it.mes) { me.textContent = it.mes; me.classList.add('es'); } else { me.textContent = txt || tgt; me.classList.remove('es'); } me.classList.remove('hidden'); } /* v817: M3-M4 · si la armó bien, en vez de repetir la frase se muestra su traducción */
