@@ -11784,3 +11784,9 @@ html body .modal .card h2,html body .modal .card h3,html body .tp-modal-card h2,
 .vb-mods .vb-m.vb-mi.on{background:#0B2A5B!important;border-color:#0B2A5B!important;box-shadow:0 0 0 3px rgba(29,74,154,.35)!important}
 .vb-mods .vb-m.vb-mi.vb-off{background:#94A3B8!important}
 .vb-mods .vb-m.vb-mi b,.vb-mods .vb-m.vb-mi small{text-shadow:none}
+/* v834: el módulo «Estás aquí» tampoco lleva foto cuando miras otro módulo */
+html body .vb-mods .vb-m.vb-mi,html body .vb-mods .vb-m.cur.vb-mi{background:#1D4A9A!important;background-image:none!important}
+html body .vb-mods .vb-m.vb-mi.on,html body .vb-mods .vb-m.cur.vb-mi.on{background:#0B2A5B!important;background-image:none!important}
+html body .vb-mods .vb-m.vb-mi.vb-off{background:#94A3B8!important;background-image:none!important}
+/* v835: «Ya lo reservaste» / «Lo vas a repasar» en verde con borde (se distingue de «Ya lo viste», verde suave) */
+html body .vb-row .sn-l.lt{background:#ffffff;color:#15803D;box-shadow:inset 0 0 0 1.5px #16A34A}

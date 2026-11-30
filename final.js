@@ -358,7 +358,7 @@
   // ---------- correo + panel del profesor ----------
   function setN(id, ok, txt) { const e = $('#' + id); if (e) { e.className = ok === true ? 'ok' : ok === false ? 'err' : 'pending'; e.textContent = txt; } }
   async function notify(r) {
-    const params = { subject: `${MOD.en} Final Exam${r.attempt > 1 ? (r.attempt > CFG.ATTEMPTS ? ' – Additional Attempt' : ' – Attempt ' + r.attempt) : ''} – ${r.name} – ${MOD.id === 'B2' ? 'B1' : MOD.id} – ${r.fin.toFixed(1)}/10`,
+    const params = { subject: `${MOD.en} Final Exam${r.attempt > 1 ? (r.attempt > CFG.ATTEMPTS ? ' – Additional Attempt' : ' – Attempt ' + r.attempt) : ''} – ${r.name} – ${MOD.id === 'B2' ? 'B1' : MOD.id} – ${r.fin.toFixed(1)} de 10`,
       student_name: r.name, student_whatsapp: 'No aplica', student_whatsapp_link: '#', course_interest: 'No aplica', module: MOD.en, level: MOD.level,
       result_label: 'Resultado final', result_headline: r.passed ? 'Aprobado' : 'No aprobado', result_detail: MOD.es + ' — ' + MOD.level + ' · Puntaje: ' + r.fin.toFixed(1) + '/10.0', result_color: r.passed ? '#1E8E5A' : '#E8453C',
       attempt_label: r.attemptLabel, date: r.date.toLocaleDateString(), time: r.date.toLocaleTimeString(),
