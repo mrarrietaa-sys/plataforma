@@ -11951,3 +11951,8 @@ html body .tp-ag.kids,html body .tp-ag.teens,html body .tp-ag.adult{background:#
 .rd-es .rd-es-t{text-align:center}
 /* v842: celular · el pie (lema y WhatsApp) sale de Inicio; se queda en Cuenta y en PC */
 @media(max-width:899px){html body .wrap.db[data-pg="top"] .db-foot{display:none!important}}
+
+/* v843: corrección (recuadro rojo/verde) con letras azules que se leen en fondo claro */
+html body .stage:not(.dk) .as-fbk.no{background:#FEF2F2!important;border:1px solid #FCA5A5!important;color:#0B2A5B!important}
+html body .stage:not(.dk) .as-fbk.no b{color:#0B2A5B!important}
+html body .stage:not(.dk) .as-fbk.ok b{color:inherit!important}
