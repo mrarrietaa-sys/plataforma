@@ -11946,3 +11946,8 @@ html body .tp-ag.kids,html body .tp-ag.teens,html body .tp-ag.adult{background:#
 .g1.zd-card .zd-pg{padding-top:8px!important;padding-bottom:8px!important}
 .g1.zd-card .zd-r{padding:10px 12px!important}
 }
+
+/* v842: título de la traducción centrado */
+.rd-es .rd-es-t{text-align:center}
+/* v842: celular · el pie (lema y WhatsApp) sale de Inicio; se queda en Cuenta y en PC */
+@media(max-width:899px){html body .wrap.db[data-pg="top"] .db-foot{display:none!important}}

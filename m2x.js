@@ -611,9 +611,14 @@
       { const tb = body.querySelector('.m4l-tr'), pane = body.querySelector('.m4l9 .rd-es'); /* v830: traducción de la lectura, como en los módulos 1, 2 y 3 */
         const getES = () => window.MRRDES ? Promise.resolve() : new Promise(res => { const cs = document.querySelector('script[src*="core.js"]'), src = (cs && cs.getAttribute('src')) || '', base = src.replace(/core\.js(\?.*)?$/, ''), q = (src.match(/\?.*$/) || [''])[0]; const sc = document.createElement('script'); sc.src = base + 'rdes.js' + q; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
         tb.onclick = async () => { if (!pane.hidden) { pane.hidden = true; tb.setAttribute('aria-expanded', 'false'); tb.innerHTML = '<span>ES</span> Ver traducción al español'; return; }
-          await getES(); const t = (window.MRRDES && MRRDES[r.au]) || (window.M1AGE_ES && M1AGE_ES[r.au]);
-          pane.innerHTML = t ? `<b>${esc(t.t)}</b>${String(t.x).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join('')}` : '<p>La traducción de esta lectura no está disponible.</p>';
-          pane.hidden = false; tb.setAttribute('aria-expanded', 'true'); tb.innerHTML = '<span>ES</span> Ocultar traducción'; }; }
+          await getES(); trPaint();
+          pane.hidden = false; tb.setAttribute('aria-expanded', 'true'); tb.innerHTML = '<span>ES</span> Ocultar traducción'; };
+        /* v842: solo la traducción de la parte que se está leyendo (cortes alineados con el inglés) */
+        const trPaint = () => { const t = (window.MRRDES && MRRDES[r.au]) || (window.M1AGE_ES && M1AGE_ES[r.au]); if (!t) { pane.innerHTML = '<p>La traducción de esta lectura no está disponible.</p>'; return; }
+          const X = String(t.x).replace(/\s+/g, ' ').trim(), cu = window.MRRDCUT && MRRDCUT[r.au]; let x = X;
+          if (cu && cu.length === P.length - 1) { const b = [0].concat(cu, [X.length]); const k = Math.max(0, Math.min(P.length - 1, (+((hd.textContent.match(/(\d+) DE/) || [])[1]) || 1) - 1)); x = X.slice(b[k], b[k + 1]).trim(); x = x.charAt(0).toUpperCase() + x.slice(1); }
+          pane.innerHTML = `<b class="rd-es-t">${esc(t.t)}</b><p>${esc(x)}</p>`; };
+        new MutationObserver(() => { if (!pane.hidden) trPaint(); }).observe(hd, { childList: true, characterData: true, subtree: true }); }
       const A0 = M().audioEl ? M().audioEl(r.au) : new Audio(M().audioSrc(r.au)); try { M().trackAudio(A0); } catch (e) { }
       const ready = (() => { try { const get = () => { const s0 = A0.currentSrc || A0.src || ''; if (!s0 || /^(data|blob):/.test(s0)) return Promise.resolve(); return fetch(s0).then(x => x.ok ? x.blob() : null).then(bl => { if (bl && bl.size > 1000) { A0.src = URL.createObjectURL(bl); A0.load && A0.load(); } }).catch(() => { }); };
         const meta = new Promise(r0 => { if (A0.readyState >= 1) r0(); else { A0.addEventListener('loadedmetadata', r0, { once: true }); A0.addEventListener('mrfail', r0, { once: true }); try { A0.load(); } catch (e) { } } });
