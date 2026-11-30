@@ -11820,3 +11820,60 @@ html body #pt-nc.nb .fc-cf{flex:1 1 100%;order:5}
 .vb-cf-tp:has(.vb-fly){text-align:center}
 @media (prefers-reduced-motion:reduce){.vb-cf-tp .vb-fly{animation:none}}
 html body #pt-nc.nb .nb-s .pt-nc-c{white-space:nowrap}
+
+/* v838: «Ver Premium» · un solo cuadro «Crea tu plan», sin Mr. Arrieta ni textos extra */
+.mrx-sec{display:none}
+html body .modal .card:has(.lp-pg.pl-in.n1) .mrx-sec{display:block!important;margin:10px 0 0!important;font-size:13.5px;color:#64748B;text-align:center;line-height:1.4}
+html body .modal .card:has(.lp-pg.pl-in.n1) .mrx-sec b{color:#0B2A5B}
+html body .modal .card:has(.lp-pg.pl-in.n1) .mrx-sec svg{vertical-align:-2px;margin-right:4px}
+html body .modal .card:has(.lp-pg.pl-in.n1) .to-pay,html body .modal .card:has(.lp-pg.pl-in.n1) .to-pay+p.center{display:none!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) > .center:has(img),html body .modal .card:has(.lp-pg.pl-in.n1) > .center:has(.mascot){display:none!important}
+html body .modal .card:has(.lp-pg.pl-in.n1){max-width:480px!important;width:calc(100% - 32px)!important;padding:20px 20px 18px!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh{font-size:22px!important;margin:0 0 4px!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) > p.center:not(.mrx-sec){font-size:14.5px!important;margin:0!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pv-tr,html body .modal .card:has(.lp-pg.pl-in.n1) .pl-note,html body .modal .card:has(.lp-pg.pl-in.n1) > .btn.w.block{display:none!important}
+html body .modal .pl-in.n1{max-width:400px!important;margin:18px auto 0!important}
+html body .modal .pl-in.n1 .lp-pl{padding:16px 16px 14px!important}
+html body .modal .pl-in.n1 .pbk{font-size:15px!important;margin:6px 0 2px!important;line-height:1.3}
+html body .modal .pl-in.n1 .pbq{margin:0 0 4px!important;font-size:14px!important}
+html body .modal .pl-in.n1 .pbn{margin:2px 0 6px!important}
+html body .modal .pl-in.n1 .pbx{width:44px!important;height:44px!important}
+html body .modal .pl-in.n1 .pbN{font-size:34px!important}
+html body .modal .pl-in.n1 .pbs{padding:8px 14px!important;margin:0 auto 6px!important}
+html body .modal .pl-in.n1 ul{margin:4px 0!important}
+html body .modal .pl-in.n1 ul li{margin:2px 0!important;font-size:14.5px!important}
+html body .modal .pl-in.n1 .lp-pn{margin:4px 0 8px!important}
+html body .modal .card:has(.lp-pg.pl-in.n1){max-width:540px!important}
+html body .modal .pl-in.n1 ul li{line-height:1.45!important;padding:1px 0!important;margin:0!important}
+html body .modal .pl-in.n1 .pbs b,html body .modal .pl-in.n1 .pbs strong{font-size:34px!important}
+html body .modal .pl-in.n1 .lp-tag{top:-11px!important}
+html body .modal .pl-in.n1 .lp-plh{margin:2px 0 0!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh{font-size:21px!important}
+html body .modal .card:has(.lp-pg.pl-in.n1){position:relative}
+html body .modal .card:has(.lp-pg.pl-in.n1) > .mx{position:absolute!important;top:12px;right:12px;margin:0!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh{padding:0 40px!important}
+html body .modal .pl-in.n1 ul li{font-size:14px!important;line-height:1.35!important}
+html body .modal .pl-in.n1 .pbs{padding:6px 14px!important}
+html body .modal .pl-in.n1 .pbk{font-size:14.5px!important}
+html body .modal .pl-in.n1 .pbx{width:40px!important;height:40px!important}
+html body .modal .pl-in.n1 .pbN{font-size:30px!important;line-height:1!important}
+html body .modal .pl-in.n1 .pbs b,html body .modal .pl-in.n1 .pbs strong,html body .modal .pl-in.n1 .pbs .pbP{font-size:30px!important}
+html body .modal .pl-in.n1 .lp-plh .ic{width:38px!important;height:38px!important}
+html body .modal .card:has(.lp-pg.pl-in.n1){padding-top:16px!important;max-height:calc(100vh - 24px)}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh{display:flex!important;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-align:center;padding:0 44px!important;font-size:clamp(18px,5vw,22px)!important}
+html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh svg,html body .modal .card:has(.lp-pg.pl-in.n1) .pl-mh .mri{flex:none}
+
+/* v838: centrado de la bienvenida «Antes de empezar, lo importante» */
+.wel-c>h3,.wel-c>.wel-s{text-align:center!important}
+.wel-c .wel-lk{justify-content:center!important;text-align:center}
+/* v838: la X del reto de la entrada no toca el cuadro */
+html body .hdm2 .hdm-lp{padding-top:62px!important}html body .hdm2 .hdm-x{top:14px!important;right:14px!important}
+/* v838: «Tu próxima clase» con la foto del profe centrada en un círculo de borde delgado */
+html body #pt-nc.nb .pt-nc-d.pt-nc-av{background:transparent!important;width:60px!important;height:60px!important;border-radius:50%!important;padding:0!important;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #0B2A5B}
+html body #pt-nc.nb .pt-nc-d.pt-nc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+@media(max-width:640px){html body #pt-nc.nb .pt-nc-d.pt-nc-av{width:54px!important;height:54px!important;flex:0 0 54px}html body #pt-nc.nb .pt-nc-t{flex:1 1 calc(100% - 80px)!important}}
+html body #pt-nc.nb .pt-nc-d.pt-nc-av{box-shadow:none!important;border:1.5px solid #0B2A5B!important;box-sizing:border-box;padding:2px!important;background:#fff!important}
+html body #pt-nc.nb .pt-nc-d.pt-nc-av img{object-position:center center}
+html body #pt-nc.nb .pt-nc-d.pt-nc-av{overflow:hidden!important}
+
+html body #pt-nc.nb .pt-nc-d.pt-nc-av .pt-nc-in{color:#0B2A5B;font:800 18px Poppins,sans-serif;display:grid;place-items:center;width:100%;height:100%}

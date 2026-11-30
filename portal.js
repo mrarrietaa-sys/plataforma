@@ -50,7 +50,7 @@
   document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('#up-c'); if (!c) return; e.preventDefault();
     if (e.target.closest('#up-x')) { try { localStorage.setItem(upKey(), upMon()); } catch (er) { } c.classList.add('up-out'); setTimeout(() => c.remove(), 220); return; }
     if (window.MRBUY && MRBUY.minorNow && MRBUY.minorNow()) return MRBUY.askParent('premium8');
-    if (window.MRPLANS && MRPLANS.modal) MRPLANS.modal(M, 'Pásate a <b>Premium</b>: clases individuales de 50 minutos con un profe, solo contigo, cuando quieras.'); else if (window.MRBUY) MRBUY.plan('premium8'); });
+    if (window.MRPLANS && MRPLANS.modal) MRPLANS.modal(M, 'Clases individuales de 50 minutos con un profe, cuando quieras.'); else if (window.MRBUY) MRBUY.plan('premium8'); });
   /* v668: al abrir un perfil se quita todo lo de la portada (barra inferior, bloqueo de scroll, ventana de ingreso) */
   try { addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); } catch (e) { } // v673: al volver con «Atrás» del navegador se recarga (nunca una portada a medias)
   if (PAGE === 'home' && !window.__ldGuard2) window.__ldGuard2 = setInterval(() => { try { if (document.querySelector('#app .db, #app .db-side')) return; if (!document.querySelector('.ld-foot, #ld-wa')) return; if (document.body.classList.contains('home-app')) return; document.querySelectorAll('.lp-dock').forEach(x => x.remove()); homeDock(); } catch (e) { } }, 600); // v674: la portada nunca queda en la versión larga (pie azul y WhatsApp)
@@ -1136,7 +1136,7 @@
       const wm = M.modal(`<div class="center wb">${P.pic() ? P.avHTML('pt-av big') : M.mascot('mascot bounce', 'wink')}<h2>Welcome, ${esc(P.look().nick || p.first)}! 👋</h2><p style="font-size:17px">¡Qué bueno verte de nuevo! ${P.isExpired() ? '' : pr && pr.done ? `Llevas <b>${pr.done} lección(es)</b> en tu ruta. ¡Sigamos!` : 'Hoy es un gran día para avanzar en tu ruta de aprendizaje.'}</p>
         ${P.isExpired() ? `<p style="font-size:16px">⏰ Tu plan venció y tu contenido está bloqueado. Renuévalo para seguir justo donde ibas.</p><a class="btn block lg pt-wa" href="#" data-plans>Renovar mi plan</a>` : a && a.ready && !staff ? `<a class="btn k block lg" style="text-decoration:none" href="${a.url}">▶ Continuar mi ruta</a>` : ''}<button class="btn w block" id="wbx" style="margin-top:8px">Ir a mi perfil</button></div>`, { x: true });
       $('#wbx', wm).onclick = () => wm.remove(); M.confetti && M.confetti(900); } } catch (e) { }
-    if (!tourSeenK(tourKind())) setTimeout(() => { if (!window.__mrWelShown) portalTour(); }, 900); /* v714: si hubo bienvenida en pasos, el tour no se abre solo (queda en el botón) */
+    if (!tourSeenK(tourKind())) setTimeout(() => { if (!window.__mrWelShown) portalTour(); }, 900); /* v714 · v838: si hubo bienvenida, el tour sale al cerrarla */
     $('#me-av').onclick = () => route('me'); if ($('#me-go')) $('#me-go').onclick = () => route('me');
     const retake = () => { if (staff) return route('placement'); const m = M.modal(`<h3>¿No estás a gusto con tu nivel?</h3><p>Si gustas, puedes <b>volver a tomar la prueba de clasificación</b>. Tu ruta de aprendizaje se actualizará con el nuevo resultado.</p><p class="muted">Puedes repetirla de inmediato una vez; después hay 12 horas entre intentos. Tu módulo se basa en tu resultado más reciente.</p><div class="row"><button class="btn k" id="y">Sí, repetir</button><button class="btn w" id="n">Cancelar</button></div>`, { x: true }); $('#n', m).onclick = () => m.remove(); $('#y', m).onclick = () => { m.remove(); route('placement'); }; };
     ['#pt2', '#pt3'].forEach(id => { const b = $(id); if (b && !b.hasAttribute('data-chlvl')) b.onclick = !staff ? (e) => { e.preventDefault(); lvlChange(); } : retake; /* v657: con plan también se cambia de nivel aquí */ }); // v648: en la prueba gratis cambia de nivel con el contador de 3 temas
@@ -1227,7 +1227,7 @@
   /* 👋 v714 · BIENVENIDA EN PASOS (3 edades): objetivo → reglas + acuerdo → (menores) papá o mamá. Una sola ventana, «paso X de N».
      Usa los mismos registros de antes: objetivo (goalSet), acuerdo (myAgreeAccept + PDF + correo), política (pol1) y papá o mamá (parentSet). */
   async function welcomeFlow() {
-    const done = () => { window.__mrWel = false; window.__mrWelDone = true; };
+    const done = () => { window.__mrWel = false; window.__mrWelDone = true; if (window.__mrWelShown && !window.__mrWelTour) { window.__mrWelTour = true; setTimeout(() => portalTour(), 700); } }; /* v838: después de los avisos de bienvenida, el tour una sola vez */
     try {
       const p = P.get(); if (!p || p.type === 'staff' || P.isExpired()) return done();
       if (!cloudReady() && (welcomeFlow.n = (welcomeFlow.n || 0) + 1) < 6) return setTimeout(welcomeFlow, 900);
@@ -1321,7 +1321,7 @@
     if (document.querySelector(".ag-modal.need")) { setTimeout(() => portalTour(force), 1000); return; } // primero el acuerdo, después el tour
     const kind = tourKind();
     if ($('#tour')) return; const p = P.get(); if (!p || (tourSeenK(kind) && !force)) return;
-    if (!force && window.__mrWelShown) return;
+    if (!force && window.__mrWelShown && !window.__mrWelTour) return;
     if (!force && P.isExpired()) return; // v811: con el plan vencido no sale el recorrido (solo ve su perfil y renueva)
     if ($('.modal') || window.__mrWel || (!force && polPending())) return setTimeout(() => portalTour(force), 800); // espera a que cierre el saludo y la política
     try { localStorage.setItem(TOURK() + '_' + kind, '1'); } catch (e) { } const fk = kind === 'start' ? 'tour1' : 'tour2';
@@ -1693,7 +1693,7 @@
     const paint = () => { const ms = startMs(c) - Date.now(), min = Math.round(ms / 60000);
       const left = ms <= 0 ? '🔴 Tu clase está en curso' : min <= 5 ? '🟢 ¡Ya puedes entrar!' : min < 60 ? `Empieza en ${min} min` : min < 24 * 60 ? `Faltan ${Math.floor(min / 60)} h ${min % 60} min` : (Math.round(min / 1440) === 1 ? 'Falta 1 día' : `Faltan ${Math.round(min / 1440)} días`);
       el.classList.add('nb'); /* v837: «Tu próxima clase» en una franja de una línea (la ruta se ve completa) · cancelar queda en «Mis próximas clases» */
-      el.innerHTML = `<div class="pt-nc-d"><b>${fmtD(c.date, { day: 'numeric' })}</b><small>${fmtD(c.date, { month: 'short' })}</small></div>
+      el.innerHTML = `<div class="pt-nc-d pt-nc-av">${pic ? `<img src="${pic}" alt="">` : `<b class="pt-nc-in">${esc(String(c.teacher || c.th || 'P').replace(/^(Mrs?\.)\s*/, '').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase())}</b>`}</div>
         <div class="pt-nc-t"><span class="pt-nc-l">${(c.free ? (isToday ? '📌 Hoy es tu clase gratis' : '📌 Tu clase gratis') : isToday ? '📌 Hoy tienes clase' : '📌 Tu próxima clase').replace('📌 ', '')}</span>
           <h3>${isToday ? 'Hoy' : isTom ? 'Mañana' : fmtD(c.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtT(c.time)}</h3>
           <small class="nb-s">Con ${esc(c.th || c.teacher || 'tu profe')}${topic ? ' · ' + esc(topic) : ''} · <b class="pt-nc-c">${left}${up.length > 1 ? ` · y ${up.length - 1} clase${up.length > 2 ? 's' : ''} más reservada${up.length > 2 ? 's' : ''}` : ''}</b></small></div>

@@ -124,9 +124,9 @@
     const pl = window.MRAP && MRAP.plan ? MRAP.plan() : {};
     const exp = pl.expired || pl.grace; // ⏳ v815
     const m = M.modal(`<div class="center">${M.mascot('mascot', 'present')}</div>
-      <h3 class="center pl-mh">${window.MRI ? MRI(exp ? 'clock' : 'unlock') : ''} ${exp ? 'Tu plan venció' : 'Desbloquea toda tu ruta'}</h3>
+      <h3 class="center pl-mh">${window.MRI ? MRI(exp ? 'clock' : 'unlock') : ''} ${exp ? 'Tu plan venció' : 'Desbloquea tu ruta'}</h3>
       <p class="center" style="font-size:16.5px">${exp ? `Tu plan <b>${esc(PL[pl.plan] ? PL[pl.plan].name : '')}</b> venció${pl.end ? ' el ' + new Date(pl.end + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) : ''}. <b>Tu progreso sigue guardado</b>: renueva y continúa justo donde ibas.` : (why || 'Tu acceso gratuito incluye los <b>3 primeros temas</b> de tu ruta. Elige tu plan y sigue aprendiendo con todos los temas, exámenes y certificados 🎓')}</p>
-      ${cards(exp ? pl.plan : (pnum(pl.plan) || pl.eff === 'free' ? 'free' : pl.eff), exp)}${payInfo()}<button class="btn w block" style="margin-top:8px" id="pl-cl">Seguir explorando</button>`, { x: true });
+      ${cards(exp ? pl.plan : (pnum(pl.plan) || pl.eff === 'free' ? 'free' : pl.eff), exp)}<p class="mrx-sec"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Pagos seguros con <b>Mercado Pago</b> · tarjeta, PSE, Nequi</p>${payInfo()}<button class="btn w block" style="margin-top:8px" id="pl-cl">Seguir explorando</button>`, { x: true });
     const b = m.querySelector('#pl-cl'); if (b) b.onclick = () => m.remove();
     return m;
   }
