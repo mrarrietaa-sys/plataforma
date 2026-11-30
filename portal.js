@@ -1103,7 +1103,7 @@
         plan: () => plans(), pays: () => payList(), perso: () => route('me'), pass: () => { const b = $('#pt-pass'); b ? b.click() : null; }, ref: () => open('#pt-ref'), pol: () => window.MRPOLICY && MRPOLICY.show(), agree: () => window.MRAGREE && MRAGREE.open(), mail: () => mailEdit(), priv: () => privModal(), tour: () => { window.scrollTo(0, 0); portalTour(true); } }[id] || (() => { }))(); };
     const closeAll = () => { $$('.sd-dd').forEach(d => d.classList.remove('open')); const sh = $('.sd-sheet'); if (sh) sh.remove(); };
     window.MRSTGO = (id) => { // v580: las notificaciones de la campana llevan directo a su lugar
-      if (id === 'book') return act('book'); if (id === 'mail') return act('mail');
+      if (id === 'book') return act('book'); if (id === 'mail') return act('mail'); if (id === 'next') return act('next');
       if (id === 'oferta') { setPg('top'); setTimeout(() => window.MROFR && MROFR.show && MROFR.show(), 300); return; }
       if (id === 'cls' || id === 'learn' || id === 'me') return setPg(id); };
     try { const g0 = sessionStorage.getItem('mra_go'); if (g0) { sessionStorage.removeItem('mra_go'); setTimeout(() => window.MRSTGO(g0), 900); } } catch (e) { }
@@ -1692,15 +1692,14 @@
     const el = document.createElement('div'); el.id = 'pt-nc'; el.className = 'card pt-nc' + (isToday ? ' hoy' : '');
     const paint = () => { const ms = startMs(c) - Date.now(), min = Math.round(ms / 60000);
       const left = ms <= 0 ? '🔴 Tu clase está en curso' : min <= 5 ? '🟢 ¡Ya puedes entrar!' : min < 60 ? `Empieza en ${min} min` : min < 24 * 60 ? `Faltan ${Math.floor(min / 60)} h ${min % 60} min` : (Math.round(min / 1440) === 1 ? 'Falta 1 día' : `Faltan ${Math.round(min / 1440)} días`);
+      el.classList.add('nb'); /* v837: «Tu próxima clase» en una franja de una línea (la ruta se ve completa) · cancelar queda en «Mis próximas clases» */
       el.innerHTML = `<div class="pt-nc-d"><b>${fmtD(c.date, { day: 'numeric' })}</b><small>${fmtD(c.date, { month: 'short' })}</small></div>
-        <div class="pt-nc-t"><span class="pt-nc-l">${(c.free ? (isToday ? '📌 Hoy es tu clase gratis' : '📌 Tu clase gratis') : isToday ? '📌 Hoy tienes clase' : '📌 Tu próxima clase').replace(document.body.classList.contains('ag-adult') ? '📌 ' : '#', '')}</span>
+        <div class="pt-nc-t"><span class="pt-nc-l">${(c.free ? (isToday ? '📌 Hoy es tu clase gratis' : '📌 Tu clase gratis') : isToday ? '📌 Hoy tienes clase' : '📌 Tu próxima clase').replace('📌 ', '')}</span>
           <h3>${isToday ? 'Hoy' : isTom ? 'Mañana' : fmtD(c.date, { weekday: 'long', day: 'numeric', month: 'long' })} · ${fmtT(c.time)}</h3>
-          <p>${pic ? `<img src="${pic}" alt="">` : ''}Con <b>${esc(c.th || c.teacher || 'tu profe')}</b>${topic ? ' · ' + esc(topic) : ''}</p>${(() => { const q = window.MRTH && c.topic && MRTH.parse(c.topic); return q ? MRTH.html(q.m, q.t, M.ageGroup && M.ageGroup(), 's') : ''; })()}
-          <p class="pt-nc-c">${left}${up.length > 1 ? ` · y ${up.length - 1} clase${up.length > 2 ? 's' : ''} más reservada${up.length > 2 ? 's' : ''}` : ''}</p>
-          <small class="muted">Entra 5 minutos antes · la clase dura 50 minutos</small></div>
+          <small class="nb-s">Con ${esc(c.th || c.teacher || 'tu profe')}${topic ? ' · ' + esc(topic) : ''} · <b class="pt-nc-c">${left}${up.length > 1 ? ` · y ${up.length - 1} clase${up.length > 2 ? 's' : ''} más reservada${up.length > 2 ? 's' : ''}` : ''}</b></small></div>
         ${c.free && !c.fok ? (Date.now() < c.fask ? `<div class="fc-cf wait"><span>${MRI('clock')} El ${esc(fcDl(c.fask))} te pediremos confirmarla</span></div>` : `<div class="fc-cf"><span>Confírmala antes del ${esc(fcDl(c.fdl))}</span><button class="btn fc-yes" data-fcok>${MRI('check')} Sí, voy</button></div>`) : c.free ? `<div class="fc-cf ok"><span>${MRI('check')} Confirmada · ¡te esperamos!</span></div>` : ''}
-        <div class="pt-nc-b">${isToday ? `<a class="btn k" href="clase-en-vivo.html?c=${encodeURIComponent(c.id)}">${MRI('video')} Entrar a la clase</a>` : `<button class="btn w" data-go="#pt-live">${MRI('calendar')} Ver mis clases</button>`}${left0 && !isF ? `<button class="btn ${isToday ? 'w' : 'k'}" data-bk>${MRI('plus')} Reservar otra clase</button>` : ''}${c.canCancel ? `<button class="pt-nc-x" data-cx>Cancelar esta clase</button>` : ''}</div>`;
-      const g = el.querySelector('[data-go]'); if (g) g.onclick = () => { if (window.MRSTGO) window.MRSTGO('cls'); setTimeout(() => { const t = $('#pt-live'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }; // v591: lleva a Mis clases
+        <div class="pt-nc-b">${isToday ? `<a class="btn k" href="clase-en-vivo.html?c=${encodeURIComponent(c.id)}">${MRI('video')} Entrar a la clase</a>` : `<button class="btn w" data-go="#pt-live">Ver mis clases</button>`}${left0 && !isF ? `<button class="btn k" data-bk>+ Reservar otra</button>` : ''}</div>`;
+      const g = el.querySelector('[data-go]'); if (g) g.onclick = () => { if (window.MRSTGO) window.MRSTGO('next'); }; // v837: abre de una «Mis próximas clases»
       const bk = el.querySelector('[data-bk]'); if (bk) bk.onclick = book;
       const cx = el.querySelector('[data-cx]'); if (cx) cx.onclick = () => cancelVip(c.id, 'vip', !!c.lateCancel);
       const fo = el.querySelector('[data-fcok]'); if (fo) fo.onclick = () => fcConfirm(c.id, fo); };
@@ -1907,7 +1906,7 @@
           <div class="vb-cf-t"><span class="vb-cf-av">${pic ? `<img src="${esc(pic)}" alt="">` : esc((T.name || '?').split(' ').map(x => x[0]).slice(0, 2).join(''))}</span><div><small>PROFE</small><b>${TN(T)}</b><em>${STL(T)}</em></div></div>
           <div class="vb-cf-r"><small>FECHA</small><b>${esc((s => s[0].toUpperCase() + s.slice(1))(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</b></div>
           <div class="vb-cf-r"><small>HORA</small><b>${fmtT(S.time)} – ${fmtT(end)}</b><span>50 minutos · hora Colombia</span></div>
-          <div class="vb-cf-r vb-cf-tp${tpPic ? ' vb-ph' : ''}">${tpPic ? `<div class="vb-tpi" style="background-image:url('${tpPic}')"><span>Tema ${TP + 1}</span></div>` : ''}<small>TEMA</small>${tpH}</div>
+          <div class="vb-cf-r vb-cf-tp${tpPic ? ' vb-ph' : ''}">${tpPic ? `<div class="vb-tpi" style="background-image:url('${tpPic}')"><span>Tema ${TP + 1}</span></div>` : TP === 'p' ? '<img class="vb-fly" src="mra-x-hero.webp?v=7" alt="">' : ''}<small>TEMA</small>${tpH}</div>
           <p class="vb-cf-n">Puedes cancelar gratis hasta 12 horas antes de la clase.</p>${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
           <div class="vb-cf-b"><button type="button" class="vb-cf-no" id="cf-back">← Cambiar algo</button><button type="button" class="vb-cf-ok" id="cf-ok">Confirmar reserva</button></div></div>`, { x: true });
         cm.classList.add('vb-cf-m'); $('#cf-back', cm).onclick = () => cm.remove(); $('#cf-ok', cm).onclick = () => doBook($('#cf-ok', cm), cm); };
