@@ -11769,3 +11769,18 @@ html body .slw-w:has(>.ml10-ok)>.slw-b{width:34px!important;height:34px!importan
 html body .m4l9 .m4l-tr{align-self:center}
 /* v831 · títulos de ventanas centrados de verdad: el espacio de la X queda a ambos lados */
 html body .modal .card h2,html body .modal .card h3,html body .tp-modal-card h2,html body .tp-modal-card h3,html body .ad-mcard h2,html body .ad-mcard h3{margin-left:36px;margin-right:36px}
+/* v833: temas ya vistos al reservar · Mis pagos centrado · módulos sin foto */
+.vb-row.snw{flex-wrap:wrap!important;row-gap:10px}
+.vb-row .sn-l{flex:0 0 100%;order:9;display:block;padding:9px 14px;border-radius:10px;background:#E7F6EC;color:#166534;box-shadow:inset 0 0 0 1.5px #86D19E;font-style:normal;font-size:13.5px;font-weight:700;line-height:1.4;text-align:center}
+.vb-row .sn-l.lt{background:#EAF0FA;color:#0B2A5B;box-shadow:none}
+.vb-row .sn-l i{font-style:normal;white-space:nowrap}
+.vb-row .sn-l svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
+.sn-nt{margin:8px 4px 4px;padding:12px 14px;border-radius:14px;background:#EAF0FA;color:#0B2A5B;font-size:14px;line-height:1.45;text-align:center}
+.sn-nt b{display:block;font-size:14.5px;margin-bottom:3px}
+.rc-m>h3{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.rc-m>p.muted{text-align:center}
+.vb-mods .vb-m.vb-mi,.vb-mods .vb-m.vb-mi.on{background:#1D4A9A!important;background-image:none!important;filter:none;justify-content:center!important}
+.vb-mods .vb-m.vb-mi:before{display:none!important}
+.vb-mods .vb-m.vb-mi.on{background:#0B2A5B!important;border-color:#0B2A5B!important;box-shadow:0 0 0 3px rgba(29,74,154,.35)!important}
+.vb-mods .vb-m.vb-mi.vb-off{background:#94A3B8!important}
+.vb-mods .vb-m.vb-mi b,.vb-mods .vb-m.vb-mi small{text-shadow:none}
