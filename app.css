@@ -11877,3 +11877,34 @@ html body #pt-nc.nb .pt-nc-d.pt-nc-av img{object-position:center center}
 html body #pt-nc.nb .pt-nc-d.pt-nc-av{overflow:hidden!important}
 
 html body #pt-nc.nb .pt-nc-d.pt-nc-av .pt-nc-in{color:#0B2A5B;font:800 18px Poppins,sans-serif;display:grid;place-items:center;width:100%;height:100%}
+/* v839: 3 fotos reales de profes · Plataforma, «Clases con profe» y «Aún no tienes clases reservadas» (3 edades) */
+.fx3{display:inline-flex;align-items:center;flex:none}
+.fx3 img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:center;border:1.5px solid #fff;box-shadow:0 0 0 1px #CBD5E1;margin-left:-8px;background:#fff}
+.fx3 img:first-child{margin-left:0}
+.up-c{justify-content:center!important;text-align:center;gap:10px!important;padding-left:52px!important;padding-right:52px!important;position:relative}
+.up-c .up-x{position:absolute!important;right:10px;top:50%;transform:translateY(-50%)}
+#pt-nc.empty .pt-nc-d,#pt-nc.empty .pt-nc-l{display:none!important}
+#pt-nc.empty .fxh{display:flex;align-items:center;gap:10px;justify-content:flex-start}
+#pt-nc.empty .fxh h3{margin:0!important}
+#pt-nc.empty{grid-template-columns:1fr auto!important;align-items:center!important}
+#pt-nc.ad-book{gap:12px!important}
+#pt-nc.ad-book .ad-bkt{flex:1 1 auto;min-width:0}
+#pt-nc.ad-book .fx3{margin-right:4px}
+@media(max-width:640px){
+.up-c .up-ic{display:none!important}.up-c{flex-wrap:wrap;row-gap:6px!important}.up-c>b{flex:1 1 100%;justify-content:center;display:flex}.up-c .fx3 img{width:28px;height:28px}
+#pt-nc.empty{display:flex!important;flex-direction:column;align-items:stretch!important;text-align:center;gap:10px!important}#pt-nc.empty .fxh{flex-direction:column;gap:8px!important;justify-content:center}#pt-nc.empty .fxh h3,#pt-nc.empty .pt-nc-t p{text-align:center}#pt-nc.empty .pt-nc-b .btn{width:100%}
+#pt-nc.ad-book{display:flex!important;flex-wrap:wrap!important;flex-direction:column!important;align-items:center;justify-content:center;text-align:center}
+#pt-nc.ad-book .ad-bkt{flex:none!important;width:100%;text-align:center!important;display:block!important;white-space:nowrap}
+#pt-nc.ad-book .ad-bkt b{display:inline!important;font-size:15px}#pt-nc.ad-book .ad-bkt small{display:inline!important;font-size:14px}#pt-nc.ad-book .ad-bkt small:before{content:" · "}#pt-nc.ad-book .ad-bkt small .em{display:none}
+#pt-nc.ad-book .fx3{margin:0!important}#pt-nc.ad-book [data-bk]{width:100%!important;margin:0!important}
+}
+/* v839: celular · «Mi objetivo» solo en Cuenta (no en Inicio) · menú de abajo repartido parejo */
+@media(max-width:899px){.wrap.db .pg-mob>.gl-card{display:none!important}}
+html body .db-tabbar.sd-tab{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}
+/* v839: la ✕ para quitar el diccionario/herramientas se ve por encima del menú y los botones */
+html body #drop-x{bottom:calc(112px + env(safe-area-inset-bottom))!important;z-index:2147483000!important}
+@media(min-width:900px){html body #drop-x{bottom:calc(120px + env(safe-area-inset-bottom))!important}}
+/* v839: «¡Ya empezaste tu ruta!» como etiqueta verde dentro del cuadro de bienvenida */
+.g1-chip{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#E7F6EC;color:#166534;box-shadow:inset 0 0 0 1.5px #86D19E;border-radius:99px;padding:4px 12px;font:700 13px Poppins,sans-serif;width:max-content;max-width:100%;margin-bottom:6px}
+.g1-chip>svg{width:14px;height:14px;flex:none}
+.g1-chip .g1-spk{margin:0 0 0 4px;padding:3px 10px;font-size:12px}
