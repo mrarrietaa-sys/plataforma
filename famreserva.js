@@ -161,7 +161,7 @@
           const cm = M.modal(`<div class="rv2"><h3>Revisa tu reserva</h3><p class="rv2-s">Clase de ${esc(FK.name)} · confirma que todo esté bien.</p><div class="rv2-w">
             <div class="rv2-b rv2-pf"><span class="rv2-av">${ph ? `<img src="${esc(ph)}" alt="">` : ini}</span><div><small class="rv2-k">PROFE</small><b>${TN(T)}</b>${STL(T) ? `<span class="rv2-st">${STL(T)}</span>` : ''}</div></div>
             <div class="rv2-2"><div class="rv2-b"><small class="rv2-k">${I('cal')} FECHA</small><b>${esc((s => s[0].toUpperCase() + s.slice(1))(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</b></div><div class="rv2-b"><small class="rv2-k">${I('clock')} HORA</small><b>${fmtT(S.time)} – ${fmtT(e2)}</b><span class="rv2-m">50 min · hora Colombia</span></div></div>
-            <div class="rv2-b rv2-tp"><small class="rv2-k">${I('book')} TEMA · SEGÚN SU PLAN</small><b>${esc(ti.s)}</b><span class="rv2-m">Módulo ${nt.m} · Tema ${nt.t}</span>${ti.ex ? `<div class="rv2-ex">“${esc(ti.ex)}”</div>` : ''}</div></div>
+            <div class="rv2-b rv2-tp"><small class="rv2-k">${I('book')} TEMA · SEGÚN SU PLAN</small><b>${esc(ti.s)}</b><span class="rv2-m">Módulo ${nt.m} · Tema ${nt.t}</span>${ti.ex ? `<span class="rv2-el">Ejemplo</span><div class="rv2-ex">“${esc(ti.ex)}”</div>` : ''}</div></div>
             <div class="rv2-ok">✓ Cancelas gratis hasta 12 horas antes</div>${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
             <div class="rv2-bt"><button type="button" class="vb-cf-no" id="cf-back">← Cambiar algo</button><button type="button" class="vb-cf-ok" id="cf-ok">Confirmar reserva</button></div></div>`, { x: true });
           cm.classList.add('vb-cf-m', 'rvm'); $('#cf-back', cm).onclick = () => cm.remove(); $('#cf-ok', cm).onclick = () => doBook($('#cf-ok', cm), cm); return; }
@@ -214,7 +214,7 @@
           <p class="vf-pol">${days.length ? `Puedes reservar hasta el <b>${fmtD(days[days.length - 1], { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '').replace(',', '')}</b> · ${r.credits && r.credits.free ? 'dentro de tu acceso gratis' : 'sin domingos ni festivos'}` : 'Sin domingos ni festivos'}</p></div>
         <div class="vf-card"><span class="vf-lb">2. ¿A QUÉ HORA QUIERE ${esc(FK.name.toUpperCase())} SU CLASE?</span><div class="vf-tp"><div class="vf-sel vf-hhw"><button type="button" class="vf-hhb" id="vf-hh" aria-label="Hora">${TK.h}</button><small>HORA</small><div class="vf-hpop" id="vf-hpop" hidden>${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<button type="button" data-hv="${n}" class="${TK.h === n ? 'on' : ''}">${n}</button>`).join('')}</div></div><span class="vf-col">:</span><label class="vf-sel"><input id="vf-mm" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minutos" value="${String(TK.m).padStart(2, '0')}"><small>MINUTOS</small></label><div class="vf-ap"><button type="button" class="${TK.p === 'a' ? 'on' : ''}" data-ap="a">a. m.</button><button type="button" class="${TK.p === 'p' ? 'on' : ''}" data-ap="p">p. m.</button></div></div>
           <div class="vf-gow"><button type="button" class="vf-go2" id="vf-go2">Buscar profes a esa hora</button></div></div>
-        <div class="vf-none"><span class="vf-ni">${MRI('bell')}</span><div><b>¿Ningún horario te sirve?</b><small>Te avisamos apenas se abra un espacio.</small></div><button type="button" class="vf-btnw" id="vf-wait2">Avísame</button></div></div>`;
+        <div class="vf-none"><span class="vf-ni">${MRI('bell')}</span><div><b>¿Ningún horario te sirve?</b></div><button type="button" class="vf-btnw" id="vf-wait2">Avísame</button></div></div>`;
       const mins = (t) => { const p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }, dif = (x) => Math.abs(mins(x.time) - mins(FH));
       const okFH = FH && FD && mins(FH) >= 7 * 60 && Math.floor(mins(FH) / 60) <= endH(FD);
       const vfMore = (A, off, near) => A.length ? `<button type="button" class="vf-more" data-vfm>Ver más profes (${A.length}) ▾</button><div class="vf-tl vf-tlm" hidden>${A.map((x, i) => tcard(x, off + i, near)).join('')}</div>` : '';
@@ -232,8 +232,7 @@
           L = vis.concat(near3, more);
           right = head + `<span class="vf-ok">${MRI('check')}${ex.length} ${ex.length === 1 ? 'profe disponible' : 'profes disponibles'} a tu hora</span><p class="vf-pickp">Elige el profe:</p><div class="vf-tl">${vis.map((x, i) => tcard(x, i)).join('')}</div>`
             + (near3.length ? `<span class="vf-nr">${MRI('clock')}Cerca de tu hora</span><div class="vf-tl">${near3.map((x, i) => tcard(x, vis.length + i, 1)).join('')}</div>` : '')
-            + vfMore(more, vis.length + near3.length)
-            + `<p class="vf-hint">Cada clase dura 50 minutos.</p>`;
+            + vfMore(more, vis.length + near3.length);
         } else {
           const tod = (x) => mins(x.time), want = mins(FH);
           let close = byT(day.slice().sort((x, y) => dif(x) - dif(y) || rank(y) - rank(x))).slice(0, 5);
@@ -243,7 +242,7 @@
           right = head + `<div class="vf-warn">${MRI('alert')}<span>A las <b>${fmtT(FH)}</b> no hay profes disponibles ese día.</span></div>`;
           right += close.length ? `<span class="vf-nr">${MRI('clock')}Los horarios más cercanos</span><p class="vf-pickp">Elige el profe:</p><div class="vf-tl">${close.map((x, i) => tcard(x, i, 1)).join('')}</div>` + vfMore(cMore, close.length, 1) : `<p class="vf-hint">Por ahora no hay espacios en los próximos días. Toca «Avísame» y te contamos apenas se abra uno.</p>`;
         }
-        right += `<div class="vf-foot"><button type="button" class="vf-lnk" id="vf-all">${MRI('calendar')} Ver toda la disponibilidad de los profes</button><span class="vf-pol">Clase de 50 minutos · cancelación gratis hasta 12 horas antes</span></div>`;
+        right += `<div class="vf-foot"><button type="button" class="vf-lnk" id="vf-all">${MRI('calendar')} Ver toda la disponibilidad de los profes</button></div>`;
       }
       b.innerHTML = `<div class="vf">${left}<div class="vf-right" id="vf-r">${right}</div></div><button type="button" class="vf-pick" id="vf-pick">Prefiero elegir primero el profe →</button>`;
       { const mb = $('[data-vfm]', b); if (mb) mb.onclick = () => { const t = mb.nextElementSibling, op = t.hidden; t.hidden = !op; mb.textContent = op ? 'Ver menos ▴' : mb.textContent.replace('Ver menos ▴', '') || mb.textContent; if (!op) mb.textContent = 'Ver más profes (' + t.children.length + ') ▾'; }; }

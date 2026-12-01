@@ -12025,3 +12025,8 @@ html body .fb-btn.fm-plb{background:#0B2A5B!important;color:#fff!important;box-s
 html body .kt-hi small{font:500 12.5px Inter,sans-serif;color:#64748b}
 html body .kt-plan{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font:600 12px Inter,sans-serif;color:#0B2A5B;border:1px solid #d7e0ec;background:#fff;border-radius:20px;padding:5px 11px}
 html body .kt-plan svg,html body .kt-plan .mri{width:14px;height:14px}}
+/* v849: «Ejemplo» sobre la frase del tema (portal del profe) · reserva más limpia */
+html body .tpn-el{display:block;margin-top:8px;font:800 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+html body .tpn-el+.tpn-ex{margin-top:3px}
+html body .vf-none>div b{white-space:nowrap}
+html body .vf-none{align-items:center}

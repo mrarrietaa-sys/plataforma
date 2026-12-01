@@ -47,8 +47,8 @@
   /* ---------- preguntas por edad (y por papá) ---------- */
   const QS = {
     adult: [
-      { k: 'a', h: '¿Para qué quieres el inglés?', p: 'Así tu profe usa ejemplos de tu vida real.', lb: 'Para', o: [['brief', 'Trabajo'], ['plane', 'Viajes'], ['cap', 'Estudios'], ['users', 'Conversar mejor']] },
-      { k: 'b', h: '¿Qué te cuesta más?', p: 'Tu profe le dará más tiempo a eso en cada clase.', lb: 'Te cuesta', o: [['mic', 'Hablar'], ['head', 'Entender cuando me hablan'], ['book', 'La gramática'], ['type', 'El vocabulario']] },
+      { k: 'a', h: '¿Para qué quieres el inglés?', p: 'Así tu profe usa ejemplos de tu vida real.', lb: 'Para', o: [['brief', 'Trabajo'], ['plane', 'Viajes'], ['cap', 'Estudios'], ['users', 'Conversar mejor', '', 'Conversar']] },
+      { k: 'b', h: '¿Qué te cuesta más?', p: 'Tu profe le dará más tiempo a eso en cada clase.', lb: 'Te cuesta', o: [['mic', 'Hablar'], ['head', 'Entender cuando me hablan', '', 'Entender'], ['book', 'La gramática', '', 'Gramática'], ['type', 'El vocabulario', '', 'Vocabulario']] },
       { k: 'c', h: '¿Cómo te gustan las clases?', p: 'Tu profe organiza la clase a tu gusto.', lb: 'Clases', o: [['chat', 'Más conversación', 'Hablar casi toda la clase', 'Conversar'], ['slid', 'Mitad y mitad', 'Explicación corta y mucha práctica'], ['pres', 'Más explicación', 'Que me explique paso a paso', 'Explicación']] }],
     teens: [
       { k: 'a', h: '¿Qué te interesa?', p: 'Tu profe usará ejemplos de lo que te gusta.', lb: 'Le gusta', o: [['music', 'Música y series', '', 'Música'], ['game', 'Videojuegos'], ['ball', 'Deportes'], ['phone', 'Redes y tecnología', '', 'Tecnología']] },
@@ -181,6 +181,7 @@
 .p8-c{background:#F3F7FD;border:1px solid #0B2A5B;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .p8-l{display:inline-flex;align-items:center;gap:6px;font:800 11.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#0B2A5B;margin-bottom:4px}
 .p8-c b{font:800 16px Poppins,sans-serif;color:#0B2A5B;line-height:1.3}.p8-c small{font:600 12px Inter,sans-serif;color:#64748b}
+.p8-el{margin-top:8px;font:800 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#64748b}.p8-el+.p8-ex{margin-top:3px}
 .p8-ex{margin-top:8px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;font:600 14px Inter,sans-serif;font-style:italic;color:#0B2A5B}
 .p8-lk{display:inline-block;margin-top:12px;font:700 13.5px Inter,sans-serif;color:#0B2A5B;text-decoration:underline;background:none;border:0;cursor:pointer}
 .rv2{text-align:center;font-family:Inter,sans-serif;color:#0B2A5B;max-width:520px;margin:0 auto}
@@ -191,7 +192,8 @@
 .rv2-pf>div{text-align:left;display:flex;flex-direction:column;gap:2px}.rv2-k{font:800 10.5px Inter,sans-serif;letter-spacing:.08em;color:#64748b;display:inline-flex;align-items:center;gap:5px}
 .rv2 b{font:800 15px Poppins,sans-serif;color:#0B2A5B}.rv2-pf b{font-size:16px}.rv2-st{font-size:12px}
 .rv2-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rv2-2 b{font-size:14.5px}.rv2-m{font-size:12px;color:#64748b}
-.rv2-tp{background:#F3F7FD;border-color:#0B2A5B}.rv2-ex{margin-top:6px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:6px 12px;font:600 13.5px Inter,sans-serif;font-style:italic}
+.rv2-tp{background:#F3F7FD;border-color:#0B2A5B}.rv2-el{margin-top:6px;font:800 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#64748b}.rv2-el+.rv2-ex{margin-top:3px}
+.rv2-ex{margin-top:6px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:6px 12px;font:600 13.5px Inter,sans-serif;font-style:italic}
 .rv2-ok{margin:12px auto 0;display:inline-flex;align-items:center;gap:8px;background:#E7F6EC;color:#166534;border-radius:999px;padding:8px 14px;font:700 13px Inter,sans-serif;box-shadow:inset 0 0 0 1px #86D19E}
 .rv2 .fc-note{margin-top:10px}
 .rv2-bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.rv2-bt>button{width:100%!important;max-width:none!important;margin:0!important}
@@ -247,7 +249,7 @@
       if (lastMod && r.m !== lastMod && !r.rep) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
       if (r.rep && !(st.rows[i - 1] || {}).rep) rows += `<div class="pl-dv">Repasos de lo que te costó</div>`;
       lastMod = r.m; const t = info(r.m, r.t, ag);
-      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${r.st === 'v' ? '✓' : (i + 1)}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>“${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<em class="pl-ch ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}">${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}</em>`}</div>`;
+      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${r.st === 'v' ? '✓' : (i + 1)}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<em class="pl-ch ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}">${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}</em>`}</div>`;
     });
     const nm = esc(o.name || '');
     const ov = show(`<div class="pl-st">${par ? 'PLAN DE CLASES DE ' + nm.toUpperCase() : 'TU PLAN DE CLASES'} · PLAN ${plan.n || 1}</div>${bar(4)}<p class="pl-h">${o.rm ? 'Toca «Quitar» en el tema que ya sabes' : par ? 'Este es el plan de ' + nm : (o.isNew ? (nm ? nm + ', este es tu ' + ((plan.n || 1) > 1 ? 'nuevo ' : '') + 'plan' : 'Este es tu plan') : 'Tu plan de clases')}</p>
@@ -335,7 +337,7 @@
     const st = status(plan, seen); if (!st || st.next < 0) return '';
     const r = st.rows[st.next], t = info(r.m, r.t, ag); const pc = Math.round(st.vis / Math.max(1, st.total) * 100);
     return `<div class="p8"><p class="p8-t">Según ${par ? 'su' : 'tu'} plan de clases</p><div class="p8-pg"><div class="p8-bar"><i style="width:${Math.max(4, pc)}%"></i></div><span>${st.vis} de ${st.total} temas vistos</span></div>
-      <div class="p8-c"><span class="p8-l">${svg('cal', 14)} Tema de ${par ? 'su' : 'tu'} próxima clase</span><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<div class="p8-ex">“${esc(t.ex)}”</div>` : ''}</div>
+      <div class="p8-c"><span class="p8-l">${svg('cal', 14)} Tema de ${par ? 'su' : 'tu'} próxima clase</span><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<span class="p8-el">Ejemplo</span><div class="p8-ex">“${esc(t.ex)}”</div>` : ''}</div>
       <button type="button" class="p8-lk" data-plan="ver">Ver o cambiar ${par ? 'su' : 'mi'} plan</button></div>`;
   }
   function nextTopic(plan, seen) { const st = status(plan, seen); if (!st || st.next < 0) return null; const r = st.rows[st.next]; return { m: r.m, t: r.t, pos: st.next + 1, total: st.total, str: topicStr(r.m, r.t), pl: (plan.n || 1) + '·' + (st.next + 1) + '/' + st.total, info: (ag) => info(r.m, r.t, ag) }; }
