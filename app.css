@@ -12019,3 +12019,9 @@ html body .wrap.db:not([data-pg="me"])>.db-foot{display:none!important}
 @media(min-width:900px){html body .wrap.db[data-pg="me"]>.db-foot{font-size:15px!important;line-height:1.6}}
 /* papás: botón del plan de clases del hijo (azul, debajo de «Reservarle una clase») */
 html body .fb-btn.fm-plb{background:#0B2A5B!important;color:#fff!important;box-shadow:none!important}
+/* v847: niños y adolescentes también ven su plan (Premium / Plataforma) junto a la fecha · solo celular, igual que adultos */
+.kt-hi{display:none}
+@media (max-width:899px){html body .kt-hi{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+html body .kt-hi small{font:500 12.5px Inter,sans-serif;color:#64748b}
+html body .kt-plan{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font:600 12px Inter,sans-serif;color:#0B2A5B;border:1px solid #d7e0ec;background:#fff;border-radius:20px;padding:5px 11px}
+html body .kt-plan svg,html body .kt-plan .mri{width:14px;height:14px}}

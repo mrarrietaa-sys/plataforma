@@ -117,7 +117,7 @@
 .pl-ov{position:fixed;inset:0;background:rgba(11,20,40,.55);z-index:99990;display:grid;place-items:center;padding:28px 16px;box-sizing:border-box}
 .pl-c{position:relative;background:#fff;border-radius:22px;width:100%;max-width:540px;max-height:calc((100vh - 64px) / var(--z, 1));max-height:calc((100dvh - 64px) / var(--z, 1));overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 20px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#0B2A5B;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .pl-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid #CBD5E1;background:#fff;color:#0B2A5B;font:700 15px Inter,sans-serif;cursor:pointer;display:grid;place-items:center}
-.pl-st{font:700 12px Inter,sans-serif;color:#64748b;letter-spacing:.06em;padding:0 34px}
+.pl-st{font:700 12px Inter,sans-serif;color:#64748b;letter-spacing:.06em;padding:0 34px;text-wrap:balance}
 .pl-bar{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}.pl-bar i{width:38px;height:6px;border-radius:9px;background:#E2E8F0}.pl-bar i.on{background:#0B2A5B}
 .pl-h{display:block;width:100%;font:800 21px Poppins,sans-serif;margin:0 auto 6px;text-align:center;line-height:1.25}
 .pl-p,.pl-nt{display:block;width:100%;font-size:14px;color:#475569;margin:0 auto 16px;line-height:1.45;text-align:center}
@@ -131,6 +131,9 @@
 .pl-ic{width:40px;height:40px;border-radius:12px;background:#EEF2F8;display:grid;place-items:center;color:#0B2A5B;flex:none}.on .pl-ic{background:#fff;color:#166534}
 .pl-ic svg{width:21px;height:21px}
 .pl-go{margin-top:18px;width:100%;background:#0B2A5B;color:#fff;border:0;border-radius:14px;padding:13px;font:800 15px Poppins,sans-serif;cursor:pointer}
+.pl-stp{font:700 12px Inter,sans-serif;color:#94A3B8;margin-top:4px}
+.pl-nav{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}.pl-nav.two{grid-template-columns:1fr 2fr}.pl-nav .pl-go{margin-top:0}
+.pl-bk{background:#fff;border:1px solid #0B2A5B;color:#0B2A5B;border-radius:14px;padding:13px 8px;font:800 15px Poppins,sans-serif;cursor:pointer}
 .pl-go:disabled{opacity:.45;cursor:default}
 .pl-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px;background:#F1F5F9;border-radius:14px;padding:8px}
 .pl-sum div{background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
@@ -215,9 +218,10 @@
     const ans = {}; let i = 0;
     const draw = () => {
       const q = qs[i]; const one = q.o.length === 3;
-      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head} · PASO ${i + 1} DE ${qs.length}</div>${bar(i + 1)}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button>`);
+      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head}</div>${qs.length > 1 ? `<div class="pl-stp">Paso ${i + 1} de ${qs.length}</div>` : ''}${bar(i + 1)}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><div class="pl-nav${i > 0 ? ' two' : ''}">${i > 0 ? '<button type="button" class="pl-bk">← Atrás</button>' : ''}<button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button></div>`);
       ov.querySelectorAll('.pl-o button').forEach((b) => b.onclick = () => { ans[q.k] = b.dataset.v; ov.querySelectorAll('.pl-o button').forEach((x) => x.classList.toggle('on', x === b)); ov.querySelector('.pl-go').disabled = false; });
       ov.querySelector('.pl-go').onclick = () => { if (!ans[q.k]) return; i++; if (i < qs.length) draw(); else cb(ans); };
+      { const bk = ov.querySelector('.pl-bk'); if (bk) bk.onclick = () => { i--; draw(); }; } // v846: volver al paso anterior (se conserva lo elegido)
     };
     draw();
   }
@@ -269,7 +273,7 @@
     const tilesOf = (ans, Q, mod) => [['layers', 'Módulo ' + mod]].concat(Q.filter((q) => ans[q.k]).map((q) => [icOf(q, ans[q.k]), short(q, ans[q.k])])).slice(0, 4);
     const ready = (plan) => { close(); o.onReady && o.onReady(plan); };
     const showPlan = (plan, isNew) => { CANCEL = () => { o.onReady && o.onReady(o.plan || plan); }; return view({ plan, seen: o.seen, ag, par, name: nm, mod: o.mod, isNew, onOk: () => ready(plan), onChange: () => change(plan) }); };
-    const first = () => ask(qs, par ? 'PLAN DE ' + esc(nm).toUpperCase() : 'ARMEMOS TU PLAN', (ans) => {
+    const first = () => ask(qs, par ? 'ARMEMOS EL PLAN DE CLASES CON PROFE DE ' + esc(nm).toUpperCase() : 'ARMEMOS TU PLAN DE CLASES CON PROFE', (ans) => {
       const plan = { n: 1, items: build(o.mod), ans, since: '' };
       magic(tilesOf(ans, qs, o.mod || 1), par ? 'Creando el plan de ' + esc(nm) + '…' : 'Creando tu plan…', ['Tu módulo', 'Tus ' + plan.items.length + ' temas en orden', ag === 'kids' ? 'Tu forma de aprender' : 'Tu estilo de clase'], async () => { const p = await saveP(plan); o.plan = p; showPlan(p, true); });
     }, par ? `<div class="pl-goal bl">Usted arma el plan de ${esc(nm)}. ${ag === 'adult' ? 'Lo verá' : 'Lo verá'} igual en su portal.</div>` : '');
@@ -310,7 +314,7 @@
         };
         return;
       }
-      ask(NQ.map((q, j) => par ? Object.assign({}, q, { h: [`¿Cómo le fue a ${esc(nm)} con su plan?`, `¿Qué le gustó más de sus clases?`, `¿Qué quiere que ${esc(nm)} mejore ahora?`][j], p: q.p.replace('Tu profe', 'Su profe').replace('tu nuevo', 'su nuevo') }) : q), par ? 'SU NUEVO PLAN' : 'TU NUEVO PLAN', (ans) => {
+      ask(NQ.map((q, j) => par ? Object.assign({}, q, { h: [`¿Cómo le fue a ${esc(nm)} con su plan?`, `¿Qué le gustó más de sus clases?`, `¿Qué quiere que ${esc(nm)} mejore ahora?`][j], p: q.p.replace('Tu profe', 'Su profe').replace('tu nuevo', 'su nuevo') }) : q), par ? 'SU NUEVO PLAN DE CLASES CON PROFE' : 'TU NUEVO PLAN DE CLASES CON PROFE', (ans) => {
         const rep = ans.f === 'Me costó' ? lowest().slice(0, 2).map((x) => [x[0], x[1]]) : [];
         const items = more.slice(0, 20 - rep.length).concat(rep.map((x) => [x[0], x[1], 1]));
         const p = { n, items, ans: Object.assign({}, plan.ans || {}, { m: ans.m, g: ans.g }), since: today() };
