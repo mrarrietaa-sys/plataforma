@@ -214,11 +214,11 @@
   const bar = (n) => `<div class="pl-bar">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
 
   /* 3 preguntas → respuestas */
-  function ask(qs, head, cb, pre, last) {
-    const ans = {}; let i = 0;
+  function ask(qs, head, cb, pre, last, init) {
+    const ans = Object.assign({}, init || {}); let i = 0;
     const draw = () => {
       const q = qs[i]; const one = q.o.length === 3;
-      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head}</div>${qs.length > 1 ? `<div class="pl-stp">Paso ${i + 1} de ${qs.length}</div>` : ''}${bar(i + 1)}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><div class="pl-nav${i > 0 ? ' two' : ''}">${i > 0 ? '<button type="button" class="pl-bk">← Atrás</button>' : ''}<button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button></div>`);
+      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head}</div>${qs.length > 1 ? `<div class="pl-stp">Paso ${i + 1} de ${qs.length}</div>` : ''}${qs.length > 1 ? bar(i + 1) : '<div style="height:12px"></div>'}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><div class="pl-nav${i > 0 ? ' two' : ''}">${i > 0 ? '<button type="button" class="pl-bk">← Atrás</button>' : ''}<button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button></div>`);
       ov.querySelectorAll('.pl-o button').forEach((b) => b.onclick = () => { ans[q.k] = b.dataset.v; ov.querySelectorAll('.pl-o button').forEach((x) => x.classList.toggle('on', x === b)); ov.querySelector('.pl-go').disabled = false; });
       ov.querySelector('.pl-go').onclick = () => { if (!ans[q.k]) return; i++; if (i < qs.length) draw(); else cb(ans); };
       { const bk = ov.querySelector('.pl-bk'); if (bk) bk.onclick = () => { i--; draw(); }; } // v846: volver al paso anterior (se conserva lo elegido)
@@ -281,15 +281,18 @@
     const change = (plan) => {
       const st = status(plan, o.seen); const curMod = +o.mod || 1; const fmod = (st.rows.find((r) => r.st !== 'v') || { m: curMod }).m;
       const A = plan.ans || {}; const QQ = qs.concat(A.m || A.g ? [NQ[2], NQ[1]] : []); const opts = QQ.map((q) => [q.k, icOf(q, A[q.k] || q.o[0][1]), q.h.replace(/^¿|\?$/g, ''), A[q.k] ? 'Ahora: ' + short(q, A[q.k]) : '']);
+      const all = [['all', 'redo', 'Cambiar todo', 'Responder de nuevo las ' + qs.length + ' preguntas']];
       const extra = [['rm', 'cut', 'Quitar un tema que ya ' + (par ? 'sabe' : 'sé'), 'Lo sacamos del plan']];
       if (fmod !== curMod) extra.unshift(['mod', 'layers', 'Armar el plan con ' + (par ? 'su' : 'mi') + ' módulo actual', 'Módulo ' + curMod]);
-      const ov = show(`<div class="pl-st">CAMBIAR ${par ? 'EL' : 'MI'} PLAN</div><div style="height:12px"></div><p class="pl-h">¿Qué quieres cambiar?</p><p class="pl-p">Solo toca lo que quieras cambiar. Lo demás sigue igual.</p><div class="pl-o one">${opts.concat(extra).map((x) => `<button type="button" data-k="${x[0]}">${ic(x[1])}<span class="tx">${esc(x[2].charAt(0).toUpperCase() + x[2].slice(1))}${x[3] ? `<small>${esc(x[3])}</small>` : ''}</span></button>`).join('')}</div><button type="button" class="pl-go" data-a="back">← Volver ${par ? 'al' : 'a mi'} plan</button>`);
+      const ov = show(`<div class="pl-st">CAMBIAR ${par ? 'EL' : 'MI'} PLAN</div><div style="height:12px"></div><p class="pl-h">¿Qué quieres cambiar?</p><p class="pl-p">Solo toca lo que quieras cambiar. Lo demás sigue igual.</p><div class="pl-o one">${all.concat(opts, extra).map((x) => `<button type="button" data-k="${x[0]}">${ic(x[1])}<span class="tx">${esc(x[2].charAt(0).toUpperCase() + x[2].slice(1))}${x[3] ? `<small>${esc(x[3])}</small>` : ''}</span></button>`).join('')}</div><button type="button" class="pl-go" data-a="back">← Volver ${par ? 'al' : 'a mi'} plan</button>`);
       ov.querySelector('[data-a="back"]').onclick = () => showPlan(plan, false);
       ov.querySelectorAll('.pl-o button').forEach((b) => b.onclick = () => {
         const k = b.dataset.k;
-        if (k === 'mod') { const p = Object.assign({}, plan, { items: build(curMod), since: '' }); saveP(p).then((pp) => { o.plan = pp; plan = pp; showPlan(pp, false); }); return; }
+        if (k === 'mod') { const p = Object.assign({}, plan, { items: build(curMod), since: '' }); const fm2 = curMod; magic(tilesOf(p.ans || {}, qs, fm2), par ? 'Actualizando el plan de ' + esc(nm) + '…' : 'Actualizando tu plan…', ['Tu módulo actual', 'Tus temas en orden', 'Tu estilo de clase'], async () => { const pp = await saveP(p); o.plan = pp; plan = pp; showPlan(pp, true); }); return; }
         if (k === 'rm') return removeMode(plan);
-        const q = QQ.find((x) => x.k === k); ask([q], 'CAMBIAR ' + (par ? 'EL' : 'MI') + ' PLAN', (ans) => { const p = Object.assign({}, plan, { ans: Object.assign({}, plan.ans || {}, ans) }); saveP(p).then((pp) => { o.plan = pp; plan = pp; showPlan(pp, false); }); }, '', 'Guardar →');
+        const remake = (p, Q) => { const fm = (status(p, o.seen).rows.find((r) => r.st !== 'v') || { m: o.mod || 1 }).m; magic(tilesOf(p.ans || {}, Q, fm), par ? 'Actualizando el plan de ' + esc(nm) + '…' : 'Actualizando tu plan…', ['Tus respuestas nuevas', 'Tus temas en orden', 'Tu estilo de clase'], async () => { const pp = await saveP(p); o.plan = pp; plan = pp; showPlan(pp, true); }); }; /* v848: al cambiar el plan, otra vez la «magia» */
+        if (k === 'all') return ask(qs, (par ? 'CAMBIEMOS EL PLAN DE CLASES CON PROFE DE ' + esc(nm).toUpperCase() : 'CAMBIEMOS TU PLAN DE CLASES CON PROFE'), (ans) => remake(Object.assign({}, plan, { ans: Object.assign({}, plan.ans || {}, ans) }), qs), '', 'Actualizar mi plan →', plan.ans || {});
+        const q = QQ.find((x) => x.k === k); ask([q], 'CAMBIAR ' + (par ? 'EL' : 'MI') + ' PLAN', (ans) => remake(Object.assign({}, plan, { ans: Object.assign({}, plan.ans || {}, ans) }), qs), '', 'Actualizar mi plan →', plan.ans || {});
       });
     };
     const removeMode = (plan) => view({ plan, seen: o.seen, ag, par, name: nm, rm: true, onBack: () => showPlan(plan, false), onRemove: (i) => {
