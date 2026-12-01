@@ -144,11 +144,17 @@
 .pl-l{background:#F1F5F9;border-radius:14px;padding:8px;max-height:330px;overflow:auto;text-align:left}
 .pl-r{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #CBD5E1;border-radius:12px}.pl-r+.pl-r,.pl-dv+.pl-r{margin-top:8px}
 .pl-n{flex:none;width:26px;height:26px;border-radius:8px;background:#F1F5F9;display:grid;place-items:center;font:800 12px Poppins,sans-serif;color:#64748b}
-.pl-r.ok .pl-n{background:#16A34A;color:#fff}
+.pl-r.ok .pl-n{background:#F1F5F9;color:#64748b}
 .pl-t{flex:1;min-width:0}.pl-t b{display:block;font:700 13.5px Poppins,sans-serif;line-height:1.3}.pl-t small{display:block;font-size:11.5px;color:#64748b}.pl-t i{display:block;font-size:12.5px;color:#0B2A5B;margin-top:2px}
 .pl-ch{flex:none;font:700 11.5px Inter,sans-serif;font-style:normal;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .pl-ch.v{background:#E7F6EC;color:#166534;box-shadow:inset 0 0 0 1px #86D19E}.pl-ch.p{background:#FEF2F2;color:#B91C1C;box-shadow:inset 0 0 0 1px #FCA5A5}.pl-ch.s{background:#F3F7FD;color:#0B2A5B;box-shadow:inset 0 0 0 1px #0B2A5B}
 .pl-r .pl-q{flex:none;border:1px solid #FCA5A5;background:#fff;color:#B91C1C;border-radius:999px;padding:5px 11px;font:700 12px Inter,sans-serif;cursor:pointer}
+.pl-r.sel{border-color:#E3242B;background:#FFF5F5;box-shadow:inset 0 0 0 1px #E3242B}
+.pl-cfm{position:fixed;inset:0;z-index:99997;background:rgba(11,20,40,.45);display:grid;place-items:center;padding:24px 16px;box-sizing:border-box}
+.pl-cfc{background:#fff;border-radius:20px;width:100%;max-width:400px;padding:20px 18px;box-sizing:border-box;text-align:center;font-family:Inter,sans-serif;color:#0B2A5B;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:plpop .35s ease-out}
+.pl-cfi{width:48px;height:48px;border-radius:50%;background:#FEF2F2;color:#B91C1C;display:grid;place-items:center;margin:0 auto 10px}.pl-cfi .pl-ic{background:none;color:#B91C1C}
+.pl-cft{margin:4px 0 8px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC}.pl-cft b{display:block;font:700 14px Poppins,sans-serif}.pl-cft small{display:block;font-size:12px;color:#64748b}
+.pl-2 .b.pl-rmb{background:#0B2A5B;color:#fff}
 .pl-dv{margin:8px 0 0;border-radius:10px;padding:8px 12px;background:#E2E8F0;font:800 12.5px Poppins,sans-serif;color:#0B2A5B;text-align:center}
 .pl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pl-2 button{border-radius:14px;padding:12px;font:800 14.5px Poppins,sans-serif;cursor:pointer}
 .pl-2 .a{background:#fff;border:1px solid #0B2A5B;color:#0B2A5B}.pl-2 .b{background:#0B2A5B;border:0;color:#fff}
@@ -238,10 +244,11 @@
   function view(o) {
     const plan = o.plan, st = status(plan, o.seen) || { rows: [], vis: 0, total: 0 }, ag = o.ag || 'adult', par = !!o.par;
     const qs = par ? parQ(ag, o.name) : (QS[ag] || QS.adult), A = plan.ans || {};
-    const sum = (k, a, b) => `<div>${ic(k)}<small>${a}</small><b>${esc(b)}</b></div>`;
+    const LBM = { 'Para': ['Tu meta', 'Su meta'], 'Te cuesta': ['Te cuesta', 'Le cuesta'], 'Clases': ['Prefieres', 'Prefiere'], 'Le gusta': ['Te gusta', 'Le gusta'], 'Te gusta': ['Te gusta', 'Le gusta'], 'Mejorar': ['Mejorarás', 'Mejorará'] };
+    const sum = (k, a, b) => `<div>${ic(k)}<small>${(LBM[a] || [a, a])[par ? 1 : 0]}</small><b>${esc(b)}</b></div>`; /* v850: la plataforma le habla al estudiante */
     const q = (k) => qs.find((x) => x.k === k) || NQ.find((x) => x.k === k) || { o: [] };
     const fmod = (st.rows.find((r) => r.st !== 'v') || st.rows[0] || { m: o.mod || 1 }).m;
-    const cells = [sum('layers', 'Módulo', fmod + ' · ' + ({ 1: 'A1', 2: 'A2', 3: 'B1', 4: 'B2' })[fmod])];
+    const cells = [sum('layers', par ? 'Su módulo' : 'Tu módulo', fmod + ' · ' + ({ 1: 'A1', 2: 'A2', 3: 'B1', 4: 'B2' })[fmod])];
     if (A.m || A.g) { const q0 = qs[0]; if (A[q0.k]) cells.push(sum(icOf(q0, A[q0.k]), q0.lb || '', short(q0, A[q0.k]))); [NQ[2], NQ[1]].forEach((x) => { if (A[x.k]) cells.push(sum(icOf(x, A[x.k]), x.lb || '', short(x, A[x.k]))); }); }
     else qs.forEach((x) => { if (A[x.k]) cells.push(sum(icOf(x, A[x.k]), x.lb || '', short(x, A[x.k]))); });
     let lastMod = 0, rows = '';
@@ -249,20 +256,24 @@
       if (lastMod && r.m !== lastMod && !r.rep) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
       if (r.rep && !(st.rows[i - 1] || {}).rep) rows += `<div class="pl-dv">Repasos de lo que te costó</div>`;
       lastMod = r.m; const t = info(r.m, r.t, ag);
-      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${r.st === 'v' ? '✓' : (i + 1)}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<em class="pl-ch ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}">${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}</em>`}</div>`;
+      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<em class="pl-ch ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}">${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}</em>`}</div>`;
     });
     const nm = esc(o.name || '');
-    const ov = show(`<div class="pl-st">${par ? 'PLAN DE CLASES DE ' + nm.toUpperCase() : 'TU PLAN DE CLASES'} · PLAN ${plan.n || 1}</div>${bar(4)}<p class="pl-h">${o.rm ? 'Toca «Quitar» en el tema que ya sabes' : par ? 'Este es el plan de ' + nm : (o.isNew ? (nm ? nm + ', este es tu ' + ((plan.n || 1) > 1 ? 'nuevo ' : '') + 'plan' : 'Este es tu plan') : 'Tu plan de clases')}</p>
-      ${o.rm ? '' : `<div class="pl-sum" style="grid-template-columns:repeat(${Math.min(4, cells.length)},1fr)">${cells.slice(0, 4).join('')}</div>`}
+    const ov = show(`<div class="pl-st">${par ? 'PLAN DE CLASES DE ' + nm.toUpperCase() : 'TU PLAN DE CLASES'} · PLAN ${plan.n || 1}</div>${bar(4)}<p class="pl-h">${o.rm ? 'Toca «Quitar» en el tema que ya ' + (par ? 'sabe' : 'sabes') : par ? 'Este es el plan de ' + nm : (o.isNew ? (nm ? nm + ', este es tu ' + ((plan.n || 1) > 1 ? 'nuevo ' : '') + 'plan' : 'Este es tu plan') : 'Tu plan de clases')}</p>
+      ${o.msg ? `<div class="pl-goal bl">${o.msg}</div>` : ''}${o.rm ? '' : `<div class="pl-sum" style="grid-template-columns:repeat(${Math.min(4, cells.length)},1fr)">${cells.slice(0, 4).join('')}</div>`}
       ${o.note ? `<div class="pl-goal bl">${o.note}</div>` : ''}
       <div class="pl-goal">${st.total} temas · ${st.vis} ${st.vis === 1 ? 'visto' : 'vistos'} · ${st.total - st.vis} ${st.total - st.vis === 1 ? 'pendiente' : 'pendientes'}</div>
       <div class="pl-l">${rows}</div>
-      <p class="pl-nt">${o.rm ? 'Lo quitamos de tu plan y sumamos el siguiente tema del módulo.' : par ? 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a su ritmo. ' + nm + ' ve este mismo plan en su portal.' : 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a tu ritmo. Cuando termines los ' + st.total + ', te armamos tu siguiente plan.'}</p>
+      <p class="pl-nt">${o.rm ? 'Antes de quitarlo te pedimos confirmar.' : par ? 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a su ritmo. ' + nm + ' ve este mismo plan en su portal.' : 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a tu ritmo. Cuando termines los ' + st.total + ', te armamos tu siguiente plan.'}</p>
       ${o.rm ? '<button type="button" class="pl-go" data-a="back">← Volver a mi plan</button>' : `<div class="pl-2"><button type="button" class="a" data-a="chg">Cambiar ${par ? 'el' : 'mi'} plan</button><button type="button" class="b" data-a="ok">${o.isNew ? 'Me gusta, empezar' : 'Listo'}</button></div>`}`, { pop: !!o.isNew, onClose: o.onOk });
     const go = ov.querySelector('[data-a="ok"]'); if (go) go.onclick = () => { close(); o.onOk && o.onOk(); };
     const ch = ov.querySelector('[data-a="chg"]'); if (ch) ch.onclick = () => o.onChange && o.onChange();
     const bk = ov.querySelector('[data-a="back"]'); if (bk) bk.onclick = () => o.onBack && o.onBack();
-    ov.querySelectorAll('.pl-q').forEach((b) => b.onclick = () => o.onRemove && o.onRemove(+b.dataset.i));
+    ov.querySelectorAll('.pl-q').forEach((b) => b.onclick = () => { /* v850: se marca el tema y se pide confirmar */
+      const i = +b.dataset.i, row = b.closest('.pl-r'); ov.querySelectorAll('.pl-r.sel').forEach((x) => x.classList.remove('sel')); row.classList.add('sel');
+      const r0 = st.rows[i], t0 = info(r0.m, r0.t, ag); const cf = document.createElement('div'); cf.className = 'pl-cfm';
+      cf.innerHTML = `<div class="pl-cfc"><div class="pl-cfi">${ic('cut')}</div><p class="pl-h">¿Quitar este tema de ${par ? 'su' : 'tu'} plan?</p><p class="pl-cft"><b>${esc(t0.s)}</b><small>Módulo ${r0.m} · Tema ${r0.t}</small></p><p class="pl-p">${par ? 'Su' : 'Tu'} plan quedará con ${st.total - 1} temas.</p><div class="pl-2"><button type="button" class="a" data-c="no">Cancelar</button><button type="button" class="b pl-rmb" data-c="si">Sí, quitarlo</button></div></div>`;
+      document.body.appendChild(cf); cf.querySelector('[data-c="no"]').onclick = () => { cf.remove(); row.classList.remove('sel'); }; cf.querySelector('[data-c="si"]').onclick = () => { cf.remove(); o.onRemove && o.onRemove(i); }; });
   }
 
   /* ---------- flujo principal ----------
@@ -297,11 +308,10 @@
         const q = QQ.find((x) => x.k === k); ask([q], 'CAMBIAR ' + (par ? 'EL' : 'MI') + ' PLAN', (ans) => remake(Object.assign({}, plan, { ans: Object.assign({}, plan.ans || {}, ans) }), qs), '', 'Actualizar mi plan →', plan.ans || {});
       });
     };
-    const removeMode = (plan) => view({ plan, seen: o.seen, ag, par, name: nm, rm: true, onBack: () => showPlan(plan, false), onRemove: (i) => {
-      const items = plan.items.slice(); const gone = items.splice(i, 1)[0]; const last = items.filter((x) => !x[2]).slice(-1)[0] || gone;
-      const add = build(1, { after: [last[0], last[1]], max: 1 }).filter((x) => !items.some((y) => y[0] === x[0] && y[1] === x[1]));
-      const nrep = items.filter((x) => x[2]); const nnew = items.filter((x) => !x[2]).concat(add);
-      const p = Object.assign({}, plan, { items: nnew.concat(nrep) }); saveP(p).then((pp) => { o.plan = pp; plan = pp; removeMode(pp); });
+    const removeMode = (plan, msg) => view({ plan, seen: o.seen, ag, par, name: nm, rm: true, msg, onBack: () => showPlan(plan, false), onRemove: (i) => {
+      const items = plan.items.slice(); const gone = items.splice(i, 1)[0]; if (!items.length) return; /* v850: el plan se reduce (20 → 19…) */
+      const g0 = info(gone[0], gone[1], ag);
+      const p = Object.assign({}, plan, { items }); saveP(p).then((pp) => { o.plan = pp; plan = pp; removeMode(pp, `✓ Quitamos «${esc(g0.s)}». ${par ? 'Su' : 'Tu'} plan ahora tiene ${items.length} temas.`); });
     } });
     /* plan terminado → plan nuevo */
     const next = (plan) => {
