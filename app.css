@@ -12041,3 +12041,9 @@ html body .tp-acc-d{min-width:0!important;display:flex;gap:6px;align-items:basel
 html body .tp-acc-w{display:flex;flex-direction:column;align-items:center;text-align:center}
 html body .tp-acc-ch{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
 html body .tp-ag,html body .tp-ag.adult,html body .tp-ag.teens,html body .tp-ag.kids{background:none!important;border:0!important;padding:0!important;margin:2px 0 0!important;font:700 12px Inter,sans-serif!important;color:#64748b!important;letter-spacing:.02em}
+/* v852: la opción abierta se marca (ícono azul, flechita girada) · tocarla otra vez la recoge */
+html body .pg-row .pg-ar{transition:transform .2s}
+html body .pg-row.on .pg-ar{transform:rotate(90deg)}
+html body .pg-row.on>i{background:#0B2A5B;color:#fff}
+/* v853: portal del profe · la hora en negrita y del mismo color que el día */
+html body .tp-acc-d small{font:800 14.5px var(--fh,Poppins),sans-serif!important;color:#0B2A5B!important}html body .tp-acc.today .tp-acc-d small{color:#E3242B!important}
