@@ -155,6 +155,9 @@
 .pl-cfi{width:48px;height:48px;border-radius:50%;background:#FEF2F2;color:#B91C1C;display:grid;place-items:center;margin:0 auto 10px}.pl-cfi .pl-ic{background:none;color:#B91C1C}
 .pl-cft{margin:4px 0 8px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC}.pl-cft b{display:block;font:700 14px Poppins,sans-serif}.pl-cft small{display:block;font-size:12px;color:#64748b}
 .pl-2 .b.pl-rmb{background:#0B2A5B;color:#fff}
+.pl-icn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal}.pl-icn.v{background:#16A34A;color:#fff}.pl-icn.s{background:#0B2A5B;color:#fff}.pl-icn.p{background:#fff;color:#E3242B;box-shadow:inset 0 0 0 2px #E3242B}.pl-icn.p svg{width:20px;height:20px}
+.pl-lg{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 10px;font:700 12.5px Inter,sans-serif;color:#334155}.pl-lg span{display:inline-flex;align-items:center;gap:6px}.pl-lg .pl-icn{width:22px;height:22px}.pl-lg svg{width:13px!important;height:13px!important}
+.pl-goal:not(.bl){background:none;box-shadow:none;padding:2px 0;margin-bottom:6px;color:#0B2A5B;font:700 14px Inter,sans-serif}
 .pl-dv{margin:8px 0 0;border-radius:10px;padding:8px 12px;background:#E2E8F0;font:800 12.5px Poppins,sans-serif;color:#0B2A5B;text-align:center}
 .pl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pl-2 button{border-radius:14px;padding:12px;font:800 14.5px Poppins,sans-serif;cursor:pointer}
 .pl-2 .a{background:#fff;border:1px solid #0B2A5B;color:#0B2A5B}.pl-2 .b{background:#0B2A5B;border:0;color:#fff}
@@ -241,6 +244,8 @@
   }
 
   /* vista del plan */
+  const SVP = { v: '<path d="M20 6 9 17l-5-5"/>', s: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', p: '<path d="M12 6v6l4 2.4"/>' };
+  const SV = (k) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVP[k]}</svg>`; /* v851: íconos Visto · Reservado · Pendiente */
   function view(o) {
     const plan = o.plan, st = status(plan, o.seen) || { rows: [], vis: 0, total: 0 }, ag = o.ag || 'adult', par = !!o.par;
     const qs = par ? parQ(ag, o.name) : (QS[ag] || QS.adult), A = plan.ans || {};
@@ -256,13 +261,13 @@
       if (lastMod && r.m !== lastMod && !r.rep) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
       if (r.rep && !(st.rows[i - 1] || {}).rep) rows += `<div class="pl-dv">Repasos de lo que te costó</div>`;
       lastMod = r.m; const t = info(r.m, r.t, ag);
-      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<em class="pl-ch ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}">${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}</em>`}</div>`;
+      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<span class="pl-icn ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}" title="${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}">${SV(r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p')}</span>`}</div>`;
     });
     const nm = esc(o.name || '');
     const ov = show(`<div class="pl-st">${par ? 'PLAN DE CLASES DE ' + nm.toUpperCase() : 'TU PLAN DE CLASES'} · PLAN ${plan.n || 1}</div>${bar(4)}<p class="pl-h">${o.rm ? 'Toca «Quitar» en el tema que ya ' + (par ? 'sabe' : 'sabes') : par ? 'Este es el plan de ' + nm : (o.isNew ? (nm ? nm + ', este es tu ' + ((plan.n || 1) > 1 ? 'nuevo ' : '') + 'plan' : 'Este es tu plan') : 'Tu plan de clases')}</p>
       ${o.msg ? `<div class="pl-goal bl">${o.msg}</div>` : ''}${o.rm ? '' : `<div class="pl-sum" style="grid-template-columns:repeat(${Math.min(4, cells.length)},1fr)">${cells.slice(0, 4).join('')}</div>`}
       ${o.note ? `<div class="pl-goal bl">${o.note}</div>` : ''}
-      <div class="pl-goal">${st.total} temas · ${st.vis} ${st.vis === 1 ? 'visto' : 'vistos'} · ${st.total - st.vis} ${st.total - st.vis === 1 ? 'pendiente' : 'pendientes'}</div>
+      <div class="pl-goal">${st.total} temas · ${st.vis} ${st.vis === 1 ? 'visto' : 'vistos'} · ${st.total - st.vis} ${st.total - st.vis === 1 ? 'pendiente' : 'pendientes'}</div>${o.rm ? '' : `<div class="pl-lg"><span><i class="pl-icn v">${SV('v')}</i>Visto</span><span><i class="pl-icn s">${SV('s')}</i>Reservado</span><span><i class="pl-icn p">${SV('p')}</i>Pendiente</span></div>`}
       <div class="pl-l">${rows}</div>
       <p class="pl-nt">${o.rm ? 'Antes de quitarlo te pedimos confirmar.' : par ? 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a su ritmo. ' + nm + ' ve este mismo plan en su portal.' : 'Cada clase es del siguiente tema pendiente. Sin fecha límite: va a tu ritmo. Cuando termines los ' + st.total + ', te armamos tu siguiente plan.'}</p>
       ${o.rm ? '<button type="button" class="pl-go" data-a="back">← Volver a mi plan</button>' : `<div class="pl-2"><button type="button" class="a" data-a="chg">Cambiar ${par ? 'el' : 'mi'} plan</button><button type="button" class="b" data-a="ok">${o.isNew ? 'Me gusta, empezar' : 'Listo'}</button></div>`}`, { pop: !!o.isNew, onClose: o.onOk });

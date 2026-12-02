@@ -12031,3 +12031,13 @@ html body .tpn-el+.tpn-ex{margin-top:3px}
 html body .vf-none>div b{white-space:nowrap}
 html body .vf-none{align-items:center}
 html body .tpn-r.ok .n{background:#F1F5F9!important;color:#64748b!important}
+/* v851: Mis próximas clases · texto, «Vas a poder» y «Cancelar» a la izquierda (al lado de la fecha) */
+html body .lv-next .lv-cl .grow .th-can,html body .lv-next .lv-cl .grow .th-can *{text-align:left!important;margin-left:0!important;align-items:flex-start!important}
+html body .lv-next .lv-cl .grow .th-can{display:block!important}
+html body .lv-next .lv-act{margin-left:58px;justify-content:flex-start!important}
+/* v851: portal del profe · encabezado de cada clase centrado y la edad sin óvalo */
+html body .tp-acc-h{position:relative;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 48px}
+html body .tp-acc-d{min-width:0!important;display:flex;gap:6px;align-items:baseline;justify-content:center}html body .tp-acc-d b,html body .tp-acc-d small{display:inline!important}
+html body .tp-acc-w{display:flex;flex-direction:column;align-items:center;text-align:center}
+html body .tp-acc-ch{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+html body .tp-ag,html body .tp-ag.adult,html body .tp-ag.teens,html body .tp-ag.kids{background:none!important;border:0!important;padding:0!important;margin:2px 0 0!important;font:700 12px Inter,sans-serif!important;color:#64748b!important;letter-spacing:.02em}
