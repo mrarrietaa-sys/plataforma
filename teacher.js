@@ -343,10 +343,12 @@
     const live = c.type === 'vip' && c.status === 'scheduled' && c.date === today();
     return `<div class="tpn"><span class="tpn-h">TEMA DE ESTA CLASE · SEGÚN EL PLAN DEL ESTUDIANTE</span><div class="tpn-c"><b>${esc(gName(pl.m, pl.t) || h.s || '')}</b><small>Módulo ${pl.m} · Tema ${pl.t}${h.s ? ' · ' + esc(h.s) : ''}</small>${h.ex ? `<span class="tpn-el">Ejemplo</span><span class="tpn-ex">“${esc(h.ex)}”</span>` : ''}</div><p class="tpn-pg">Tema <b>${pl.pos} de ${pl.tot}</b> de su plan · ${vis} ${vis === 1 ? 'visto' : 'vistos'}</p>${live ? `<a class="tpn-bt" href="clase-en-vivo.html?c=${encodeURIComponent(c.id)}&rol=profe">Abrir el tema en la clase</a>` : ''}<button type="button" class="tpn-lk" data-board="${esc(c.id)}">Ver su plan completo</button></div>`;
   }
+  const FXP = { v: '<path d="M20 6 9 17l-5-5"/>', s: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', p: '<path d="M12 6v6l4 2.4"/>' };
+  const FXI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FXP[k]}</svg>`; /* v854: íconos como en reservas */
   function planList(code, cur) {
     const st = (D && D.students[code]) || {}; const cp = st.cp; if (!cp || !cp.items || !cp.items.length) return '';
     const vis = cp.items.filter((x) => x[2]).length; const dd = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', ''); } catch (e) { return d; } };
-    return `<div class="tpn"><span class="tpn-h">PLAN DE CLASES · PLAN ${cp.n || 1}</span><p class="tpn-pg">Su plan: <b>${vis} de ${cp.items.length}</b> temas vistos</p><div class="tpn-pl">${cp.items.map((x, i) => { const h = (window.MRTH && MRTH.get && MRTH.get(x[0], x[1], st.ag || 'adult')) || {}; const now = cur && cur.m === x[0] && cur.t === x[1] && !x[2]; return `<div class="tpn-r${x[2] ? ' ok' : now ? ' nx' : ''}"><span class="n">${i + 1}</span><span class="t"><b>${esc(gName(x[0], x[1]) || h.s || '')}</b><small>Módulo ${x[0]} · Tema ${x[1]}${h.s ? ' · ' + esc(h.s) : ''}${x[2] ? ' · visto el ' + dd(x[2]) : ''}</small></span><em class="${x[2] ? 'v' : now ? 'x' : 'p'}">${x[2] ? 'Visto' : now ? 'Esta clase' : 'Pendiente'}</em></div>`; }).join('')}</div></div>`;
+    return `<div class="tpn"><span class="tpn-h">PLAN DE CLASES · PLAN ${cp.n || 1}</span><p class="tpn-pg">Su plan: <b>${vis} de ${cp.items.length}</b> temas vistos</p><div class="fx-lg"><span><i class="fx-ic v">${FXI('v')}</i>Visto</span><span><i class="fx-ic x">${FXI('s')}</i>Esta clase</span><span><i class="fx-ic p">${FXI('p')}</i>Pendiente</span></div><div class="tpn-pl">${cp.items.map((x, i) => { const h = (window.MRTH && MRTH.get && MRTH.get(x[0], x[1], st.ag || 'adult')) || {}; const now = cur && cur.m === x[0] && cur.t === x[1] && !x[2]; return `<div class="tpn-r${x[2] ? ' ok' : now ? ' nx' : ''}"><span class="n">${i + 1}</span><span class="t"><b>${esc(gName(x[0], x[1]) || h.s || '')}</b><small>Módulo ${x[0]} · Tema ${x[1]}${h.s ? ' · ' + esc(h.s) : ''}${x[2] ? ' · visto el ' + dd(x[2]) : ''}</small></span><i class="fx-ic ${x[2] ? 'v' : now ? 'x' : 'p'}" title="${x[2] ? 'Visto' : now ? 'Esta clase' : 'Pendiente'}">${FXI(x[2] ? 'v' : now ? 's' : 'p')}</i></div>`; }).join('')}</div></div>`;
   }
   function classRow(c, opt) {
     const r = rel(c.date), link = meetOf(c), canMark = c.status === 'scheduled' && c.date <= today();
@@ -481,19 +483,33 @@
       ${'' /* v845: sin calificación ni puesto: los profes se muestran por disponibilidad, no por estrellas */}
       ${pend.length ? `<div class="tp-alert warn tp-pend"><b>Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} por marcar.</b><span>Registra la asistencia para que el estudiante vea su progreso.</span><button class="btn k sm" data-go="classes">Ir a Mis clases</button></div>` : ''}
       <div class="card tp-card"><div class="tp-card-h"><h2>Próximas clases</h2><small class="muted">hora Colombia</small></div>
-        ${up.length ? `<ul class="tp-acc-l">${up.slice(0, 40).map((c) => accRow(c)).join('')}</ul>` : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
+        ${up.length ? wkHTML(up) : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
       </div>
       ${!free ? `<div class="tp-alert"><b>🗓️ No tienes espacios disponibles.</b> Los estudiantes Premium solo pueden reservar en los horarios que publiques. <button class="btn w sm" data-go="avail">Agregar disponibilidad</button></div>` : ''}`;
     $$('[data-go]', el).forEach((b) => b.onclick = () => { tab = b.dataset.go; ss.set(TABKEY, tab); shell(); });
-    $$('.tp-acc-h', el).forEach((h) => h.onclick = () => { const li = h.closest('.tp-acc'), op = !li.classList.contains('open'); li.classList.toggle('open', op); h.setAttribute('aria-expanded', op ? 'true' : 'false'); li.querySelector('.tp-acc-b').hidden = !op; });
+    wkBind(el); $$('.tp-acc-h', el).forEach((h) => h.onclick = () => { const li = h.closest('.tp-acc'), op = !li.classList.contains('open'); li.classList.toggle('open', op); h.setAttribute('aria-expanded', op ? 'true' : 'false'); li.querySelector('.tp-acc-b').hidden = !op; });
     bindMarks(el);
   }
   /* v600: próximas clases plegables: una línea por clase; al tocarla se ve toda su información (las de hoy salen abiertas) */
-  function accRow(c) {
-    const r = rel(c.date), on = r === 'Hoy', tp = /^El profe elige el tema/.test(String(c.topic || '')) ? 'Tú eliges el tema' : String(c.topic || '').replace(PLRX, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^Módulo (\d+) · /, 'M$1 · ');
-    const chev = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-    return `<li class="tp-acc${on ? ' open today' : ''}"><button type="button" class="tp-acc-h" aria-expanded="${on ? 'true' : 'false'}"><span class="tp-acc-d"><b>${r || dLabel(c.date)}</b><small>${h12(c.time)}</small></span><span class="tp-acc-w"><b>${whoOf(c)}</b>${c.type === 'vip' ? agTag(c.students[0]) : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}<small>${esc(tp || 'Tema por definir')}</small></span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b"${on ? '' : ' hidden'}><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
+  /* v854: semana (6 días hábiles) + por día; cada clase: hora · nombre · edad, cerrada hasta tocarla */
+  let wkSel = '';
+  const WKD = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'], WKL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], WKM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function wkDays() { const out = []; const b = new Date(today() + 'T12:00:00Z'); for (let k = 0; out.length < 6 && k < 14; k++) { const d = new Date(b.getTime() + 86400e3 * k); if (d.getUTCDay() === 0) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
+  function wkHTML(up) {
+    const days = wkDays(), n = (d) => up.filter((c) => c.date === d).length;
+    if (!wkSel || days.indexOf(wkSel) < 0) wkSel = n(days[0]) ? days[0] : (days.find((d) => n(d)) || days[0]);
+    return `<div class="cw-wk"><p class="cw-wt">Tus próximos 6 días hábiles</p><div class="cw-ds">${days.map((d, i) => { const x = new Date(d + 'T12:00:00Z'), k = n(d); return `<button type="button" class="cw-d${i ? '' : ' hoy'}${d === wkSel ? ' on' : ''}" data-wk="${d}"><span>${i ? WKD[x.getUTCDay()] : 'HOY'}</span><b>${x.getUTCDate()}</b><em>${k ? k + (k > 1 ? ' clases' : ' clase') : 'Sin clases'}</em></button>`; }).join('')}</div><p class="cw-dl"></p></div><ul class="tp-acc-l">${up.filter((c) => days.indexOf(c.date) >= 0).map((c) => accRow(c)).join('')}</ul><p class="cw-emp" hidden>No tienes clases este día.</p>`;
   }
+  function wkBind(el) {
+    const sel = (d) => { wkSel = d; const x = new Date(d + 'T12:00:00Z'); let k = 0; $$('.tp-acc-l>.tp-acc', el).forEach((li) => { const on = li.dataset.d === d; li.hidden = !on; if (on) k++; }); $$('.cw-d', el).forEach((b) => b.classList.toggle('on', b.dataset.wk === d)); const dl = $('.cw-dl', el); if (dl) dl.textContent = `${WKL[x.getUTCDay()]} ${x.getUTCDate()} de ${WKM[x.getUTCMonth()]} · ${k ? k + ' ' + (k === 1 ? 'clase' : 'clases') : 'sin clases'}`; const e = $('.cw-emp', el); if (e) e.hidden = k > 0; };
+    $$('.cw-d', el).forEach((b) => b.onclick = () => sel(b.dataset.wk)); if (wkSel && $('.cw-d', el)) sel(wkSel);
+  }
+  function accRow(c) {
+    const on = rel(c.date) === 'Hoy', st = c.type === 'vip' && D.students[String(c.students[0] || '').toUpperCase()] || null, age = st && +st.age ? `${+st.age} años` : '';
+    const chev = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    return `<li class="tp-acc cw-acc${on ? ' today' : ''}" data-d="${esc(c.date)}"><button type="button" class="tp-acc-h" aria-expanded="false"><span class="cw-t">${h12(c.time)}</span><span class="tp-acc-w"><b>${whoOf(c)}</b>${age ? `<span class="cw-ag">${age}</span>` : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}</span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b" hidden><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
+  }
+
 
   /* ---------- 2. Mi disponibilidad ---------- */
   // 🕒 horario laboral: L–V 7:00 a. m.–9:00 p. m. · sábado 7:00 a. m.–5:00 p. m. · domingos y festivos de Colombia NO (clases de 50 min)
