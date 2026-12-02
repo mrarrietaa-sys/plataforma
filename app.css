@@ -12180,3 +12180,37 @@ html body .tl-row{padding:10px 16px!important;margin-bottom:8px!important}
 html body .tl-row[hidden]{display:none!important}
 html body .tl-row .ad-av{width:40px;height:40px;font-size:15px}
 .tl-k{font:600 13px Inter,sans-serif;color:#334155;margin-top:2px}.tl-k b{color:#0B2A5B}
+/* v858 · Contabilidad (administración) */
+.ac{max-width:1100px;margin:0 auto;font-family:Inter,sans-serif;color:#0B2A5B}
+.ac h1{font:800 30px Poppins,sans-serif;text-align:center;margin:6px 0 2px;color:#0B2A5B}.ac .sub{text-align:center;color:#5B6B85;margin:0 0 16px;font-size:14px}
+.ac-top{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.ac-seg{display:inline-flex;background:#EEF3FA;border-radius:12px;padding:4px}
+html body .ac-seg button{padding:8px 18px;border-radius:9px;font:700 14px Poppins,sans-serif;color:#5B6B85;background:transparent;border:0;cursor:pointer;box-shadow:none}
+html body .ac-seg button.on{background:#fff;color:#0B2A5B;box-shadow:0 1px 4px rgba(11,42,91,.12)}
+.ac-mh{display:flex;align-items:center;gap:12px}.ac-mh b{font:800 18px Poppins,sans-serif;min-width:150px;text-align:center}
+html body .ac-ar{width:36px;height:36px;border-radius:50%;border:1px solid #D5DDEA;background:#fff;display:grid;place-items:center;font:700 18px Poppins,sans-serif;color:#0B2A5B;padding:0;cursor:pointer;box-shadow:none}
+html body .ac-add{background:#0B2A5B;color:#fff;border-radius:12px;padding:10px 16px;font:700 14px Poppins,sans-serif;border:0;cursor:pointer}
+.ac-k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.ac-k>div{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:14px;text-align:center}
+.ac-k small{display:block;font:700 11px Poppins,sans-serif;letter-spacing:.06em;color:#5B6B85;text-transform:uppercase}.ac-k b{display:block;font:800 22px Poppins,sans-serif;margin-top:4px;color:#0B2A5B}.ac-k em{font-style:normal;font-size:12px;color:#5B6B85}
+.ac-k .out b,.ac-k .res.neg b{color:#E3242B}.ac-k .res b{color:#16A34A}
+.ac-c{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:18px;margin:0 0 12px}
+.ac-c h3{font:800 17px Poppins,sans-serif;text-align:center;margin:0 0 4px;color:#0B2A5B}.ac-c .cs{text-align:center;color:#5B6B85;font-size:13px;margin:0 0 12px}
+.ac-lg{display:flex;justify-content:center;gap:16px;font:600 13px Poppins,sans-serif;margin:0 0 6px}.ac-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ac-r{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #EEF2F7;font-size:14px}.ac-r:first-child{border-top:0}
+.ac-r .n{flex:1;min-width:0}.ac-r .n b{display:block;font:700 14px Poppins,sans-serif;color:#0B2A5B}.ac-r .n small{color:#5B6B85;font-size:12px}
+.ac-r .v{font:800 14px Poppins,sans-serif;white-space:nowrap;color:#0B2A5B}.fd-out .ac-r .v,.ac-r .v.neg{color:#E3242B}
+html body .ac-del{width:28px;height:28px;border-radius:50%;border:1px solid #D5DDEA;background:#fff;color:#5B6B85;font-size:12px;padding:0;cursor:pointer;flex:none}
+.tg{font:700 10.5px Poppins,sans-serif;border-radius:99px;padding:2px 8px;border:1px solid #D5DDEA;color:#5B6B85;margin-left:6px;white-space:nowrap}.tg.a{border-color:#C7D5EE;color:#0B2A5B;background:#EEF3FA}
+.fd{background:#fff;border:1px solid #E2E8F0;border-radius:18px;margin:0 0 12px;overflow:hidden}
+html body .fd-h{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 56px;position:relative;cursor:pointer;flex-wrap:wrap;text-align:center;background:#fff;border:0;color:#0B2A5B;box-shadow:none;border-radius:0}
+.fd-h .t{font:800 17px Poppins,sans-serif}.fd-h .c{font:600 13px Inter,sans-serif;color:#5B6B85}.fd-h .s{font:800 18px Poppins,sans-serif;color:#0B2A5B}.fd-out .fd-h .s{color:#E3242B}
+.fd-h .ch{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#EEF3FA;display:grid;place-items:center;color:#0B2A5B}
+.fd.open .fd-h .ch{transform:translateY(-50%) rotate(180deg)}.fd-b{padding:0 18px 14px;border-top:1px solid #EEF2F7}.fd-b[hidden]{display:none}
+.ac-rec{border-left:4px solid #0B2A5B}.ac-rec ul{margin:6px 0 0;padding-left:20px}.ac-rec li{margin:6px 0;font-size:14px;line-height:1.45;color:#334155}
+.ac-rep{display:flex!important;align-items:center;gap:8px;font-weight:600}.ac-rep[hidden]{display:none!important}
+@media(max-width:600px){.ac-k{grid-template-columns:1fr 1fr}.ac h1{font-size:24px}.ac-k b{font-size:18px}html body .fd-h{flex-direction:column;gap:2px;padding:14px 52px}}
+/* v858 · Chats en administración: ícono de chat de la escuela y conversación clicable */
+.ch-h1{display:flex;align-items:center;gap:10px}.ch-h1 .ch-ic{width:36px;height:36px;flex:none}
+.ch-ob .ch-ic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
+html body .ch-row{cursor:pointer}html body .ch-row:hover{background:#F4F7FC}
