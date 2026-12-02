@@ -12214,3 +12214,4 @@ html body .fd-h{width:100%;display:flex;align-items:center;justify-content:cente
 .ch-h1{display:flex;align-items:center;gap:10px}.ch-h1 .ch-ic{width:36px;height:36px;flex:none}
 .ch-ob .ch-ic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
 html body .ch-row{cursor:pointer}html body .ch-row:hover{background:#F4F7FC}
+html body .ac-ed{display:grid;place-items:center;color:#0B2A5B}
