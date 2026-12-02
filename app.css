@@ -12091,3 +12091,33 @@ html body .mcx-b .lv-act{display:flex!important;flex-direction:column;align-item
 html body .mcx-b .lv-act .btn{width:100%;max-width:420px;margin:0 auto}
 @media(max-width:600px){.cw-ds{gap:5px}html body .cw-d{padding:8px 1px 7px;border-radius:12px}html body .cw-d b{font-size:18px}html body .cw-d em{white-space:normal;line-height:1.15;font-size:10px;padding:0 2px}html body .cw-dl{font-size:16px}html body .cw-acc .tp-acc-h{padding:14px 52px!important}html body .mcx-h{padding:14px 52px}}
 html body .cw-acc .cw-t,html body .cw-acc .tp-acc-w>b,html body .cw-acc .cw-ag,.mcx-t{white-space:nowrap}
+/* v855 · PC: al abrir «Mis próximas clases» se centran los títulos; barras más cortas y mensaje centrado (profes y estudiantes) */
+@media(min-width:601px){
+html body .lv-next .lv-list,html body .tp-card .cw-wk~.tp-acc-l{max-width:640px;margin-left:auto!important;margin-right:auto!important;width:100%}
+}
+html body *:has(> .lv-wrap) > .sect-title,html body *:has(> .lv-wrap) > .sect-title h2{text-align:center!important;justify-content:center!important}
+html body *:has(> .lv-wrap) > .sect-title h2{display:flex!important;gap:10px;align-items:center}
+html body .lv-next.sd-open .lv-h{justify-content:center!important}
+html body .lv-next .cw-emp,html body .tp-card .cw-emp{margin:6px auto 10px!important;max-width:420px}
+/* v855 · lecturas: correctas en verde, incorrectas en rojo (todos los módulos y edades) */
+html body .yn.right{border-color:#16A34A!important;background:#DCFCE7!important}
+html body .yn.right button.sel{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important}
+html body .yn.wrong{border-color:#E3242B!important;background:#FEE2E2!important}
+html body .yn.wrong button.sel{background:#E3242B!important;border-color:#E3242B!important;color:#fff!important}
+/* v855 · títulos centrados: Mi cuenta y Ranking (celular y PC) */
+html body section[data-pgk="me"] > .sect-title,html body section[data-pgk="me"] > .sect-title h2{text-align:center!important;justify-content:center!important}
+html body section[data-pgk="me"] > .sect-title h2{display:flex!important;gap:8px;align-items:center}
+html body .r6 .r6hd{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:8px!important;padding-left:52px!important;padding-right:52px!important}
+html body .r6 .r6hd > div{text-align:center!important}
+
+/* v856 · Ranking de niños y jóvenes igual al de adultos: encabezado azul y la X visible */
+html body.ag-kids .r6hd,html body.ag-teens .r6hd{background:linear-gradient(150deg,#0B2A5B,#163f80)}
+html body.ag-kids .r6hd:after,html body.ag-teens .r6hd:after{background:radial-gradient(circle,rgba(227,36,43,.35),transparent 70%)}
+html body.ag-kids .r6hd h3,html body.ag-teens .r6hd h3{color:#fff!important}
+html body.ag-kids .r6hd .r6p,html body.ag-teens .r6hd .r6p{color:#c9d6ea!important}
+html body.ag-kids .r6ic,html body.ag-teens .r6ic{background:rgba(255,255,255,.12);color:#ffd7da}
+html body.ag-kids .r6t,html body.ag-teens .r6t{background:#eef2f8}
+html body.ag-kids .r6t button,html body.ag-teens .r6t button{color:#64748b!important}
+html body.ag-kids .r6t button.on,html body.ag-teens .r6t button.on{background:#fff!important;color:#0B2A5B!important;box-shadow:0 2px 6px rgba(11,42,91,.12)!important}
+html body.ag-kids .r6r.me,html body.ag-teens .r6r.me{background:#f1f5fb!important;box-shadow:inset 3px 0 0 #E3242B}
+html body.ag-kids .r6tip,html body.ag-teens .r6tip,html body.ag-kids .r6me,html body.ag-teens .r6me{background:#0B2A5B!important}
