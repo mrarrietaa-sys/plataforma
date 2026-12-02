@@ -258,7 +258,10 @@
     else qs.forEach((x) => { if (A[x.k]) cells.push(sum(icOf(x, A[x.k]), x.lb || '', short(x, A[x.k]))); });
     let lastMod = 0, rows = '';
     st.rows.forEach((r, i) => {
-      if (lastMod && r.m !== lastMod && !r.rep) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
+      const RC = +plan.rc || 0; /* v856: temas recuperados del plan anterior van primero */
+      if (RC && i === 0) rows += `<div class="pl-dv">Temas que ${par ? 'quitó' : 'quitaste'} de ${par ? 'su' : 'tu'} Plan ${Math.max(1, (plan.n || 2) - 1)}</div>`;
+      else if (RC && i === RC) rows += `<div class="pl-dv">${par ? 'Sus' : 'Tus'} temas nuevos</div>`;
+      else if (lastMod && r.m !== lastMod && !r.rep && !(RC && i < RC)) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
       if (r.rep && !(st.rows[i - 1] || {}).rep) rows += `<div class="pl-dv">Repasos de lo que te costó</div>`;
       lastMod = r.m; const t = info(r.m, r.t, ag);
       rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<span class="pl-icn ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}" title="${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}">${SV(r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p')}</span>`}</div>`;
@@ -290,7 +293,7 @@
     const saveP = async (plan) => { try { const r = o.save ? await o.save(plan) : { ok: true, plan }; if (r && r.ok) return r.plan || plan; } catch (e) { } return plan; };
     const tilesOf = (ans, Q, mod) => [['layers', 'Módulo ' + mod]].concat(Q.filter((q) => ans[q.k]).map((q) => [icOf(q, ans[q.k]), short(q, ans[q.k])])).slice(0, 4);
     const ready = (plan) => { close(); o.onReady && o.onReady(plan); };
-    const showPlan = (plan, isNew) => { CANCEL = () => { o.onReady && o.onReady(o.plan || plan); }; return view({ plan, seen: o.seen, ag, par, name: nm, mod: o.mod, isNew, onOk: () => ready(plan), onChange: () => change(plan) }); };
+    const showPlan = (plan, isNew, note) => { CANCEL = () => { o.onReady && o.onReady(o.plan || plan); }; return view({ plan, seen: o.seen, ag, par, name: nm, mod: o.mod, isNew, note, onOk: () => ready(plan), onChange: () => change(plan) }); };
     const first = () => ask(qs, par ? 'ARMEMOS EL PLAN DE CLASES CON PROFE DE ' + esc(nm).toUpperCase() : 'ARMEMOS TU PLAN DE CLASES CON PROFE', (ans) => {
       const plan = { n: 1, items: build(o.mod), ans, since: '' };
       magic(tilesOf(ans, qs, o.mod || 1), par ? 'Creando el plan de ' + esc(nm) + '…' : 'Creando tu plan…', ['Tu módulo', 'Tus ' + plan.items.length + ' temas en orden', ag === 'kids' ? 'Tu forma de aprender' : 'Tu estilo de clase'], async () => { const p = await saveP(plan); o.plan = p; showPlan(p, true); });
@@ -316,7 +319,7 @@
     const removeMode = (plan, msg) => view({ plan, seen: o.seen, ag, par, name: nm, rm: true, msg, onBack: () => showPlan(plan, false), onRemove: (i) => {
       const items = plan.items.slice(); const gone = items.splice(i, 1)[0]; if (!items.length) return; /* v850: el plan se reduce (20 → 19…) */
       const g0 = info(gone[0], gone[1], ag);
-      const p = Object.assign({}, plan, { items }); saveP(p).then((pp) => { o.plan = pp; plan = pp; removeMode(pp, `✓ Quitamos «${esc(g0.s)}». ${par ? 'Su' : 'Tu'} plan ahora tiene ${items.length} temas.`); });
+      const p = Object.assign({}, plan, { items, rm: (plan.rm || []).filter((x) => !(+x[0] === +gone[0] && +x[1] === +gone[1])).concat([[gone[0], gone[1]]]), rc: Math.max(0, (+plan.rc || 0) - (i < (+plan.rc || 0) ? 1 : 0)) }); /* v856: se guarda para ofrecerlo en el plan siguiente */ saveP(p).then((pp) => { o.plan = pp; plan = pp; removeMode(pp, `✓ Quitamos «${esc(g0.s)}». ${par ? 'Su' : 'Tu'} plan ahora tiene ${items.length} temas.`); });
     } });
     /* plan terminado → plan nuevo */
     const next = (plan) => {
@@ -336,9 +339,13 @@
       }
       ask(NQ.map((q, j) => par ? Object.assign({}, q, { h: [`¿Cómo le fue a ${esc(nm)} con su plan?`, `¿Qué le gustó más de sus clases?`, `¿Qué quiere que ${esc(nm)} mejore ahora?`][j], p: q.p.replace('Tu profe', 'Su profe').replace('tu nuevo', 'su nuevo') }) : q), par ? 'SU NUEVO PLAN DE CLASES CON PROFE' : 'TU NUEVO PLAN DE CLASES CON PROFE', (ans) => {
         const rep = ans.f === 'Me costó' ? lowest().slice(0, 2).map((x) => [x[0], x[1]]) : [];
-        const items = more.slice(0, 20 - rep.length).concat(rep.map((x) => [x[0], x[1], 1]));
-        const p = { n, items, ans: Object.assign({}, plan.ans || {}, { m: ans.m, g: ans.g }), since: today() };
-        magic(tilesOf(ans, [NQ[2], NQ[1], NQ[0]], items[0][0]), 'Creando ' + (par ? 'su' : 'tu') + ' nuevo plan…', ['Lo que ya ' + (par ? 'vio' : 'viste'), rep.length ? 'Repasos de lo que ' + (par ? 'le' : 'te') + ' costó' : 'Tus próximos temas', 'Tu estilo de clase'], async () => { const pp = await saveP(p); o.plan = pp; showPlan(pp, true); });
+        const seenK = {}; (o.seen || []).forEach((z) => { if (z.st === 'd') seenK[+z.m + '-' + +z.t] = 1; });
+        const rec = []; (plan.rm || []).forEach((x) => { const k = +x[0] + '-' + +x[1]; if (!seenK[k] && !rec.some((y) => y[0] + '-' + y[1] === k)) rec.push([+x[0], +x[1]]); }); /* v856: temas que quitó y nunca vio → vuelven primero */
+        const rk = {}; rec.forEach((x) => rk[x[0] + '-' + x[1]] = 1);
+        const items = rec.slice(0, 20).map((x) => [x[0], x[1], 0]).concat(more.filter((x) => !rk[x[0] + '-' + x[1]]).slice(0, Math.max(0, 20 - rec.length - rep.length))).concat(rep.map((x) => [x[0], x[1], 1]));
+        const p = { n, items, rm: [], rc: Math.min(rec.length, 20), ans: Object.assign({}, plan.ans || {}, { m: ans.m, g: ans.g }), since: today() };
+        const note = rec.length ? `Recuperamos <b>${rec.length} ${rec.length === 1 ? 'tema' : 'temas'}</b> que ${par ? 'quitó' : 'quitaste'} de ${par ? 'su' : 'tu'} Plan ${n - 1}. Si no ${rec.length === 1 ? 'lo' : 'los'} ${par ? 'quiere' : 'quieres'}, ${par ? 'puede' : 'puedes'} ${rec.length === 1 ? 'quitarlo' : 'quitarlos'} de nuevo.` : '';
+        magic(tilesOf(ans, [NQ[2], NQ[1], NQ[0]], items[0][0]), 'Creando ' + (par ? 'su' : 'tu') + ' nuevo plan…', ['Lo que ya ' + (par ? 'vio' : 'viste'), rep.length ? 'Repasos de lo que ' + (par ? 'le' : 'te') + ' costó' : 'Tus próximos temas', 'Tu estilo de clase'], async () => { const pp = await saveP(p); o.plan = pp; showPlan(pp, true, note); });
       }, head, 'Crear ' + (par ? 'su' : 'mi') + ' nuevo plan →');
     };
     if (o.mode === 'view' && o.plan) return showPlan(o.plan, false);
