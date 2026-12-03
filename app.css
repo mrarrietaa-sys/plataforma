@@ -12215,3 +12215,9 @@ html body .fd-h{width:100%;display:flex;align-items:center;justify-content:cente
 .ch-ob .ch-ic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
 html body .ch-row{cursor:pointer}html body .ch-row:hover{background:#F4F7FC}
 html body .ac-ed{display:grid;place-items:center;color:#0B2A5B}
+/* v860 · Contabilidad: recomendaciones y estrategias desplegables + PDF */
+.fd-rec{border-left:4px solid #0B2A5B!important}.fd-st{border-left:4px solid #E3242B!important}.fd-st .fd-h .c{color:#E3242B}
+.ac-rl{margin:10px 0 0;padding-left:20px}.ac-rl li{margin:6px 0;font-size:14px;line-height:1.45;color:#334155}
+.ac-sl{margin:10px 0 0;padding-left:22px}.ac-sl li{margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155}.ac-sl li b{color:#0B2A5B}
+html body .st-go{display:block;margin-top:6px;background:#0B2A5B;border:0;color:#fff;border-radius:10px;padding:7px 14px;font:700 12.5px Poppins,sans-serif;cursor:pointer}
+html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px solid #D5DDEA!important}
