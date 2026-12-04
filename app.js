@@ -471,6 +471,29 @@
   // v434: lección corta (10–13 min) para TODAS las edades
   try { localStorage.removeItem('mra_v9'); } catch (e) { }
   const V9 = () => true;
+  /* v862 · ↻ Repetir: al TERMINAR cada actividad (pantalla final con su resultado) aparece «Repetir» junto a «Continuar», en el mismo lugar.
+     Nunca en la meta ni en la escritura; en «Repite las frases» solo cuando ya repitió las frases que pide. */
+  const RPC = /(^|\s)(Continuar|Seguir adelante|Ya practiqué)/, RPU = /(Escuchar|Detener|Respuesta|Ver traducción|Traducción|Lento|Parte anterior|Atrás|Diccionario|Modelo|Repetir|Saltar)/i;
+  function rpScan(stage, onRedo) {
+    const B = [...stage.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
+    const c = B.filter(b => RPC.test(b.textContent.trim())).pop(); if (!c || c.closest('.rp-row')) return;
+    let fin;
+    if (/Ya practiqué/.test(c.textContent)) { const m = stage.textContent.match(/(\d+)\s*\/\s*(\d+)\s*repetidas/); fin = !!m && +m[1] >= +m[2] && +m[2] > 0; }
+    else fin = !B.some(b => { if (b === c || b.closest('.rp-row')) return false; const t = b.textContent.trim(); return t && !/^\d+$/.test(t) && !RPU.test(t) && !RPC.test(t); });
+    if (!fin) return;
+    const cs = getComputedStyle(c), row = document.createElement('div'); row.className = 'rp-row'; row.style.marginTop = cs.marginTop; row.style.marginBottom = cs.marginBottom;
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = (c.className || 'btn') + ' rp-btn'; rb.innerHTML = '<svg class="rp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Repetir';
+    rb.onclick = (e) => { e.stopPropagation(); try { sfx('tap'); } catch (er) { } onRedo(); };
+    const pw = c.parentNode.clientWidth || 0; if (pw && c.offsetWidth >= pw * .8) row.classList.add('rp-wide');
+    c.parentNode.insertBefore(row, c); row.appendChild(rb); row.appendChild(c); c.classList.add('rp-go');
+    const fit = () => { const w = row.clientWidth || 0; row.classList.toggle('rp-stack', c.textContent.trim().length > 16 && w < 560); }; fit(); try { new ResizeObserver(() => requestAnimationFrame(fit)).observe(row); } catch (e) { } /* textos largos («Ya practiqué, ¡continuar!», «2/3 correctas — Continuar»): uno debajo del otro, mismo ancho */
+  }
+  function rpWatch(stage, k, onRedo) {
+    if (k === 'goal' || k === 'hw') return null; let q = false;
+    const run = () => { q = false; if (stage.isConnected) { try { rpScan(stage, onRedo); } catch (e) { } } };
+    const ob = new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(run); } });
+    ob.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class', 'style', 'hidden'] }); return ob;
+  }
   function buildSteps9(p) { // orden aprobado: Goal → Speaking (repaso) → Explanation → Practice → Reading → Mission → Music → Writing
     window.__V9 = true;
     const st = [{ sec: 'Goal', k: 'goal' }];
@@ -608,7 +631,7 @@
     $('.x', app).onclick = () => { stop(); route('home'); };
     const player = $('.player', app);
     setTimeout(() => { try { if (document.body.contains(player)) M.confetti && M.confetti(2500); } catch (e) { } }, 700); // 🎉 papelitos ya dentro de la lección
-    let navBack = null, navJump = null;
+    let navBack = null, navJump = null, navRedo = null; const rpDone = {}; /* v862 · ↻ Repetir */
     $('.back', app).onclick = () => { if (navBack) { sfx('tap'); navBack(); } };
     $('.resume', app).onclick = () => { if (navJump) { sfx('tap'); navJump(); } };
     // si el estudiante se fue un rato, Mr. Arrieta le recuerda en qué tema y sección está
@@ -635,7 +658,8 @@
       $('.resume', app).classList.toggle('hidden', i >= run.max);
       $$('.secbar span', app).forEach(e => { const k = secs.indexOf(e.dataset.s), ck = secs.indexOf(s.sec); e.className = k === ck ? 'on' : k < ck ? 'ok' : ''; const ln = e.previousElementSibling; if (ln && ln.classList.contains('rt-ln')) ln.classList.toggle('ok', k <= ck); if (k === ck) e.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      const back = new Promise(res => { navBack = () => res('__back'); navJump = () => res('__jump');  });
+      const back = new Promise(res => { navBack = () => res('__back'); navJump = () => res('__jump'); navRedo = () => res('__redo'); });
+      let rpObs = null; try { rpObs = rpWatch(stage, s.k, () => navRedo && navRedo()); } catch (e) { } /* v862 · ↻ Repetir al terminar la actividad */
       let r; window.__stepT = Date.now(); /* v697: para saber qué veredicto vio el estudiante en ESTE ejercicio */
       const AGS = M.ageGroup() !== 'adult' && window.MRAGE2 && MRAGE2[s.k]; // 👧🧑‍🎤 v406: Kids y Teens viven el repaso y la explicación a su manera
       const runIt = () => Promise.race([(AGS ? (st2, pp) => Promise.resolve(MRAGE2[s.k](st2, pp)).then(r => r === null ? (STEP[s.k] || ((a2, b2) => A[s.k](a2, b2)))(st2, pp) : r) : (STEP[s.k] || ((st2, pp) => A[s.k](st2, pp))))(stage, p), back]);
@@ -645,8 +669,9 @@
           if (ch === 'redo') { stage.innerHTML = ''; r = await runIt(); } else r = ch;
         } else r = await runIt();
       } catch (e) { console.error(s.k, e); r = null; }
-      navBack = null; navJump = null;
+      navBack = null; navJump = null; navRedo = null; try { rpObs && rpObs.disconnect(); } catch (e) { }
       if (!app.contains(player)) { cleanup(); return; } // user left
+      if (r === '__redo') { stop(); const sh1 = $('#sheet'); if (sh1) sh1.remove(); rpDone[i] = true; revisit = false; continue; } /* v862: vuelve a empezar la misma actividad */
       if (r === '__jump') { stop(); const sh0 = $('#sheet'); if (sh0) sh0.remove(); i = run.max; continue; }
       const sh = $('#sheet'); if (sh) sh.remove();
       if (r === 'next') { save(); i++; revisit = i < run.max; continue; }
@@ -657,7 +682,7 @@
         continue;
       }
       if (r && r.t) {
-        const prevR = run.res[i]; if (prevR) { M.addSkill(prevR.skill, -prevR.c, -prevR.t); run.xp -= prevR.c * 10; S.xp -= prevR.c * 10; }
+        const prevR = run.res[i]; if (prevR && rpDone[i] && prevR.c >= r.c) { snaps[i] = snapHTML(stage); revisit = false; save(); i++; continue; } /* v862: al repetir se guarda el mejor puntaje */ if (prevR) { M.addSkill(prevR.skill, -prevR.c, -prevR.t); run.xp -= prevR.c * 10; S.xp -= prevR.c * 10; }
         run.res[i] = { k: s.k, sec: s.sec, ...r, missed: (r.missed || []).map(x => ({ en: x.en || x.w || x.full || x.s, au: x.au })) };
         M.addSkill(r.skill, r.c, r.t); const gain = r.c * 10; run.xp += gain; S.xp += gain; if (gain) M.xpFly(gain); topbar();
       }

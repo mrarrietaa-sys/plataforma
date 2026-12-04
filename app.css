@@ -12221,3 +12221,11 @@ html body .ac-ed{display:grid;place-items:center;color:#0B2A5B}
 .ac-sl{margin:10px 0 0;padding-left:22px}.ac-sl li{margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155}.ac-sl li b{color:#0B2A5B}
 html body .st-go{display:block;margin-top:6px;background:#0B2A5B;border:0;color:#fff;border-radius:10px;padding:7px 14px;font:700 12.5px Poppins,sans-serif;cursor:pointer}
 html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px solid #D5DDEA!important}
+/* v862 · ↻ Repetir + Continuar al terminar cada actividad (mismo lugar, mismo tamaño) */
+.rp-row{display:flex!important;flex-wrap:wrap;justify-content:center!important;align-items:stretch;gap:12px;width:100%;box-sizing:border-box}
+.rp-row>button{margin:0!important;flex:0 0 auto!important;width:auto!important;min-width:0;white-space:nowrap;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;float:none!important;position:static!important}
+.stage .rp-row.rp-wide.rp-wide>button.btn,.rp-row.rp-wide>button{flex:1 1 0!important;max-width:260px!important}
+.rp-row>.rp-btn{background:#fff!important;background-image:none!important;color:#0F2A5E!important;border:1px solid #0F2A5E!important;box-shadow:none!important;text-shadow:none!important}
+.rp-row>.rp-btn .rp-ic{display:inline-block!important;width:1.05em;height:1.05em;flex:none;stroke:#0F2A5E!important;fill:none!important}
+.rp-row.rp-stack{flex-direction:column;align-items:center}
+.stage .rp-row.rp-stack.rp-stack>button.btn,.rp-row.rp-stack>button{flex:none!important;width:100%!important;max-width:340px!important}
