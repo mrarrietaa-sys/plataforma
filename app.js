@@ -1290,7 +1290,7 @@
       await A.waitNext(stage, 'Continuar'); return A.result(c, rounds.length, 'listening');
     },
 
-    music: async (stage, p) => { const two = !!(window.M2X && M2X.has2 && M2X.has2(p)); if (two) stage.dataset.rpNo = '1'; let r; try { r = await playLearn(stage, p); } finally { delete stage.dataset.rpNo; } /* v863: «Repetir» solo al final de la parte 2 */ if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
+    music: async (stage, p) => { const two = !!(window.M2X && M2X.has2 && M2X.has2(p)); let r; try { r = await playLearn(stage, p); } finally { delete stage.dataset.rpNo; } /* v863: «Repetir» solo al final de la parte 2 */ if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
 
     hw: async (stage, p) => homework(stage, p),
     game9: async (stage, p) => { const pv = M.prevPart(p); const old = pv ? sample((pv.vocab || []).filter(v => v && v.en && !(p.vocab || []).some(x => x.en === v.en)), 2) : []; const fn = STEP[p._g9] || A[p._g9]; return fn(stage, Object.assign({}, p, { vocab: (p.vocab || []).concat(old) })); },

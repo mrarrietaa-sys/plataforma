@@ -12263,3 +12263,6 @@ html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px s
 .r9-ex:has(.r9-days){flex-direction:column;align-items:center;text-align:center;gap:6px}
 .r9-ex:has(.r9-days)>div{flex:none}
 .r9-ex .r9-days{justify-content:center;padding-left:0!important;width:auto}
+
+/* v864 · Repetir y Continuar juntos y centrados en el celular (sin márgenes automáticos) */
+@media(max-width:600px){body .player .stage .actionbar .rp-row>.btn.lg,body .player .stage .rp-row>button{margin:0!important;min-width:0!important}}
