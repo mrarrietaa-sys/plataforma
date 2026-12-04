@@ -103,8 +103,9 @@
       const key = (e) => { if (!stage.isConnected) return removeEventListener('keydown', key); if (e.key === 'ArrowRight') answer(true); if (e.key === 'ArrowLeft') answer(false); }; addEventListener('keydown', key);
       show();
     });
-    /* v828: sin pantalla de resultados (1/3 correctas · mejor racha · acierto): al responder la última tarjeta pasa directo al siguiente paso. Al volver atrás se ve la lista de frases. */
-    body.innerHTML = snapList(items.map(q => ({ en: q.it.en, shown: q.shown, es: q.it.es, you: q.yes ? 'Sí' : 'No', ok: q.ok, truth: q.truth })));
+    /* v863: al terminar, pantalla final con el resultado y «Repetir» / «Continuar» (ya no pasa sola al siguiente paso) */
+    body.innerHTML = `<div class="as-rsum"><div class="as-rsic">${SV(I.ck)}</div><b class="as-rst">${ag() === 'adult' ? '¡Repaso terminado!' : '¡Recap terminado!'}</b><small class="as-rss">Recordaste ${c} de ${items.length} palabra${items.length === 1 ? '' : 's'}</small><div class="as-rsl">${items.map(q => `<div class="as-rsr ${q.ok ? 'ok' : 'no'}"><b>${esc(q.it.en)}</b><span>${q.ok ? SV(I.ck) : SV(I.x)}${esc(q.it.es || '')}</span></div>`).join('')}</div></div>` + snapList(items.map(q => ({ en: q.it.en, shown: q.shown, es: q.it.es, you: q.yes ? 'Sí' : 'No', ok: q.ok, truth: q.truth })));
+    await A().waitNext(stage, 'Continuar');
     return A().result(c, items.length, 'listening', missed);
   }
 

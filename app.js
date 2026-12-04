@@ -473,13 +473,15 @@
   const V9 = () => true;
   /* v862 · ↻ Repetir: al TERMINAR cada actividad (pantalla final con su resultado) aparece «Repetir» junto a «Continuar», en el mismo lugar.
      Nunca en la meta ni en la escritura; en «Repite las frases» solo cuando ya repitió las frases que pide. */
-  const RPC = /(^|\s)(Continuar|Seguir adelante|Ya practiqué)/, RPU = /(Escuchar|Detener|Respuesta|Ver traducción|Traducción|Lento|Parte anterior|Atrás|Diccionario|Modelo|Repetir|Saltar)/i;
+  const RPC = /(^|\s|¡)(Continuar|continuar|Seguir adelante|Ya practiqué|Terminar la transmisión|Terminar el episodio)/, RPU = /(Escuchar|Detener|Respuesta|Ver traducción|Traducción|Lento|despacio|Parte anterior|Atrás|Diccionario|Modelo|Repetir|Saltar)/i, RPX = /(Ya entendí|Empezar lección|A jugar|Ya la escuché|Terminé la canción)/i;
   function rpScan(stage, onRedo) {
+    if (stage.dataset.rpNo) return; /* v863: parte 1 de una música de 2 partes */
     const B = [...stage.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
-    const c = B.filter(b => RPC.test(b.textContent.trim())).pop(); if (!c || c.closest('.rp-row')) return;
+    const c = B.filter(b => RPC.test(b.textContent.trim()) && !RPX.test(b.textContent)).pop(); if (!c || c.closest('.rp-row')) return;
     let fin;
     if (/Ya practiqué/.test(c.textContent)) { const m = stage.textContent.match(/(\d+)\s*\/\s*(\d+)\s*repetidas/); fin = !!m && +m[1] >= +m[2] && +m[2] > 0; }
-    else fin = !B.some(b => { if (b === c || b.closest('.rp-row')) return false; const t = b.textContent.trim(); return t && !/^\d+$/.test(t) && !RPU.test(t) && !RPC.test(t); });
+    else if (c.parentNode && c.parentNode.classList.contains('actionbar')) fin = true; /* v863: el botón de cierre de la actividad (pantalla final) */
+    else fin = !B.some(b => { if (b === c || b.closest('.rp-row') || b.dataset.rpx) return false; const t = b.textContent.trim(); return t && !/^\d+$/.test(t) && !RPU.test(t) && !RPC.test(t); });
     if (!fin) return;
     const cs = getComputedStyle(c), row = document.createElement('div'); row.className = 'rp-row'; row.style.marginTop = cs.marginTop; row.style.marginBottom = cs.marginBottom;
     const rb = document.createElement('button'); rb.type = 'button'; rb.className = (c.className || 'btn') + ' rp-btn'; rb.innerHTML = '<svg class="rp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Repetir';
@@ -1288,7 +1290,7 @@
       await A.waitNext(stage, 'Continuar'); return A.result(c, rounds.length, 'listening');
     },
 
-    music: async (stage, p) => { let r = await playLearn(stage, p); if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
+    music: async (stage, p) => { const two = !!(window.M2X && M2X.has2 && M2X.has2(p)); if (two) stage.dataset.rpNo = '1'; let r; try { r = await playLearn(stage, p); } finally { delete stage.dataset.rpNo; } /* v863: «Repetir» solo al final de la parte 2 */ if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
 
     hw: async (stage, p) => homework(stage, p),
     game9: async (stage, p) => { const pv = M.prevPart(p); const old = pv ? sample((pv.vocab || []).filter(v => v && v.en && !(p.vocab || []).some(x => x.en === v.en)), 2) : []; const fn = STEP[p._g9] || A[p._g9]; return fn(stage, Object.assign({}, p, { vocab: (p.vocab || []).concat(old) })); },
