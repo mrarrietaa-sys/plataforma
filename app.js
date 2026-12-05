@@ -474,7 +474,7 @@
   /* v862 · ↻ Repetir: al TERMINAR cada actividad (pantalla final con su resultado) aparece «Repetir» junto a «Continuar», en el mismo lugar.
      Nunca en la meta ni en la escritura; en «Repite las frases» solo cuando ya repitió las frases que pide. */
   const RPC = /(^|\s|¡)(Continuar|continuar|Seguir adelante|Ya practiqué|Terminar la transmisión|Terminar el episodio)/, RPU = /(Escuchar|Detener|Respuesta|Ver traducción|Traducción|Lento|despacio|Parte anterior|Atrás|Diccionario|Modelo|Repetir|Saltar)/i, RPX = /(Ya entendí|Empezar lección|A jugar|Ya la escuché|Terminé la canción)/i;
-  window.MRRP = { mark(st, part, keep) { if (!st) return; st.dataset.rpPart = part; st.__rpKeep = keep; }, take(part) { const f = window.__rpFrom; if (f && f.part === part) { window.__rpFrom = null; return f; } return null; } }; /* v866: puntos de «Repetir» dentro de una sección */ const RPI = '<svg class="rp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'; function rpScan(stage, onRedo) {
+  window.MRRP = { mark(st, part, keep) { if (!st) return; st.dataset.rpPart = part; st.__rpKeep = keep; }, take(part) { const f = window.__rpFrom; if (f && f.part === part) { window.__rpFrom = null; return f; } return null; }, page(st, key) { if (!st) return; st.__subs = (st.__subs || []).filter(x => x.k !== key).concat([{ k: key, h: snapHTML(st) }]); } }; /* v867: cada parte de la sección queda guardada para verla al volver atrás */ /* v866: puntos de «Repetir» dentro de una sección */ const RPI = '<svg class="rp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'; function rpScan(stage, onRedo) {
     if (stage.dataset.rpNo) return; /* v863: parte 1 de una música de 2 partes */
     const B = [...stage.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled);
     const c = B.filter(b => RPC.test(b.textContent.trim()) && !RPX.test(b.textContent)).pop(); if (!c || c.closest('.rp-row')) return;
@@ -582,7 +582,7 @@
     });
   }
   /* ---------- volver atrás: ver lo que respondió y corregir ---------- */
-  let curRun = null, snaps_ = {};
+  let curRun = null, snaps_ = {}, subs_ = {};
   function snapHTML(stage) {
     try {
       stage.querySelectorAll('input,textarea,select').forEach(el => {
@@ -591,19 +591,25 @@
         else if (el.tagName === 'SELECT') [...el.options].forEach(o => o.selected ? o.setAttribute('selected', '') : o.removeAttribute('selected'));
         else el.setAttribute('value', el.value);
       });
-      const tmp = document.createElement('div'); tmp.innerHTML = stage.innerHTML; tmp.querySelectorAll('.rp-row').forEach(x => x.remove()); tmp.querySelectorAll('button').forEach(b => { if (RPC.test(b.textContent.trim()) || /^(Repetir|Siguiente\b)/.test(b.textContent.trim())) b.remove(); }); tmp.querySelectorAll('.actionbar').forEach(a => { if (!a.querySelector('button')) a.remove(); }); return tmp.innerHTML; /* v866: la foto de la actividad no repite los botones */
+      const tmp = document.createElement('div'); tmp.innerHTML = stage.innerHTML; if (stage.classList.contains('lrt-p')) tmp.querySelectorAll('.ml10,.ml9').forEach(x => x.remove()); else if (stage.classList.contains('lrt-r')) tmp.querySelectorAll('.lrc-tools,.ce-ltools,.lrc,.actionbar').forEach(x => x.remove()); /* v867: solo la pestaña que estaba abierta */ tmp.querySelectorAll('.rp-row').forEach(x => x.remove()); tmp.querySelectorAll('button').forEach(b => { if (RPC.test(b.textContent.trim()) || /^(Repetir|Siguiente\b)/.test(b.textContent.trim())) b.remove(); }); tmp.querySelectorAll('.actionbar').forEach(a => { if (!a.querySelector('button')) a.remove(); }); return tmp.innerHTML; /* v866: la foto de la actividad no repite los botones */
     } catch (e) { return ''; }
   }
-  function showSnap(stage, i, s) {
+  function showSnap(stage, i, s, ctl) {
     return new Promise(res => {
       const R = curRun && curRun.res && curRun.res[i];
-      const SL = /as-snaplist/.test(snaps_[i] || ''), secN = SL ? ((String(snaps_[i]).match(/<h2>([^<]*)<\/h2>/) || [])[1] || s.sec) : s.sec; /* v817: repaso → cada frase con lo que escogió */
-      stage.innerHTML = `<div class="snap-bar">👀 <div><b>Así respondiste esta parte</b><small>${secN}${R && R.t ? ` · ${R.c} de ${R.t} correctas` : ''}</small></div></div>
-        <div class="snap${SL ? ' snap-sl' : ''}">${snaps_[i] || ''}</div>
-        ${!SL && R && R.missed && R.missed.length ? `<div class="lesson snap-miss"><h3>🔁 Para repasar</h3>${R.missed.slice(0, 8).map(m => `<div class="row" style="gap:8px;align-items:center;margin:4px 0">${m.au ? `<button class="btn w sm" data-au="${esc(m.au)}">🔊</button>` : ''}<span>${esc(m.en || '')}</span></div>`).join('')}</div>` : ''}
-        <div class="actionbar"><div class="rp-row"><button class="btn k lg rp-btn" id="sn-redo">${RPI}Repetir</button><button class="btn k lg rp-go" id="sn-next">Continuar →</button></div></div>`; stage.dataset.rpNo = '1'; /* v866: al volver atrás, una sola fila: Repetir · Continuar */
-      stage.querySelectorAll('[data-au]').forEach(b => b.onclick = () => play(b.dataset.au));
-      $('#sn-redo', stage).onclick = () => res('redo'); $('#sn-next', stage).onclick = () => res('next');
+      const PK0 = (subs_[i] || []).concat([{ k: 'fin', h: snaps_[i] || '' }]), PK = PK0.filter((x, j) => j === PK0.length - 1 || String(x.h || '').replace(/<[^>]+>/g, '').trim()),  P = PK.map(x => x.h), last = P.length - 1; let pg = ctl && ctl.fromBack ? last : 0; /* v867: al volver atrás se ve cada parte por separado (la última primero) */
+      const fin = (v) => { if (ctl) ctl.prev = null; res(v); };
+      const draw = () => {
+        const SL = /as-snaplist/.test(P[pg] || ''), secN = SL ? ((String(P[pg]).match(/<h2>([^<]*)<\/h2>/) || [])[1] || s.sec) : s.sec; /* v817: repaso → cada frase con lo que escogió */
+        stage.innerHTML = `<div class="snap-bar">👀 <div><b>Así respondiste esta parte</b><small>${secN}${R && R.t ? ` · ${R.c} de ${R.t} correctas` : ''}</small></div></div>
+        <div class="snap${SL ? ' snap-sl' : ''}">${P[pg] || ''}</div>
+        ${pg === last && !SL && R && R.missed && R.missed.length ? `<div class="lesson snap-miss"><h3>🔁 Para repasar</h3>${R.missed.slice(0, 8).map(m => `<div class="row" style="gap:8px;align-items:center;margin:4px 0">${m.au ? `<button class="btn w sm" data-au="${esc(m.au)}">🔊</button>` : ''}<span>${esc(m.en || '')}</span></div>`).join('')}</div>` : ''}
+        <div class="actionbar"><div class="rp-row">${PK[pg].k === 'rule' ? '' : `<button class="btn k lg rp-btn" id="sn-redo">${RPI}Repetir</button>`}<button class="btn k lg rp-go" id="sn-next">Continuar →</button></div></div>`; stage.dataset.rpNo = '1'; /* v866: al volver atrás, una sola fila: Repetir · Continuar */
+        stage.querySelectorAll('[data-au]').forEach(b => b.onclick = () => play(b.dataset.au));
+        const rb = $('#sn-redo', stage); if (rb) rb.onclick = () => fin(pg === last ? 'redo' : 'redo0'); $('#sn-next', stage).onclick = () => { if (pg < last) { pg++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else fin('next'); };
+      };
+      if (ctl) ctl.prev = () => { if (pg > 0) { pg--; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; } return false; };
+      draw();
     });
   }
   async function runClass(id) {
@@ -647,7 +653,7 @@
     const vis = () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 90 * 1000) { hiddenAt = 0; where(); lastAct = Date.now(); } };
     ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, act, true)); document.addEventListener('visibilitychange', vis);
     const cleanup = () => { ['pointerdown', 'keydown'].forEach(ev => document.removeEventListener(ev, act, true)); document.removeEventListener('visibilitychange', vis); };
-    preloadScenes(); let i = startAt; const snaps = {}; let revisit = false; curRun = run; snaps_ = snaps; try { window.MRREPLOG && MRREPLOG.reset(); window.__repSteps = steps.map(x => x.sec); } catch (e) { } /* v708 · reportar un error */
+    preloadScenes(); let i = startAt; const snaps = {}, subs = {}; let revisit = false, dirBack = false; curRun = run; snaps_ = snaps; subs_ = subs; try { window.MRREPLOG && MRREPLOG.reset(); window.__repSteps = steps.map(x => x.sec); } catch (e) { } /* v708 · reportar un error */
     while (i < steps.length) {
       const s = steps[i];
       rec.step = i; rec.run = run; save();
@@ -662,35 +668,35 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       const back = new Promise(res => { navBack = () => res('__back'); navJump = () => res('__jump'); navRedo = () => res('__redo'); });
       let rpObs = null; try { rpObs = rpWatch(stage, s.k, () => navRedo && navRedo()); } catch (e) { } /* v862 · ↻ Repetir al terminar la actividad */
-      window.__rpFrom = rpFrom[i] || null; delete rpFrom[i]; delete stage.dataset.rpPart; stage.__rpKeep = undefined;
+      window.__rpFrom = rpFrom[i] || null; delete rpFrom[i]; delete stage.dataset.rpPart; stage.__rpKeep = undefined; stage.__subs = window.__rpFrom && window.__rpFrom.subs ? window.__rpFrom.subs.slice() : undefined;
       let r; window.__stepT = Date.now(); /* v697: para saber qué veredicto vio el estudiante en ESTE ejercicio */
       const AGS = M.ageGroup() !== 'adult' && window.MRAGE2 && MRAGE2[s.k]; // 👧🧑‍🎤 v406: Kids y Teens viven el repaso y la explicación a su manera
       const runIt = () => Promise.race([(AGS ? (st2, pp) => Promise.resolve(MRAGE2[s.k](st2, pp)).then(r => r === null ? (STEP[s.k] || ((a2, b2) => A[s.k](a2, b2)))(st2, pp) : r) : (STEP[s.k] || ((st2, pp) => A[s.k](st2, pp))))(stage, p), back]);
       try {
         if (revisit && snaps[i]) { // volvió atrás: mostrar lo que respondió para que pueda corregir
-          const ch = await Promise.race([showSnap(stage, i, s), back]);
-          if (ch === 'redo') { stage.innerHTML = ''; delete stage.dataset.rpNo; window.__rpFrom = rpLast[i] || null; r = await runIt(); } else r = ch;
+          const ctl = { fromBack: dirBack }; const obk = navBack; navBack = () => { if (ctl.prev && ctl.prev()) return; obk && obk(); }; const ch = await Promise.race([showSnap(stage, i, s, ctl), back]);
+          if (ch === 'redo' || ch === 'redo0') { stage.innerHTML = ''; delete stage.dataset.rpNo; window.__rpFrom = ch === 'redo' ? rpLast[i] || null : null; stage.__subs = window.__rpFrom && window.__rpFrom.subs ? window.__rpFrom.subs.slice() : undefined; r = await runIt(); } else r = ch;
         } else r = await runIt();
       } catch (e) { console.error(s.k, e); r = null; }
       navBack = null; navJump = null; navRedo = null; try { rpObs && rpObs.disconnect(); } catch (e) { }
       if (!app.contains(player)) { cleanup(); return; } // user left
-      if (r === '__redo') { rpFrom[i] = stage.dataset.rpPart ? { part: stage.dataset.rpPart, keep: stage.__rpKeep } : null; stop(); const sh1 = $('#sheet'); if (sh1) sh1.remove(); rpDone[i] = true; revisit = false; continue; } /* v862: vuelve a empezar la misma actividad */
+      if (r === '__redo') { rpFrom[i] = stage.dataset.rpPart ? { part: stage.dataset.rpPart, keep: stage.__rpKeep, subs: (stage.__subs || []).filter(x => x.k !== stage.dataset.rpPart && !(stage.dataset.rpPart === 'frases' && false)) } : null; stop(); const sh1 = $('#sheet'); if (sh1) sh1.remove(); rpDone[i] = true; revisit = false; continue; } /* v862: vuelve a empezar la misma actividad */
       if (r === '__jump') { stop(); const sh0 = $('#sheet'); if (sh0) sh0.remove(); i = run.max; continue; }
       const sh = $('#sheet'); if (sh) sh.remove();
-      if (r && r !== 'next' && r !== '__back') rpLast[i] = stage.dataset.rpPart ? { part: stage.dataset.rpPart, keep: stage.__rpKeep } : null;
-      if (r === 'next') { save(); i++; revisit = i < run.max; continue; }
+      if (r && r !== 'next' && r !== '__back') rpLast[i] = stage.dataset.rpPart ? { part: stage.dataset.rpPart, keep: stage.__rpKeep, subs: stage.__subs } : null;
+      if (r === 'next') { save(); i++; revisit = i < run.max; dirBack = false; continue; }
       if (r === '__back') {
-        stop(); revisit = true;
+        stop(); revisit = true; dirBack = true;
         // volver a revisar: el resultado anterior se conserva (solo se reemplaza si vuelve a hacer el ejercicio)
         i = Math.max(0, i - 1);
         continue;
       }
       if (r && r.t) {
-        const prevR = run.res[i]; if (prevR && rpDone[i] && prevR.c >= r.c) { snaps[i] = snapHTML(stage); revisit = false; save(); i++; continue; } /* v862: al repetir se guarda el mejor puntaje */ if (prevR) { M.addSkill(prevR.skill, -prevR.c, -prevR.t); run.xp -= prevR.c * 10; S.xp -= prevR.c * 10; }
+        const prevR = run.res[i]; if (prevR && rpDone[i] && prevR.c >= r.c) { snaps[i] = snapHTML(stage); subs[i] = (stage.__subs || []).slice(); revisit = false; save(); i++; continue; } /* v862: al repetir se guarda el mejor puntaje */ if (prevR) { M.addSkill(prevR.skill, -prevR.c, -prevR.t); run.xp -= prevR.c * 10; S.xp -= prevR.c * 10; }
         run.res[i] = { k: s.k, sec: s.sec, ...r, missed: (r.missed || []).map(x => ({ en: x.en || x.w || x.full || x.s, au: x.au })) };
         M.addSkill(r.skill, r.c, r.t); const gain = r.c * 10; run.xp += gain; S.xp += gain; if (gain) M.xpFly(gain); topbar();
       }
-      snaps[i] = snapHTML(stage); revisit = false;
+      snaps[i] = snapHTML(stage); subs[i] = (stage.__subs || []).slice(); revisit = false;
       save();
       i++;
       if (ITL_ON && i < steps.length && steps[i].sec !== s.sec && app.contains(player)) { const RS = Object.values(run.res || {}).filter(x => x && x.sec === s.sec && x.t); const rc = RS.reduce((a, x) => a + x.c, 0), rt = RS.reduce((a, x) => a + x.t, 0); const LR = RS.length ? Math.min(...RS.map(x => x.c / x.t)) : null; /* v664: si algún ejercicio de la sección salió mal, la transición nunca felicita */ const LAST = run.res[i - 1] && run.res[i - 1].t ? run.res[i - 1] : null; /* v697 · UNA sola fuente de verdad: la transición repite el MISMO veredicto que el estudiante acaba de ver en la actividad (pantalla final / Mr. Arrieta). Si la actividad no mostró veredicto, se usa su resultado con la misma regla (80 % / 60 %). Si no tuvo nota, la transición no juzga. */ const MD = window.__mood && window.__mood.at >= (window.__stepT || 0) ? window.__mood.k : null; const pf = MD === 'hi' ? 1 : MD === 'mid' ? .7 : -1; /* v698: solo felicita si la actividad acaba de felicitar; si no, «Let's keep going!» */ await interlude(steps[i].sec, pf, { c: LAST ? LAST.c : rc, t: LAST ? LAST.t : rt, sec: s.sec, step: i + 1, total: steps.length, nm: stepNm(steps[i]) }); } // v420: el mensaje depende de cómo le fue
@@ -1292,7 +1298,7 @@
       await A.waitNext(stage, 'Continuar'); return A.result(c, rounds.length, 'listening');
     },
 
-    music: async (stage, p) => { const two = !!(window.M2X && M2X.has2 && M2X.has2(p)); const rf = window.MRRP && MRRP.take('p2'); let r; if (rf) r = rf.keep; else try { r = await playLearn(stage, p); } finally { delete stage.dataset.rpNo; } /* v866: «Repetir» de la parte 2 repite solo la parte 2 */ if (window.MRRP && window.M2X && M2X.on() && stage.isConnected) MRRP.mark(stage, 'p2', r); /* v863: «Repetir» solo al final de la parte 2 */ if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
+    music: async (stage, p) => { const two = !!(window.M2X && M2X.has2 && M2X.has2(p)); const rf = window.MRRP && MRRP.take('p2'); let r; if (rf) r = rf.keep; else try { r = await playLearn(stage, p); } finally { delete stage.dataset.rpNo; } /* v866: «Repetir» de la parte 2 repite solo la parte 2 */ if (window.MRRP && window.M2X && M2X.on() && stage.isConnected) { if (!rf && two) MRRP.page(stage, 'p1'); MRRP.mark(stage, 'p2', r); } /* v863: «Repetir» solo al final de la parte 2 */ if (window.M2X && M2X.on() && stage.isConnected) { try { stage.innerHTML = ''; const k = await M2X.karaoke(stage, p); r = window.MRMERGE ? MRMERGE(r, k) : r; } catch (e) { console.error(e); } } return r; }, // v630: el resultado del dictado/karaoke SÍ cuenta (si falla, no dice «Well done») // v519: + karaoke en el Módulo 2
 
     hw: async (stage, p) => homework(stage, p),
     game9: async (stage, p) => { const pv = M.prevPart(p); const old = pv ? sample((pv.vocab || []).filter(v => v && v.en && !(p.vocab || []).some(x => x.en === v.en)), 2) : []; const fn = STEP[p._g9] || A[p._g9]; return fn(stage, Object.assign({}, p, { vocab: (p.vocab || []).concat(old) })); },

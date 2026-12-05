@@ -12270,3 +12270,37 @@ html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px s
 .stage .as-stars{justify-content:center!important;text-align:center}
 .stage .as-cnt{text-align:center}
 .stage .as-ok{display:flex!important;justify-content:center;text-align:center}
+/* v867 · resumen del repaso: la frase arriba y la traducción abajo, todo centrado */
+.as-rsr{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:4px!important}
+.as-rsr b{text-align:center}
+.as-rsr span{white-space:normal!important;justify-content:center;text-align:center}
+.as-teens .as-poll .as-cl{color:#ff8a8f!important;opacity:1!important} /* v867: «POLL 1 DE 4» visible */
+/* v867 · COLORES CORPORATIVOS en niños y jóvenes (azul marino, rojo y blanco). Se mantienen: estrellas amarillas, verde = correcto, rojo = incorrecto */
+.stage .as-bk{background:#E3242B!important;color:#fff!important;box-shadow:0 4px 0 #b81c22!important}
+.stage .as-bw{color:#0F2A5E!important;border-color:#d6deeb!important}
+.stage .as-teens .as-bw,.as-teens .as-bw{color:#fff!important;border-color:#2b5294!important}
+.stage .as-ivb,.stage .as-tre,.stage .as-say{border-color:#d6deeb!important}
+.stage .as-say,.stage .as-say b{color:#0F2A5E!important}
+.stage .as-read{background:#f3f6fb!important;border:1px dashed #9fb3d9!important;color:#0F2A5E!important}
+.stage .as-read small{color:#E3242B!important}
+.stage .as-read b{color:#0F2A5E!important}
+.stage .as-read.ch{background:#fff!important}
+.stage .as-slot:not(.ok){border-color:#E3242B!important;color:#E3242B!important;background:#fdf1f2!important}
+.stage .as-st{border-color:#d6deeb!important;box-shadow:0 4px 0 #c9d4e6!important;color:#0F2A5E!important;background:#fff!important}
+.stage .as-vn.out:not(.bad){background:#E3242B!important;color:#fff!important}
+.stage .as-av,.stage .as-vp,.stage .as-mic:not(.rec){background:#E3242B!important;color:#fff!important}
+.stage .as-chh small{color:#9fb3d9!important}
+.stage .as-chs{color:#fff!important}
+.stage .as-poll{border-color:#2b5294!important}
+.stage .as-gt{background:#E3242B!important;color:#fff!important}
+.stage .as-sbar i.on{background:#E3242B!important}
+.stage .as-kpi b{color:#fff!important}
+.stage .ms9-line small{color:#ff8a8f!important}
+.stage .as-ch:not(.ok):not(.miss):not(.now){background:#fff!important;border:1.5px solid #d6deeb!important;color:#0F2A5E!important;box-shadow:0 4px 0 #e3e9f3!important}
+.stage .as-ch:not(.ok):not(.miss):not(.now)>span{color:#0F2A5E!important}
+.stage .as-ch .as-i{border-color:#d6deeb!important;color:#E3242B!important}
+.stage .as-ch.now .as-i{color:#0F2A5E!important}
+.stage .as-ch.miss{border-color:#E3242B!important;box-shadow:0 4px 0 #f6c9cb!important}
+.stage .as-sbar i.cur{background:linear-gradient(90deg,#E3242B 50%,#16376e 50%)!important}
+.stage .as-read em,.stage .as-read span:not(.slw-w),.stage .as-read i{color:#5a6b85!important}
+.stage .as-ch.now .as-i{background:transparent!important;border-color:#fff!important;color:#fff!important} /* v867: cofre resaltado → ícono blanco */

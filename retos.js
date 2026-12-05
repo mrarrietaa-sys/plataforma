@@ -5,7 +5,7 @@
    M3: Adultos Clasificador · Teens Carrera · Kids Canasta
    M4: Adultos Rascacielos · Teens Penalti · Kids Ranita */
 (function () {
-  try { if (!document.querySelector('link[href^="retos.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'retos.css?v=725'; document.head.appendChild(l); } } catch (e) { }
+  try { if (!document.querySelector('link[href^="retos.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'retos.css?v=867'; document.head.appendChild(l); } } catch (e) { }
   const T = window.__rtT || 40, IMG = '';
   const M = () => window.M1, A = () => window.M1A;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -200,9 +200,9 @@
         b.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = o === it.ans; ar.querySelectorAll('.rto-bag').forEach(x => x.style.animationPlayState = 'paused'); b.classList.add(good ? 'r' : 'w'); if (!good) [...ar.querySelectorAll('.rto-bag')].find(x => x.textContent === it.ans).classList.add('r'); after(B, S, it, good, o, 900, 2000); }; ar.appendChild(b); });
       timeout(B, S, it, 8800, '¡Se fue la maleta! Era:'); }; S.round(); },
     ritmo(B, S) { S.round = () => { const it = S.next(), op = shuf(it.opts); setup(B, S, it, '<div class="rto-area rto-lanes">' + op.map(() => '<div class="rto-lane"><div class="rto-hit"></div></div>').join('') + '</div>');
-      const L = B.querySelectorAll('.rto-lane'); op.forEach((o, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rto-note n' + k + sz(o); b.textContent = o; b.style.setProperty('--t', (5.2 + Math.random()).toFixed(1) + 's'); b.style.animationDelay = (Math.random() * .8).toFixed(1) + 's';
+      const L = B.querySelectorAll('.rto-lane'); op.forEach((o, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rto-note n' + k + sz(o); b.textContent = o; b.style.setProperty('--t', (8.6 + Math.random()).toFixed(1) + 's'); /* v867: más lento para alcanzar a leer */ b.style.animationDelay = (Math.random() * .8).toFixed(1) + 's';
         b.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = o === it.ans; B.querySelectorAll('.rto-note').forEach(x => x.style.animationPlayState = 'paused'); b.classList.add(good ? 'r' : 'w'); if (!good) [...B.querySelectorAll('.rto-note')].find(x => x.textContent === it.ans).classList.add('r'); after(B, S, it, good, o, 900, 2000); }; L[k].appendChild(b); });
-      timeout(B, S, it, 7400, '¡Muy lento! Era:'); }; S.round(); },
+      timeout(B, S, it, 11000, '¡Muy lento! Era:'); }; S.round(); },
     burbujas(B, S) { S.round = () => { const it = S.next(), op = shuf(it.opts); setup(B, S, it, '<div class="rto-area rto-sky"></div>');
       const ar = B.querySelector('.rto-area'), W = ar.clientWidth, H = ar.clientHeight, D = Math.min(92, Math.floor(W / 3.4)); ar.style.setProperty('--rise', -(H + D + 20) + 'px');
       op.forEach((o, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rto-bub' + sz(o); b.textContent = o; b.style.width = b.style.height = D + 'px'; b.style.left = Math.round(k * (W - D) / 2) + 'px'; b.style.setProperty('--t', (6.8 + Math.random() * 1.2).toFixed(1) + 's'); b.style.animationDelay = (k * .3) + 's';

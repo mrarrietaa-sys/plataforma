@@ -243,3 +243,11 @@ body.ag-teens .rto-ask .rto-es{}
 .vu-pln.out{transition:left .9s ease-in!important}
 /* v725 · vagones del metro: más espacio para el texto, así las palabras largas caben con letra más grande (todas iguales) */
 .rto .rto-wag{padding-left:4px!important;padding-right:4px!important}
+/* v867 · burbuja limpia, sin la línea azul */
+.rto-bub{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.98) 0 9%,rgba(255,255,255,.7) 18%,rgba(255,255,255,.42) 48%,rgba(255,255,255,.55) 78%,rgba(255,255,255,.85) 100%)!important;border:2px solid rgba(255,255,255,.95)!important;box-shadow:0 6px 16px -8px rgba(13,36,97,.35),inset 0 0 14px rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* v867 · colores corporativos en las notas y frases del juego */
+.rto-note,.rto-fly button{background:#E3242B!important;color:#fff!important;box-shadow:0 0 16px rgba(227,36,43,.45)!important}
+.rto-note.n1,.rto-fly.c1 button{background:#fff!important;color:#0F2A5E!important;box-shadow:0 0 16px rgba(255,255,255,.45)!important}
+.rto-note.n2,.rto-fly.c2 button{background:#2f5fb3!important;color:#fff!important;box-shadow:0 0 16px rgba(47,95,179,.5)!important}
+.rto-note.r,.rto-fly button.r{background:#16a34a!important;color:#fff!important}
+.rto-hit{border-top-color:#fff!important;box-shadow:0 -8px 18px -8px rgba(255,255,255,.7)!important;background:rgba(255,255,255,.06)!important}

@@ -74,7 +74,7 @@
   function snapList(L) { return `<div class="as-snaplist" hidden>${L.map(x => `<div class="as-sl"><div class="as-slw"><b>${esc(x.en)}</b>${x.shown ? ' = ' + esc(x.shown) : ''}</div><div class="as-slc">${x.you ? `<span class="as-pill gr">Tú: ${x.you}</span>` : ''}${x.ok ? `<span class="as-pill ok">${SV(I.ck)}Correcto</span>` : `<span class="as-pill no">${SV(I.x)}${x.you ? 'Era: ' + (x.truth ? 'Sí' : 'No') : 'Para repasar'}</span>`}</div>${x.truth === false && x.es ? `<small class="as-slt">La traducción correcta: ${esc(x.es)}</small>` : ''}</div>`).join('')}</div>`; }
   // 🧑‍🎤 Swipe
   async function swipe(stage, pv, pool) {
-    const items = pick(pool, Math.min(window.__V9 ? 3 : 6, pool.length)).map(it => { const tr = Math.random() < .5; const o = tr ? it : shuffle(pool.filter(x => x.en !== it.en && x.es && x.es !== it.es))[0] || it; return { it, shown: o.es, truth: tr || o === it }; });
+    const items = pick(pool, Math.min(window.__V9 ? 5 : 6, pool.length)).map(it => /* v867: 5 tarjetas */ { const tr = Math.random() < .5; const o = tr ? it : shuffle(pool.filter(x => x.en !== it.en && x.es && x.es !== it.es))[0] || it; return { it, shown: o.es, truth: tr || o === it }; });
     let i = 0, c = 0, streak = 0, best = 0; const missed = [];
     const body = frame(stage, 'Review', ag() === 'adult' ? 'Repaso rápido' : 'Recap', `Repaso de <b>${esc(pv._t ? pv._t.title : 'la lección pasada')}</b>. ¿La traducción es correcta? Desliza a la derecha si sí, a la izquierda si no.`);
     body.innerHTML = `<div class="as-sbar">${items.map(() => '<i></i>').join('')}</div><div class="as-deck" id="as-deck"></div>
@@ -117,7 +117,7 @@
     if (rpP) { }
     else if (mlEl) { const body = frame(stage, 'Explanation', 'La regla de hoy', ''); body.appendChild(mlEl); sfx('flip'); await A().waitNext(stage, '¡Ya entendí!'); }
     else if (P.length) { if (ag() === 'teens') await stories(stage, p, P); else await comic(stage, p, P); }
-    let sc = null; if (F.length && window.MRRP) MRRP.mark(stage, 'poll'); if (F.length) sc = ag() === 'teens' ? await poll(stage, F.slice(0, 3)) : await stickers(stage, F.slice(0, 4));
+    let sc = null; if (F.length && window.MRRP) { if (!rpP && (mlEl || P.length)) MRRP.page(stage, 'rule'); MRRP.mark(stage, 'poll'); } if (F.length) sc = ag() === 'teens' ? await poll(stage, F.slice(0, 4)) /* v867: 4 polls */ : await stickers(stage, F.slice(0, 4));
     stage.classList.remove('as-stage', 'dk'); // v415: sin "Listen and repeat" repetido (las palabras ya se practicaron en el calentamiento y se dicen en la tarea oral)
     return sc && sc.n ? A().result(sc.c, sc.n, 'reading') : A().result(1, 1, 'reading');
   }
