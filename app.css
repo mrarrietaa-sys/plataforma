@@ -12266,3 +12266,7 @@ html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px s
 
 /* v864 · Repetir y Continuar juntos y centrados en el celular (sin márgenes automáticos) */
 @media(max-width:600px){body .player .stage .actionbar .rp-row>.btn.lg,body .player .stage .rp-row>button{margin:0!important;min-width:0!important}}
+/* v866 · niños y jóvenes: contador, estrellas y «¡Muy bien!» centrados */
+.stage .as-stars{justify-content:center!important;text-align:center}
+.stage .as-cnt{text-align:center}
+.stage .as-ok{display:flex!important;justify-content:center;text-align:center}
