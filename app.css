@@ -12308,3 +12308,10 @@ html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px s
 body #pt-ann .pt-ann.ad-trial{display:flex;align-items:center;justify-content:space-between;gap:10px;width:auto;max-width:100%;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:9px 12px;margin:0 0 12px;font:500 13.5px Inter,sans-serif;color:#334155;text-align:left;box-shadow:none}
 body #pt-ann .pt-ann.ad-trial b{color:#0B2A5B}
 body #pt-ann .pt-ann.ad-trial a{flex:none;font:600 12.5px Poppins,sans-serif;color:#0B2A5B;border:1.5px solid #0B2A5B;border-radius:10px;padding:6px 11px;text-decoration:none;white-space:nowrap;background:transparent}
+/* v870 · «Antes de reservar…» compacto: todo a la vista sin bajar (celular y PC) */
+html body .modal:has(>.lv-rules) h3{margin:0 0 6px!important;font-size:18px!important;padding:0 40px!important}
+html body .modal:has(>.lv-rules) .lv-rules{margin:6px 0 10px!important;gap:6px!important;padding:6px!important}
+html body .modal:has(>.lv-rules) .lv-rules li{padding:7px 10px!important;font-size:13.5px!important;line-height:1.38!important;gap:9px!important}
+html body .modal:has(>.lv-rules) .lv-rules li span:has(>svg.emo){width:30px!important;height:30px!important;border-radius:8px!important}
+html body .modal:has(>.lv-rules) .lv-rules li span:has(>svg.emo) svg.emo{width:17px!important;height:17px!important}
+html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top:3px!important}

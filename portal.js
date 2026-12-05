@@ -1395,6 +1395,8 @@
   async function rankModal() {
     if (!window.MRAC || !MRAC.code()) return M.toast('Entra con tu código para ver el ranking.');
     const m = M.modal(`<div class="r6"><div class="r6hd"><span class="r6ic">${MRI('trophy')}</span><div><h3>Ranking</h3><p class="r6p">Practica cada día y sube de puesto en tu nivel.</p></div></div><div class="r6bd"><div class="r6t"><button class="on" data-rt="streak">Racha</button><button data-rt="week">Esta semana</button></div><div class="r6b"><p class="r6l">Cargando…</p></div><p class="r6f">Racha: días seguidos practicando · Esta semana: lecciones hechas</p></div></div>`, { x: true }); m.classList.add('r6m'); // 🏆 v617: con el color de cada edad
+    try { const prevOn = $$('.db-pgnav button.on, .sd-tab button.on').filter(x => !x.hasAttribute('data-rank')); prevOn.forEach(x => x.classList.remove('on')); $$('[data-rank]').forEach(x => x.classList.add('on'));
+      const mo = new MutationObserver(() => { if (document.body.contains(m)) return; mo.disconnect(); $$('[data-rank]').forEach(x => x.classList.remove('on')); prevOn.forEach(x => x.classList.add('on')); }); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { } // v870: mientras el ranking está abierto, «Ranking» queda seleccionado en el menú
     const box = $('.r6b', m); const r = await MRAC.call('rankAll', { code: MRAC.code() }).catch(() => null);
     if (!r || !r.ok) { box.innerHTML = '<p class="r6l">No pudimos cargar el ranking. Inténtalo de nuevo en un momento.</p>'; return; }
     const ini = (n) => esc(String(n || '?').trim().charAt(0).toUpperCase());
