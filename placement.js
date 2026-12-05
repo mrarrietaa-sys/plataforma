@@ -50,7 +50,7 @@
       PL.phase = 'conf'; PL.queue = extra; PL.pos = 0; return 'conf';
     }
     const c2 = q.filter(isOk).length;
-    return (c2 === q.length || (c2 === q.length - 1 && PL.sp !== false)) ? passLv() : failLv();
+    return c2 === q.length ? passLv() : failLv(); // v868: en la confirmación debe acertar las 2 para subir de nivel
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const COURSE = { vip: 'Plataforma + clases individuales (Premium)', self: 'Estudiar por mi cuenta en la plataforma' };
@@ -95,7 +95,7 @@
     const [hx, hy] = pt(((hour % 12) + minute / 60) * 30, 46), [mx, my] = pt(minute * 6, 70);
     return `<div class="pt-clock"><svg viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#0B2A5B" stroke-width="5"/>${ticks}${nums}<line x1="100" y1="100" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#0B2A5B" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="100" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#E3242B" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#0B2A5B" stroke="#E3242B" stroke-width="2"/></svg></div>`;
   }
-  function saveProg() { ST.prog = { plan: PL, first, last, temail, wa, course, cur, startedAt, answers: answers.map(a => a && (a.url || a.blob) ? Object.assign({}, a, { url: null, blob: null }) : a) }; persist(); }
+  function saveProg() { ST.prog = { nv: N, plan: PL, first, last, temail, wa, course, cur, startedAt, answers: answers.map(a => a && (a.url || a.blob) ? Object.assign({}, a, { url: null, blob: null }) : a) }; persist(); }
   function shell(html) { stopRec(); stopPoll(); app.innerHTML = `<div class="wrap fx">${html}</div>`; window.scrollTo(0, 0); }
   function top(extra = '') {
     return `<div class="fx-top">${extra}<div class="grow"></div><button class="btn w sm" id="fx-exit">✕ Salir</button></div>`;
@@ -110,7 +110,7 @@
     first = pr.first || (pr.name || '').split(' ')[0] || ''; last = pr.last || (pr.name || '').split(' ').slice(1).join(' ');
     temail = pr.email || ''; wa = pr.whatsapp || ''; course = pr.course || '';
     if (!(ST.prog && ST.prog.startedAt) && (+ST.attempts || 0) >= 2 && ST.lastAt && Date.now() - ST.lastAt < WAIT) return waitScreen(); /* v473: 2 intentos seguidos; desde el 3.º, 12 h entre intentos */
-    const p = ST.prog; const done = p && Array.isArray(p.answers) ? p.answers.filter(a => a && a.answered).length : 0; if (p && !p.plan && p.answers) { ST.prog = null; persist(); return welcome(); } // progreso de la versión anterior (40 preguntas)
+    const p = ST.prog; const done = p && Array.isArray(p.answers) ? p.answers.filter(a => a && a.answered).length : 0; if (p && ((!p.plan && p.answers) || (p.plan && p.nv !== N))) { /* v868: banco de preguntas nuevo → el progreso a medias se reinicia sin gastar intento */ ST.prog = null; persist(); return welcome(); } // progreso de la versión anterior (40 preguntas)
     if (p && (done > 0 || p.startedAt)) return resume(p, done);
     welcome();
   }

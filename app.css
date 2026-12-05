@@ -12304,3 +12304,7 @@ html body .ac-pdf{background:#fff!important;color:#0B2A5B!important;border:1px s
 .stage .as-sbar i.cur{background:linear-gradient(90deg,#E3242B 50%,#16376e 50%)!important}
 .stage .as-read em,.stage .as-read span:not(.slw-w),.stage .as-read i{color:#5a6b85!important}
 .stage .as-ch.now .as-i{background:transparent!important;border-color:#fff!important;color:#fff!important} /* v867: cofre resaltado → ícono blanco */
+/* v868 · aviso de días de prueba: el mismo diseño sobrio de adultos también en jóvenes y niños */
+body #pt-ann .pt-ann.ad-trial{display:flex;align-items:center;justify-content:space-between;gap:10px;width:auto;max-width:100%;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:9px 12px;margin:0 0 12px;font:500 13.5px Inter,sans-serif;color:#334155;text-align:left;box-shadow:none}
+body #pt-ann .pt-ann.ad-trial b{color:#0B2A5B}
+body #pt-ann .pt-ann.ad-trial a{flex:none;font:600 12.5px Poppins,sans-serif;color:#0B2A5B;border:1.5px solid #0B2A5B;border-radius:10px;padding:6px 11px;text-decoration:none;white-space:nowrap;background:transparent}
