@@ -9646,7 +9646,7 @@ body.lp-teen:has(.lp-hero.lp-k) .ld-nav .btn.k,body.lp-teen:has(.lp-hero.lp-k) .
 .ld-hero .ld-trust2 b{font-size:inherit!important;font-weight:800}.ld-hero .ld-trust2 .ld-st{font-size:14px}
 /* v634 · portadas: clase incluida, 4,9 en Google, resultado del reto dentro de la tarjeta, nubes de Jóvenes */
 .lp-hero .lp-cta .lp-inc{display:block;margin-top:8px;text-align:center;font-size:13.5px;font-weight:700;white-space:nowrap}
-.lp-a .lp-cta .lp-inc{color:#1D4A9A}.lp-k .lp-cta .lp-inc{color:#0B2A5B}body.lp-teen .lp-k .lp-cta .lp-inc{}
+.lp-a .lp-cta .lp-inc{color:#fff}.lp-k .lp-cta .lp-inc{color:#0B2A5B}body.lp-teen .lp-k .lp-cta .lp-inc{}
 @media(min-width:900px){.lp-hero .lp-cta .lp-inc{text-align:left}}
 @media(max-width:360px){.lp-hero .lp-cta .lp-inc{font-size:12.5px}}
 .lp-hero .lp-trust{position:relative;z-index:4}
@@ -9858,7 +9858,7 @@ html body .slw-w:has(>.ml10-ok)>.slw-b{background:#fff!important;color:#0B2A5B!i
 .hdm2 .hdm-x{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;z-index:5}
 .hdm2 .lp-demo{margin:0!important;width:auto!important;max-width:none!important}
 .hdm2 .hdm-go{margin-top:14px;width:100%;min-height:50px}
-.hdm2 .hdm-inc{margin:8px 0 0;text-align:center;color:#86efac;font-weight:700;font-size:13.5px}
+.hdm2 .hdm-inc{margin:8px 0 0;text-align:center;color:#fff;font-weight:700;font-size:13.5px}
 .hdm2 .lp-res:not([hidden]){position:static!important}
 @media(max-width:899px){.hdm2{width:100%}.hdm2 .hdm-lp{border-radius:24px 24px 0 0!important;padding-bottom:24px!important}}
 /* v644 · PC con pantalla baja (portátil con zoom de Windows): se compactan los espacios, NO las letras */
