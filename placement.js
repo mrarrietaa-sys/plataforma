@@ -176,7 +176,7 @@
   }
   function instructions() {
     shell(`${top()}<div class="card fx-form center"><h2>Así de fácil 😊</h2>
-      <div class="pt-quick"><div><b>⏱️ 10 min</b><span>Rápida y se adapta a tu nivel</span></div><div><b>🎧👀✍️🎤</b><span>Escuchas, lees, escribes y hablas</span></div><div><b>✅ Al instante</b><span>Ves si acertaste en cada pregunta</span></div></div>
+      <div class="pt-quick"><div><b>⏱️ 10 min</b><span>Unos 10 minutos · <b>tienes hasta ${CFG.TIME_MIN || 20}</b></span></div><div><b>🎧👀✍️🎤</b><span>Escuchas, lees, escribes y hablas</span></div><div><b>✅ Al instante</b><span>Ves si acertaste en cada pregunta</span></div></div>
       <p class="muted" style="font-size:14px">🎤 Permite el micrófono cuando te lo pida. Responde con calma, ¡no hay presión!</p>
       <div class="actionbar"><button class="btn k lg" id="go">🚀 Comenzar prueba</button></div></div>`);
     wireExit();
@@ -203,14 +203,14 @@
     shell(`${top(`<span class="fx-chip t" id="fx-timer"></span>`)}<div class="card center fx-sec"><div style="font-size:60px">🚀</div><h1>¡Muy bien!</h1><p style="font-size:18px">Superaste el nivel anterior. Ahora vamos con el <b>${esc(m.name)} · ${esc(m.level)}</b>.</p><p class="muted">Las preguntas serán un poco más difíciles. ¡Tú puedes!</p><div class="actionbar" style="justify-content:center"><button class="btn k lg" id="go">Continuar →</button></div></div>`);
     wireExit(); tick(); $('#go').onclick = show;
   }
-  function pills() { return [1, 2, 3, 4].map(k => { const mm = P.mod(k); const st = PL && PL.passed[k] === true ? 'ok' : PL && PL.m === k ? 'on' : ''; return `<span class="${st}">${PL && PL.passed[k] === true ? '✓ ' : ''}${esc(mm.id)}</span>`; }).join(''); }
+  function pills() { return [1, 2, 3, 4].map(k => { const mm = P.mod(k); const st = PL && PL.passed[k] === true ? 'ok' : PL && PL.m === k ? 'on' : ''; return `<span class="${st}">${PL && PL.passed[k] === true ? '✓ ' : ''}${esc(mm.lv || mm.id)}</span>`; }).join(''); }
   function item() {
     const it = ITEMS[cur]; const a = answers[cur] || (answers[cur] = { answered: false, correct: null, value: null });
     const qn = PL.asked.indexOf(cur) + 1; const pct = Math.min(96, Math.round(((PL.m - 1) + (PL.pos + 1) / (PL.queue.length + 1)) / 4 * 100));
     shell(`${top(`<span class="fx-chip t" id="fx-timer"></span>`)}
       <div class="fx-prog"><i style="width:${pct}%"></i></div><div class="secbar fx-pills">${pills()}</div>
       <div class="card fx-item"><div class="hd"><span class="px-skill">${window.MRI ? MRI(({ Listening: 'headphones', Reading: 'book', Writing: 'pen', Speaking: 'mic' })[it.label] || 'star') : it.icon}<b>${it.label}</b><i>${esc(it.topic)}</i></span><span class="qcount">Pregunta ${qn}</span></div><div class="fx-body"></div><div class="fx-fb"></div>
-      <div class="actionbar"><span class="muted" style="font-size:13px">${PL.phase === 'conf' ? '🔎 Pregunta de confirmación' : 'Nivel ' + esc(P.mod(PL.m).id)}</span><button class="btn k lg" id="nx" disabled>Siguiente →</button></div></div>`);
+      <div class="actionbar"><span class="muted" style="font-size:13px">${PL.phase === 'conf' ? '🔎 Pregunta de confirmación' : 'Nivel ' + esc(P.mod(PL.m).lv || P.mod(PL.m).id)}</span><button class="btn k lg" id="nx" disabled>Siguiente →</button></div></div>`);
     wireExit(); tick();
     $('#nx').onclick = () => { if (!(answers[cur] && answers[cur].answered)) return; stopRec(); advance(); };
     const body = $('.fx-body'); const fb = $('.fx-fb');

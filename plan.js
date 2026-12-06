@@ -225,11 +225,11 @@
   const bar = (n) => `<div class="pl-bar">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
 
   /* 3 preguntas → respuestas */
-  function ask(qs, head, cb, pre, last, init) {
+  function ask(qs, head, cb, pre, last, init, note) {
     const ans = Object.assign({}, init || {}); let i = 0;
     const draw = () => {
       const q = qs[i]; const one = q.o.length === 3;
-      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head}</div>${qs.length > 1 ? `<div class="pl-stp">Paso ${i + 1} de ${qs.length}</div>` : ''}${qs.length > 1 ? bar(i + 1) : '<div style="height:12px"></div>'}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><div class="pl-nav${i > 0 ? ' two' : ''}">${i > 0 ? '<button type="button" class="pl-bk">← Atrás</button>' : ''}<button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button></div>`);
+      const ov = show(`${i === 0 && pre ? pre : ''}<div class="pl-st">${head}</div>${qs.length > 1 ? `<div class="pl-stp">Paso ${i + 1} de ${qs.length}</div>` : ''}${qs.length > 1 ? bar(i + 1) : '<div style="height:12px"></div>'}${i === 0 && note ? note : ''}<p class="pl-h">${q.h}</p><p class="pl-p">${q.p}</p><div class="pl-o${one ? ' one' : ''}">${q.o.map((o) => `<button type="button" data-v="${esc(o[1])}" class="${ans[q.k] === o[1] ? 'on' : ''}">${ic(o[0])}<span class="tx">${esc(o[1])}${o[2] ? `<small>${esc(o[2])}</small>` : ''}</span></button>`).join('')}</div><div class="pl-nav${i > 0 ? ' two' : ''}">${i > 0 ? '<button type="button" class="pl-bk">← Atrás</button>' : ''}<button type="button" class="pl-go"${ans[q.k] ? '' : ' disabled'}>${i === qs.length - 1 ? (last || 'Ver mi plan →') : 'Siguiente →'}</button></div>`);
       ov.querySelectorAll('.pl-o button').forEach((b) => b.onclick = () => { ans[q.k] = b.dataset.v; ov.querySelectorAll('.pl-o button').forEach((x) => x.classList.toggle('on', x === b)); ov.querySelector('.pl-go').disabled = false; });
       ov.querySelector('.pl-go').onclick = () => { if (!ans[q.k]) return; i++; if (i < qs.length) draw(); else cb(ans); };
       { const bk = ov.querySelector('.pl-bk'); if (bk) bk.onclick = () => { i--; draw(); }; } // v846: volver al paso anterior (se conserva lo elegido)
@@ -286,6 +286,7 @@
 
   /* ---------- flujo principal ----------
      o = { code, ag, name, mod, seen, plan, par, save(plan)→Promise<{ok,plan}>, score(m,t)→% | null, onReady(plan) } */
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-gch]'); if (a && FIRST) { e.preventDefault(); FIRST(true); } }); let FIRST = null;
   function open(o) {
     css(); o = o || {}; CANCEL = o.onCancel || null; const ag = o.ag === 'kids' || o.ag === 'teens' ? o.ag : 'adult'; o.ag = ag;
     const par = !!o.par, nm = o.name || '';
@@ -294,10 +295,16 @@
     const tilesOf = (ans, Q, mod) => [['layers', 'Módulo ' + mod]].concat(Q.filter((q) => ans[q.k]).map((q) => [icOf(q, ans[q.k]), short(q, ans[q.k])])).slice(0, 4);
     const ready = (plan) => { close(); o.onReady && o.onReady(plan); };
     const showPlan = (plan, isNew, note) => { CANCEL = () => { o.onReady && o.onReady(o.plan || plan); }; return view({ plan, seen: o.seen, ag, par, name: nm, mod: o.mod, isNew, note, onOk: () => ready(plan), onChange: () => change(plan) }); };
-    const first = () => ask(qs, par ? 'ARMEMOS EL PLAN DE CLASES CON PROFE DE ' + esc(nm).toUpperCase() : 'ARMEMOS TU PLAN DE CLASES CON PROFE', (ans) => {
+    /* v872 · si ya eligió su objetivo en «Tu primer día», el plan no lo vuelve a preguntar (se puede cambiar con un toque) */
+    const GM = { adult: { k: 'a', m: { t: 'Trabajo', v: 'Viajes', e: 'Estudios' } }, teens: { k: 'b', m: { tc: 'El colegio', ts: 'Series y juegos sin subtítulos', tg: 'Series y juegos sin subtítulos', tx: 'Viajar' } } };
+    const gPre = () => { try { const gm = !par && GM[ag], g = gm && window.MRGOAL && MRGOAL.get(); const v = g && gm.m[g.k]; return v ? { k: gm.k, v } : null; } catch (e) { return null; } };
+    const first = (full) => { const gp = full ? null : gPre(); const Q = gp ? qs.filter((q) => q.k !== gp.k) : qs; const qq = qs.find((q) => gp && q.k === gp.k);
+      const note = gp ? `<div class="pl-goal" style="text-align:center">✓ ${ag === 'teens' ? 'Para' : 'Tu objetivo'}: <b>${esc(short(qq, gp.v))}</b> · <a href="#" data-gch style="color:inherit">Cambiar</a></div>` : '';
+      ask(Q, par ? 'ARMEMOS EL PLAN DE CLASES CON PROFE DE ' + esc(nm).toUpperCase() : 'ARMEMOS TU PLAN DE CLASES CON PROFE', (ans0) => { const ans = gp ? Object.assign({ [gp.k]: gp.v }, ans0) : ans0;
       const plan = { n: 1, items: build(o.mod), ans, since: '' };
       magic(tilesOf(ans, qs, o.mod || 1), par ? 'Creando el plan de ' + esc(nm) + '…' : 'Creando tu plan…', ['Tu módulo', 'Tus ' + plan.items.length + ' temas en orden', ag === 'kids' ? 'Tu forma de aprender' : 'Tu estilo de clase'], async () => { const p = await saveP(plan); o.plan = p; showPlan(p, true); });
-    }, par ? `<div class="pl-goal bl">Usted arma el plan de ${esc(nm)}. ${ag === 'adult' ? 'Lo verá' : 'Lo verá'} igual en su portal.</div>` : '');
+    }, par ? `<div class="pl-goal bl">Usted arma el plan de ${esc(nm)}. ${ag === 'adult' ? 'Lo verá' : 'Lo verá'} igual en su portal.</div>` : '', undefined, undefined, note); };
+    FIRST = first;
     /* cambiar el plan */
     const change = (plan) => {
       const st = status(plan, o.seen); const curMod = +o.mod || 1; const fmod = (st.rows.find((r) => r.st !== 'v') || { m: curMod }).m;

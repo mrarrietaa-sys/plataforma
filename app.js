@@ -115,7 +115,7 @@
     if ($('#tour')) return;
     const first = esc(S.name.split(' ')[0]);
     const steps = [
-      { mood: 'welcome', t: `¡Hola, ${first}! 👋`, d: 'Soy Mr. Arrieta, tu profe. Te muestro en 1 minuto cómo funciona tu plataforma.' },
+      { mood: 'welcome', t: `¡Hola, ${first}! 👋`, d: 'Soy Mr. Arrieta, tu profe. Te muestro en 20 segundos cómo funciona tu plataforma.' },
       { sel: '.ringbox', mood: 'point', t: 'Tu progreso', d: `Aquí ves cuánto llevas del ${M.MOD.es}: el porcentaje sube con cada lección que completas.` },
       { sel: '.hello .skills', mood: 'idea', t: 'Tus 4 habilidades', d: 'Escuchar 🎧, leer 👀, hablar 🗣️ y escribir ✍️. Las barras suben con cada lección que haces.' },
       { sel: '#tgrid > :first-child', mood: 'pointside', t: `Los ${M.MOD.topics} temas`, d: 'Cada tema tiene <b>2 lecciones</b>. Los temas se abren <b>en orden</b>: termina un tema para abrir el siguiente.' },
@@ -125,7 +125,7 @@
       { sel: '#final-b', mood: 'celebrate', t: 'Examen final', d: `Al terminar los ${M.MOD.topics} temas presentas el examen final. Si apruebas, ¡obtienes tu <b>certificado</b> del ${M.MOD.es}! 🎓` },
       { sel: '#menu-b', mood: 'watch', t: 'Menú', d: 'Aquí encuentras tu progreso, el código de acceso, el <b>recordatorio diario</b> y este tour por si quieres verlo otra vez.' },
       { mood: 'thumbs', t: '¡Listo! 🚀', d: 'Ya sabes todo lo necesario. Recuerda: un poquito cada día hace la diferencia. ' + (Object.values(S.parts).some(x => x.done) ? '¡Vamos a tu siguiente lección!' : '¡Vamos a tu primera lección!'), last: true },
-    ];
+    ]; [8, 7, 6, 5, 2, 1].forEach((k) => steps.splice(k, 1)); /* v872 · recorrido del módulo corto: bienvenida, temas, cómo es una lección y ¡listo! (el de Inicio ya explicó lo demás) */
     const ov = h(`<div id="tour"><div class="tour-hole"></div><div class="tour-card"></div></div>`); document.body.appendChild(ov);
     const hole = $('.tour-hole', ov), card = $('.tour-card', ov);
     let i = 0;
