@@ -60,7 +60,7 @@
   }
 
   /* ======================= ESTRUCTURA ======================= */
-  const TABS = [['today', '✅', 'Tareas de hoy'], ['home', '📊', 'Resumen'], ['students', '🎓', 'Estudiantes'], ['families', '👨‍👩‍👧', 'Familias'], ['enroll', '📝', 'Inscripciones'], ['buys', '💳', 'Pagos'], ['acc', '📈', 'Contabilidad'], ['claims', '🚩', 'Reclamos'], ['reviews', '⭐', 'Opiniones'], ['leads', '📣', 'Interesados'], ['placement', '🧭', 'Placement'], ['recruit', '👩‍🏫', 'Reclutamiento'], ['teachers', '🧑‍🏫', 'Profesores'], ['contracts', '📄', 'Contratos'], ['tes', '🎬', 'Testimonios'], ['offers', '🎥', 'Videos'], ['boards', '📝', 'Tableros'], ['classes', '📅', 'Clases'], ['chats', '💬', 'Chats'], ['settings', '⚙️', 'Ajustes']];
+  const TABS = [['today', '✅', 'Tareas de hoy'], ['home', '📊', 'Resumen'], ['students', '🎓', 'Estudiantes'], ['families', '👨‍👩‍👧', 'Familias'], ['enroll', '📝', 'Inscripciones'], ['buys', '💳', 'Pagos'], ['acc', '📈', 'Contabilidad'], ['claims', '🚩', 'Reclamos'], ['reviews', '⭐', 'Opiniones'], ['leads', '📣', 'Interesados'], ['placement', '🧭', 'Placement'], ['recruit', '👩‍🏫', 'Reclutamiento'], ['teachers', '🧑‍🏫', 'Profesores'], ['contracts', '📄', 'Contratos'], ['tes', '🎬', 'Testimonios'], ['offers', '🎥', 'Videos'], ['brand', '🎨', 'Manual y membrete'], ['boards', '📝', 'Tableros'], ['classes', '📅', 'Clases'], ['chats', '💬', 'Chats'], ['settings', '⚙️', 'Ajustes']];
   let TAB = 'home', STATS = null;
   // "Atrás": dentro del panel vuelve al Resumen (nunca saca a otra página por error)
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.tb-back'); if (!b || !key()) return; if (document.querySelector('.modal, .wa-wrap')) return; e.preventDefault(); e.stopImmediatePropagation(); if (TAB !== 'home') go('home'); else window.scrollTo(0, 0); }, true);
@@ -80,7 +80,7 @@
   function badges(s) { const set = (k, n) => { const e = $(`[data-b="${k}"]`); if (e) { e.textContent = n || ''; e.style.display = n ? '' : 'none'; } };
     set('enroll', s.enrollNew); set('recruit', s.recruitNew); set('buys', s.buysPending); set('claims', s.claimsPending); mgBadges(); }
   /* v856: menú agrupado (6 grupos desplegables + Ajustes); los botones originales quedan ocultos y siguen funcionando */
-  const MG = [['Hoy', 'today', ['today', 'home']], ['Estudiantes', 'students', ['students', 'families', 'enroll', 'placement', 'boards']], ['Clases', 'classes', ['classes', 'chats', 'claims']], ['Profesores', 'teachers', ['teachers', 'contracts', 'recruit']], ['Finanzas', 'buys', ['buys', 'acc']], ['Marketing', 'leads', ['leads', 'reviews', 'tes', 'offers']]];
+  const MG = [['Hoy', 'today', ['today', 'home']], ['Estudiantes', 'students', ['students', 'families', 'enroll', 'placement', 'boards']], ['Clases', 'classes', ['classes', 'chats', 'claims']], ['Profesores', 'teachers', ['teachers', 'contracts', 'recruit']], ['Finanzas', 'buys', ['buys', 'acc']], ['Marketing', 'leads', ['leads', 'reviews', 'tes', 'offers', 'brand']]];
   function mgBuild() { const tabs = $('#tabs'); if (!tabs || $('#mg')) return; const B = (k) => tabs.querySelector(`[data-t="${k}"]`); const ic = (k) => { const b = B(k); return b ? b.querySelector('span').innerHTML : ''; }; const nm = (k) => { const b = B(k); return b ? [...b.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim() : k; };
     const used = {}; MG.forEach((g) => g[2].forEach((k) => used[k] = 1)); const rest = [...tabs.querySelectorAll('button')].map((b) => b.dataset.t).filter((k) => !used[k] && k !== 'settings'); if (rest.length) MG[1][2] = MG[1][2].concat(rest);
     const cv = '<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -1226,6 +1226,16 @@ Invita a practicar en mrarrieta.com</textarea>
     const ok = $('#ov-ok', m); if (ok) ok.onclick = async () => { ok.disabled = true; const x = await api('aOfferDecide', { id: o.id, ok: true }); if (x.ok) { toast(o.aud === 'est' ? '✅ Aprobado: le llegó su clase gratis' : '✅ Aprobado: se sumó a su pago del mes'); m.remove(); offers(); } else { ok.disabled = false; toast('No se pudo aprobar.', true); } };
     const no = $('#ov-no', m); if (no) no.onclick = async () => { const note = prompt('¿Qué debe cambiar? (le llega este mensaje)', 'Graba de nuevo con más luz, por favor.'); if (note == null) return; const x = await api('aOfferDecide', { id: o.id, ok: false, note }); if (x.ok) { toast('Le pediste un cambio'); m.remove(); offers(); } };
   }
-  const VIEWS = { acc, families, prizes, today, contracts, boards, tes, buys, claims, reviews, home, students, enroll, leads, placement, recruit, teachers, classes, requests, chats, settings };
+  /* v871 · 🎨 Manual de identidad y hoja membreteada: siempre a mano para descargar */
+  function brand() {
+    const V = '?v=871', F = [
+      { img: 'marca/manual-portada.webp', t: 'Manual de identidad corporativa', d: 'Logo, colores, tipografía, personajes, merchandising y ficha técnica para proveedores.', f: 'marca/Manual-identidad-mrarrieta.pdf', b: 'Descargar PDF' },
+      { img: 'marca/membrete-portada.webp', t: 'Hoja membreteada · tamaño carta', d: 'Plantilla en Word para constancias, certificados, contratos, cartas y propuestas.', f: 'marca/Hoja-membreteada-mrarrieta.docx', b: 'Descargar Word' }];
+    view().innerHTML = `<div class="ad-head" style="justify-content:center;text-align:center"><h2>🎨 Manual y hoja membreteada</h2></div>
+      <p class="muted" style="text-align:center;margin:-4px auto 16px;max-width:560px">Los archivos oficiales de la marca. Descárgalos cuando los necesites o envíaselos al bordador o al impresor.</p>
+      <div class="ad-brand">${F.map((x) => `<div class="card ad-bc"><img src="${x.img + V}" alt=""><h3>${x.t}</h3><p class="muted">${x.d}</p><a class="btn k" href="${x.f + V}" download>${x.b}</a></div>`).join('')}</div>`;
+  }
+
+  const VIEWS = { offers, brand, acc, families, prizes, today, contracts, boards, tes, buys, claims, reviews, home, students, enroll, leads, placement, recruit, teachers, classes, requests, chats, settings };
   key() && MRAC.on ? boot() : login();
 })();

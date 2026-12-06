@@ -11,12 +11,10 @@
   const h12 = (hm) => { const [h, m] = String(hm).split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.'); };
   const fmtAcc = (d) => { const x = String(d || ''); const dd = new Date(x.slice(0, 10) + 'T12:00:00'); return dd.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + (x.length > 15 ? ' · ' + h12(x.slice(11, 16)) : ''); };
   const lib = () => new Promise((ok) => { if (window.jspdf) return ok(window.jspdf); const a = document.createElement('script'); a.src = 'js/jspdf.min.js'; a.onload = () => ok(window.jspdf); a.onerror = () => { const b = document.createElement('script'); b.src = 'jspdf.min.js'; b.onload = () => ok(window.jspdf); b.onerror = () => ok(null); document.head.appendChild(b); }; document.head.appendChild(a); });
-  async function pdf(c) {
+  async function pdf(c) { /* v871 · el acuerdo sale en la hoja membreteada (encabezado y pie en todas las páginas) */
     const L = await lib(); if (!L) { toast('No se pudo generar el PDF. Inténtalo de nuevo.'); return; }
-    const d = new L.jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, M = 54, CW = W - 2 * M; let y = 60;
-    const need = (hh) => { if (y + hh > 740) { d.addPage(); y = 60; } }; const plain = (x) => String(x).replace(/\*\*(.+?)\*\*/g, '$1');
-    try { const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'mra-brand.png'; }); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0); const hh = 90 * im.height / im.width; d.addImage(cv.toDataURL('image/png'), 'PNG', M, 30, 90, hh); y = 30 + hh + 14; } catch (e) { }
-    d.setDrawColor(227, 36, 43); d.setLineWidth(2); d.line(M, y, W - M, y); y += 22;
+    const d = new L.jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, H = 792, M = 71, CW = W - 2 * M, TOP = 136, BOT = 708; let y = TOP;
+    const need = (hh) => { if (y + hh > BOT) { d.addPage(); y = TOP; } }; const plain = (x) => String(x).replace(/\*\*(.+?)\*\*/g, '$1');
     String(c.text).split(/\n/).forEach((l) => { const v = l.trim(); if (!v) { y += 4; return; }
       if (/^# /.test(v)) { d.setFont('helvetica', 'bold'); d.setFontSize(14); d.setTextColor(11, 42, 91); need(24); d.text(plain(v.slice(2)), W / 2, y, { align: 'center' }); y += 16; d.setFontSize(8.5); d.setFont('helvetica', 'normal'); d.setTextColor(110); d.text('Versión ' + c.version, W / 2, y, { align: 'center' }); y += 18; return; }
       if (/^## /.test(v)) { d.setFont('helvetica', 'bold'); d.setFontSize(10.5); d.setTextColor(11, 42, 91); need(22); y += 4; d.text(plain(v.slice(3)), M, y); y += 14; return; }
@@ -25,6 +23,16 @@
     need(80); y += 10; d.setDrawColor(11, 42, 91); d.setLineWidth(1.5); d.roundedRect(M, y, CW, 60, 8, 8); d.setFont('helvetica', 'bold'); d.setFontSize(10.5); d.setTextColor(11, 42, 91); d.text('CONSTANCIA DE ACEPTACIÓN ELECTRÓNICA', M + 12, y + 18);
     d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(25); d.text('Leído y aceptado por ' + String(c.name || '').toUpperCase() + ' · Código ' + (c.code || '') + ' · Plan ' + (c.plan || ''), M + 12, y + 36);
     d.text('Fecha y hora: ' + fmtAcc(c.accepted && c.accepted.date) + ' (hora Colombia) · Versión ' + c.version, M + 12, y + 50);
+    let lg = null; try { lg = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => { const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; cv.getContext('2d').drawImage(i, 0, 0); ok([cv.toDataURL('image/png'), i.width, i.height]); }; i.onerror = ko; i.src = 'marca/membrete-logo.png?v=871'; }); } catch (e) { }
+    const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p);
+      if (lg) d.addImage(lg[0], 'PNG', M, 36, 130, 130 * lg[2] / lg[1]);
+      d.setFont('helvetica', 'bold'); d.setFontSize(9); d.setTextColor(11, 42, 91); d.text('mrarrieta.com', W - M, 50, { align: 'right' });
+      d.setFont('helvetica', 'normal'); d.setFontSize(8.3); ['WhatsApp 301 781 0841', 'mrarrietaa@gmail.com', 'Barranquilla, Colombia'].forEach((s, i) => d.text(s, W - M, 63 + i * 12, { align: 'right' }));
+      d.setDrawColor(227, 36, 43); d.setLineWidth(1); d.line(M, 114, W - M, 114);
+      d.setDrawColor(220, 228, 240); d.setLineWidth(0.7); d.line(M, 732, W - M, 732);
+      d.setFont('helvetica', 'bold'); d.setFontSize(7.5); d.setTextColor(11, 42, 91); d.text('Escuela de inglés 100% virtual', M, 746); const fw = d.getTextWidth('Escuela de inglés 100% virtual'); d.setFont('helvetica', 'normal'); d.setTextColor(100, 116, 139); d.text(' · RealTalk®', M + fw, 746);
+      d.text('¡Aprende inglés HABLANDO!  ·  Página ' + p + ' de ' + n, W - M, 746, { align: 'right' });
+      d.setFillColor(227, 36, 43); d.rect(0, H - 11, W, 11, 'F'); }
     d.save('acuerdo-mrarrieta-' + String(c.code || 'estudiante').toLowerCase() + '.pdf');
   }
   function show(c) {

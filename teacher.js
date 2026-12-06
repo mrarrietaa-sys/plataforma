@@ -105,12 +105,10 @@
   const mdHtml = (t) => { const inl = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); let o = '', ul = false; String(t || '').split(/\n/).forEach((l) => { const v = l.trim(); if (/^- /.test(v)) { if (!ul) { o += '<ul>'; ul = true; } o += '<li>' + inl(v.slice(2)) + '</li>'; return; } if (ul) { o += '</ul>'; ul = false; } if (!v) return; o += /^# /.test(v) ? '<h2>' + inl(v.slice(2)) + '</h2>' : /^## /.test(v) ? '<h4>' + inl(v.slice(3)) + '</h4>' : '<p>' + inl(v) + '</p>'; }); return o + (ul ? '</ul>' : ''); };
   const fmtAcc = (d) => { const x = String(d || ''); const dd = new Date(x.slice(0, 10) + 'T12:00:00'); return dd.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + (x.length > 15 ? ' · ' + h12(x.slice(11, 16)) : ''); };
   function loadPdfLib() { return new Promise((ok) => { if (window.jspdf) return ok(window.jspdf); const a = document.createElement('script'); a.src = 'js/jspdf.min.js'; a.onload = () => ok(window.jspdf); a.onerror = () => { const b = document.createElement('script'); b.src = 'jspdf.min.js'; b.onload = () => ok(window.jspdf); b.onerror = () => ok(null); document.head.appendChild(b); }; document.head.appendChild(a); }); }
-  async function contractPdf(c) {
+  async function contractPdf(c) { /* v871 · el PDF del contrato sale en la hoja membreteada (encabezado y pie en todas las páginas) */
     const L = await loadPdfLib(); if (!L) { toast('No se pudo generar el PDF. Inténtalo de nuevo.', true); return; }
-    const d = new L.jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, M = 54, CW = W - 2 * M; let y = 60; const t = D.teacher || {};
-    const need = (hh) => { if (y + hh > 740) { d.addPage(); y = 60; } };
-    try { const im = await new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = ko; i.src = 'mra-brand.png'; }); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0); d.addImage(cv.toDataURL('image/png'), 'PNG', M, 30, 90, 90 * im.height / im.width); y = 30 + 90 * im.height / im.width + 14; } catch (e) { }
-    d.setDrawColor(227, 36, 43); d.setLineWidth(2); d.line(M, y, W - M, y); y += 22;
+    const d = new L.jsPDF({ unit: 'pt', format: 'letter' }); const W = 612, H = 792, M = 71, CW = W - 2 * M, TOP = 136, BOT = 708; let y = TOP; const t = D.teacher || {};
+    const need = (hh) => { if (y + hh > BOT) { d.addPage(); y = TOP; } };
     const plain = (x) => String(x).replace(/\*\*(.+?)\*\*/g, '$1');
     String(c.text).split(/\n/).forEach((l) => { const v = l.trim(); if (!v) { y += 4; return; }
       if (/^# /.test(v)) { d.setFont('helvetica', 'bold'); d.setFontSize(14); d.setTextColor(11, 42, 91); need(24); d.text(plain(v.slice(2)), W / 2, y, { align: 'center' }); y += 16; d.setFontSize(8.5); d.setFont('helvetica', 'normal'); d.setTextColor(110); d.text('Versión ' + c.version + ' · Docente de inglés', W / 2, y, { align: 'center' }); y += 18; return; }
@@ -118,9 +116,19 @@
       const bul = /^- /.test(v); const txt = plain(bul ? v.slice(2) : v); d.setFont('helvetica', 'normal'); d.setFontSize(10); d.setTextColor(25);
       const lines = d.splitTextToSize(txt, CW - (bul ? 14 : 0)); lines.forEach((ln, i) => { need(14); if (bul && !i) d.text('•', M + 2, y); d.text(ln, M + (bul ? 14 : 0), y, bul ? {} : { align: 'justify', maxWidth: CW }); y += 13.5; }); y += 3; });
     need(110); y += 10; d.setDrawColor(11, 42, 91); d.setLineWidth(1.5); d.roundedRect(M, y, CW, 92, 8, 8); d.setFont('helvetica', 'bold'); d.setFontSize(10.5); d.setTextColor(11, 42, 91); d.text('CONSTANCIA DE ACEPTACIÓN ELECTRÓNICA', M + 12, y + 18);
-    d.setFont('helvetica', 'normal'); d.setFontSize(9.5); d.setTextColor(25); d.text('Leído y aceptado por ' + String(t.name || '').toUpperCase() + ' · C.C. ' + ((c.accepted && c.accepted.doc) || '') + ' · Código ' + (t.code || ''), M + 12, y + 36);
+    d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(25); d.text('Leído y aceptado por ' + String(t.name || '').toUpperCase() + ' · C.C. ' + ((c.accepted && c.accepted.doc) || '') + ' · Código ' + (t.code || ''), M + 12, y + 36);
     d.text('Fecha y hora: ' + fmtAcc(c.accepted && c.accepted.date) + ' (hora Colombia) · Versión ' + c.version, M + 12, y + 50);
     d.text('EL CONTRATANTE: John Jairo Arrieta Jaramillo · Representante legal · C.C. 1.047.374.279', M + 12, y + 68); d.text('EL CONTRATISTA: ' + (t.name || '') + ' · aceptado electrónicamente en la plataforma', M + 12, y + 82);
+    let lg = null; try { lg = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => { const cv = document.createElement('canvas'); cv.width = i.width; cv.height = i.height; cv.getContext('2d').drawImage(i, 0, 0); ok([cv.toDataURL('image/png'), i.width, i.height]); }; i.onerror = ko; i.src = 'marca/membrete-logo.png?v=871'; }); } catch (e) { }
+    const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p);
+      if (lg) d.addImage(lg[0], 'PNG', M, 36, 130, 130 * lg[2] / lg[1]);
+      d.setFont('helvetica', 'bold'); d.setFontSize(9); d.setTextColor(11, 42, 91); d.text('mrarrieta.com', W - M, 50, { align: 'right' });
+      d.setFont('helvetica', 'normal'); d.setFontSize(8.3); ['WhatsApp 301 781 0841', 'mrarrietaa@gmail.com', 'Barranquilla, Colombia'].forEach((s, i) => d.text(s, W - M, 63 + i * 12, { align: 'right' }));
+      d.setDrawColor(227, 36, 43); d.setLineWidth(1); d.line(M, 114, W - M, 114);
+      d.setDrawColor(220, 228, 240); d.setLineWidth(0.7); d.line(M, 732, W - M, 732);
+      d.setFont('helvetica', 'bold'); d.setFontSize(7.5); d.setTextColor(11, 42, 91); d.text('Escuela de inglés 100% virtual', M, 746); const fw = d.getTextWidth('Escuela de inglés 100% virtual'); d.setFont('helvetica', 'normal'); d.setTextColor(100, 116, 139); d.text(' · RealTalk®', M + fw, 746);
+      d.text('¡Aprende inglés HABLANDO!  ·  Página ' + p + ' de ' + n, W - M, 746, { align: 'right' });
+      d.setFillColor(227, 36, 43); d.rect(0, H - 11, W, 11, 'F'); }
     d.save('contrato-mrarrieta-' + String(t.name || 'profe').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-') + '.pdf');
   }
   function contractModal(c) {

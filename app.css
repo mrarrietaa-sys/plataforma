@@ -12315,3 +12315,10 @@ html body .modal:has(>.lv-rules) .lv-rules li{padding:7px 10px!important;font-si
 html body .modal:has(>.lv-rules) .lv-rules li span:has(>svg.emo){width:30px!important;height:30px!important;border-radius:8px!important}
 html body .modal:has(>.lv-rules) .lv-rules li span:has(>svg.emo) svg.emo{width:17px!important;height:17px!important}
 html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top:3px!important}
+/* v871 · Manual y hoja membreteada (administración → Marketing) */
+.ad-brand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px;margin:0 auto}
+.ad-bc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 18px 20px!important;border:1px solid #e5ecf6}
+.ad-bc img{height:200px;width:auto;max-width:80%;border:1px solid #e5ecf6;border-radius:6px;box-shadow:0 4px 14px rgba(11,42,91,.10);margin-bottom:14px}
+.ad-bc h3{margin:0 0 6px;font-size:17px;color:#0B2A5B}.ad-bc p{margin:0 0 14px;font-size:14px;line-height:1.45;flex:1}
+.ad-bc .btn{min-width:180px;text-align:center;justify-content:center}
+@media(max-width:620px){.ad-brand{grid-template-columns:1fr;max-width:420px}}
