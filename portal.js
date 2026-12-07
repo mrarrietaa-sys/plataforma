@@ -1399,11 +1399,12 @@
       const mo = new MutationObserver(() => { if (document.body.contains(m)) return; mo.disconnect(); $$('[data-rank]').forEach(x => x.classList.remove('on')); prevOn.forEach(x => x.classList.add('on')); }); mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { } // v870: mientras el ranking está abierto, «Ranking» queda seleccionado en el menú
     const box = $('.r6b', m); const r = await MRAC.call('rankAll', { code: MRAC.code() }).catch(() => null);
     if (!r || !r.ok) { box.innerHTML = '<p class="r6l">No pudimos cargar el ranking. Inténtalo de nuevo en un momento.</p>'; return; }
+    try { const sp = $('.r6p', m); if (sp) sp.textContent = 'Compárate con ' + ({ kids: 'los niños', teens: 'los jóvenes' }[r.age] || 'los adultos') + ' de toda la escuela.'; } catch (e) { } // v873: misma edad, todos los módulos
     const ini = (n) => esc(String(n || '?').trim().charAt(0).toUpperCase());
     const val = (k, v) => k === 'streak' ? (v === 1 ? '1 día' : v + ' días') : (v === 1 ? '1 lección' : v + ' lecciones');
     const draw = (k) => { const B = r[k] || { top: [] }; const meIn = B.top.some(x => x.me && x.n === B.pos);
       const tip = B.pos === 1 ? (B.v ? 'Vas de primero. ¡Sigue así!' : 'Haz una lección y toma el primer puesto') : B.next ? `Una lección hoy te sube al puesto ${B.next}` : 'Practica hoy y mantén tu puesto';
-      box.innerHTML = B.top.map(x => `<div class="r6r${x.me ? ' me' : ''}"><span class="r6n${x.n <= 3 ? ' top' : ''}">${x.n}</span><span class="r6a">${ini(x.name)}</span><span class="r6m">${x.me ? 'Tú' : esc(x.name)}</span><span class="r6v">${val(k, x.v)}</span></div>`).join('')
+      box.innerHTML = B.top.map(x => `<div class="r6r${x.me ? ' me' : ''}"><span class="r6n${x.n <= 3 ? ' top' : ''}">${x.n}</span><span class="r6a">${ini(x.name)}</span><span class="r6m"><span class="r6nm">${x.me ? 'Tú' : esc(x.name)}</span>${x.lv ? `<i class="r6lv">${esc(x.lv)}</i>` : ''}</span><span class="r6v">${val(k, x.v)}</span></div>`).join('')
         + (meIn ? `<p class="r6tip">${tip}</p>` : `<div class="r6me"><span class="r6n">${B.pos}</span><span class="r6a">${ini((P.get() || {}).first || 'T')}</span><span class="r6m">Tú<small>${tip}</small></span><span class="r6v">${val(k, B.v)}</span></div>`)
         + (r.hidden ? '<p class="r6h">No apareces para los demás. Puedes cambiarlo en Mi cuenta → Privacidad.</p>' : '');
       $$('[data-rt]', m).forEach(b => b.classList.toggle('on', b.dataset.rt === k)); };
