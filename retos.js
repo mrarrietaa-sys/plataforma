@@ -5,7 +5,7 @@
    M3: Adultos Clasificador · Teens Carrera · Kids Canasta
    M4: Adultos Rascacielos · Teens Penalti · Kids Ranita */
 (function () {
-  try { if (!document.querySelector('link[href^="retos.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'retos.css?v=867'; document.head.appendChild(l); } } catch (e) { }
+  try { if (!document.querySelector('link[href^="retos.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'retos.css?v=874'; document.head.appendChild(l); } } catch (e) { }
   const T = window.__rtT || 40, IMG = '';
   const M = () => window.M1, A = () => window.M1A;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -216,11 +216,31 @@
       op.forEach((o, k) => { const d = document.createElement('div'); d.className = 'rto-fly c' + k; const tt = (3.6 + Math.random() * .6).toFixed(1) + 's', hh = Math.round(H * (.55 + Math.random() * .2)) + 'px'; d.style.left = Math.round(W * (.06 + k * .3)) + 'px'; d.style.setProperty('--dx', Math.round((Math.random() - .5) * W * .25) + 'px'); d.style.setProperty('--t', tt); d.style.animationDelay = (k * .7) + 's'; d.innerHTML = `<button type="button" class="${sz(o).trim()}">${esc(o)}</button>`; const b = d.firstChild; b.style.setProperty('--t', tt); b.style.setProperty('--h', hh); b.style.animationDelay = (k * .7) + 's';
         b.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = o === it.ans; ar.querySelectorAll('.rto-fly,.rto-fly button').forEach(x => x.style.animationPlayState = 'paused'); const r = b.getBoundingClientRect(), R = ar.getBoundingClientRect(); const s = document.createElement('i'); s.className = 'rto-slash'; s.style.left = (r.left - R.left - 6) + 'px'; s.style.top = (r.top - R.top + r.height / 2) + 'px'; ar.appendChild(s); b.classList.add(good ? 'r' : 'w'); after(B, S, it, good, o, 1000, 2000); }; ar.appendChild(d); });
       timeout(B, S, it, 6400, '¡Muy lento! Era:'); }; S.round(); },
-    pesca(B, S) { S.round = () => { const it = S.next(), op = shuf(it.opts); setup(B, S, it, '<div class="rto-area rto-pond"></div>');
-      const ar = B.querySelector('.rto-area'), W = ar.clientWidth + 10, H = ar.clientHeight;
-      op.forEach((o, k) => { const f = document.createElement('button'); f.type = 'button'; const right = k !== 1; f.className = 'rto-fish' + (right ? ' rv' : ''); f.innerHTML = `<img src="${IMG}koi.webp" alt=""><span class="lb${sz(o)}">${esc(o)}</span>`; f.style.top = Math.round(14 + k * Math.max(60, (H - 80) / 3)) + 'px'; f.style.setProperty('--a', right ? 'rtR' : 'rtL'); f.style.setProperty('--w', W + 'px'); f.style.setProperty('--t', (6 + k * .5) + 's'); f.style.animationDelay = (k * .35) + 's';
-        f.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = o === it.ans; ar.querySelectorAll('.rto-fish').forEach(x => x.style.animationPlayState = 'paused'); f.classList.add(good ? 'r' : 'w'); if (!good) [...ar.querySelectorAll('.rto-fish')].find(x => x.textContent === it.ans).classList.add('r'); after(B, S, it, good, o, 900, 1900); }; ar.appendChild(f); });
-      timeout(B, S, it, 8200, '¡Se escaparon! Era:'); }; S.round(); },
+    /* v874 · Pesca mágica (Kids M2): mar real claro, 6 peces reales (salen 3 por ronda), nadan siempre hacia adelante moviendo cola y cuerpo */
+    pesca(B, S) { const FISH = [['rf1', 150], ['rf2', 160], ['rf3', 140], ['rf4', 112], ['rf5', 150], ['rf6', 172]]; let prev = [];
+      S.round = () => { const it = S.next(), op = shuf(it.opts); setup(B, S, it, '<div class="rto-area rto-sea"></div>');
+      const ar = B.querySelector('.rto-area'), W = ar.clientWidth, H = ar.clientHeight, tok = {}; S.fishTok = tok;
+      const pool = shuf([0, 1, 2, 3, 4, 5].filter(i => prev.indexOf(i) < 0)).concat(shuf(prev)), pick = pool.slice(0, op.length); prev = pick;
+      const fs = Math.max(...op.map(o => o.length)) > 20 ? 12 : Math.max(...op.map(o => o.length)) > 13 ? 13 : 14; /* misma letra en los 3 peces */
+      const rowH = (H - 20) / op.length, sc = Math.min(1, W / 360, rowH / 150);
+      const F = op.map((o, k) => { const [nm, w0] = FISH[pick[k]], fw = Math.round(w0 * sc), dir = k % 2 ? -1 : 1;
+        const el = document.createElement('button'); el.type = 'button'; el.className = 'rto-fx'; el.innerHTML = `<canvas></canvas><span class="lb" style="font-size:${fs}px">${esc(o)}</span>`; ar.appendChild(el);
+        const f = { el, o, cv: el.firstChild, img: new Image(), fw, fh: 0, dir, x: dir > 0 ? Math.round(W * (.02 + k * .08)) : Math.round(W - fw - 30 - W * .06 * k), y: Math.round(8 + k * rowH), v: dir * W / (11 + k * 1.2), ph: Math.random() * 6, mode: 0, t0: 0 };
+        f.img.onload = () => { f.fh = Math.round(f.fw * f.img.height / f.img.width); const mh = Math.max(40, rowH - 40); if (f.fh > mh) { f.fw = Math.round(f.fw * mh / f.fh); f.fh = mh; } const ww = f.fw; f.cv.width = (ww + 20) * 2; f.cv.height = (f.fh + 30) * 2; f.cv.style.width = (ww + 20) + 'px'; f.cv.style.height = (f.fh + 30) + 'px'; }; f.img.src = IMG + nm + '.webp';
+        el.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = o === it.ans; el.classList.add(good ? 'r' : 'w'); f.mode = good ? 1 : 0; f.t0 = performance.now();
+          F.forEach(g => { if (g !== f) g.mode = 3; }); if (!good) { f.mode = 2; const c = F.find(g => g.o === it.ans); if (c) { c.mode = 3; c.el.classList.add('r'); } } if (good) f.mode = 1; after(B, S, it, good, o, 1100, 2000); };
+        return f; });
+      const draw = (f, t, fast) => { if (!f.fh) return; const c = f.cv.getContext('2d'), w = f.fw, h = f.fh, N = 40, iw = f.img.width, ih = f.img.height, sw = iw / N, dw = w / N, amp = Math.min(8, h * .12) * (fast ? 1.6 : 1), fr = fast ? 16 : 8;
+        c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w + 20, h + 30);
+        for (let i = 0; i < N; i++) { const u = 1 - (i + .5) / N, dy = amp * Math.sin(f.ph + t * fr * .6 - u * 3.2) * Math.pow(u, 1.7); c.save(); c.translate(10 + (f.dir > 0 ? i * dw : w - (i + 1) * dw) + dw / 2, 15 + dy); if (f.dir < 0) c.scale(-1, 1); c.drawImage(f.img, i * sw, 0, sw + .6, ih, -dw / 2, 0, dw + .6, h); c.restore(); } };
+      let last = performance.now();
+      const loop = (now) => { if (S.fishTok !== tok || !ar.isConnected) return; const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
+        F.forEach(f => { const sw = f.mode === 0 && !S.done || f.mode === 2; if (sw) { f.x += f.v * dt * (f.mode === 2 ? 4 : 1); if (f.mode === 0) { if (f.dir > 0 && f.x > W + 10) f.x = -f.fw - 30; if (f.dir < 0 && f.x < -f.fw - 30) f.x = W + 10; } }
+          if (f.mode === 1) { const j = (now - f.t0) / 1000; f.el.style.transform = `translateY(${Math.round(-140 * j + 230 * j * j)}px) rotate(${-f.dir * 22 * Math.sin(j * 3)}deg)`; if (j > .9) f.el.style.opacity = Math.max(0, 1 - (j - .9) * 3); }
+          f.el.style.left = Math.round(f.x) + 'px'; f.el.style.top = f.y + 'px'; draw(f, t, f.mode === 2); });
+        requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      timeout(B, S, it, 9000, '¡Se escaparon! Era:'); }; S.round(); },
     clasif(B, S) { S.round = () => { const it = S.next(), op = shuf(it.opts), sp = Math.max(3.2, 5.2 - S.streak * .25); setup(B, S, it, `<div class="rto-area rto-board2"><div class="rto-chute"></div><div class="rto-item" style="--t:${sp}s">${it.mode === 'f' ? '?' : '🔊'}</div><div class="rto-bins">${op.map(o => `<button type="button" class="${sz(o).trim()}">${esc(o)}</button>`).join('')}</div></div>`);
       const itEl = B.querySelector('.rto-item'); if (it.mode === 'f') itEl.innerHTML = blank(it.q); itEl.classList.add(sz(it.q || '').trim() || 'n');
       B.querySelectorAll('.rto-bins button').forEach((b, k) => b.onclick = () => { if (S.done || !S.live) return; S.done = true; const good = op[k] === it.ans; itEl.classList.add(good ? 'r' : 'w'); itEl.textContent = it.txt; b.classList.add(good ? 'r' : 'w'); after(B, S, it, good, op[k], 900, 2100); });
