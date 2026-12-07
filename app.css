@@ -12322,3 +12322,9 @@ html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top
 .ad-bc h3{margin:0 0 6px;font-size:17px;color:#0B2A5B}.ad-bc p{margin:0 0 14px;font-size:14px;line-height:1.45;flex:1}
 .ad-bc .btn{min-width:180px;text-align:center;justify-content:center}
 @media(max-width:620px){.ad-brand{grid-template-columns:1fr;max-width:420px}}
+
+/* v873 · ranking: nivel de cada estudiante */
+.r6r .r6m{display:flex;align-items:center;gap:6px;white-space:nowrap}.r6nm{overflow:hidden;text-overflow:ellipsis;min-width:0}.r6lv{flex:none;font:800 11px Inter;font-style:normal;color:#1D4A9A;border:1px solid #c9d1e0;border-radius:20px;padding:1px 7px;line-height:1.3}.r6r.me .r6lv{color:#1D4A9A}
+
+/* v873 · exámenes: fotos siempre completas, nunca recortadas */
+.fx-photo{aspect-ratio:auto!important;background:#fff}.fx-photo img{height:auto!important;max-height:46vh;object-fit:contain!important;margin:0 auto}
