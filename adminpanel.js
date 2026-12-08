@@ -169,7 +169,7 @@
 
   /* ======================= LISTAS GENÉRICAS ======================= */
   const LST = {
-    students: { table: 'Estudiantes', page: 0, q: '', filter: { _plan: '' } },
+    students: { table: 'Estudiantes', page: 0, q: '', filter: { _plan: '', _mail: '' } },
     enroll: { table: 'Inscripciones', page: 0, q: '', filter: { status: '' } },
     placement: { table: 'Placement', page: 0, q: '', filter: {} },
     recruit: { table: 'Reclutamiento', page: 0, q: '', filter: { status: '' } },
@@ -203,6 +203,22 @@
   }
   const chip = (txt, cls) => `<i class="ad-chip ${cls || ''}">${txt}</i>`;
   const planChip = (s) => { const st = s._state || {}; const k = st.expired ? 'expired' : (st.pkg || st.eff || s.plan || 'free'); return chip((PLAN[k] || PLAN.free).join(' '), 'p-' + (/^premium/.test(k) ? 'premium' : k)); };
+  /* ✉️ v877 · correos enviados y clics (estudiantes e interesados) */
+  const mailStrip = (k, n, c, lc) => `<div class="ad-mailst" data-stop><span class="ad-nw">✉️ <b>${+n || 0} correo${+n === 1 ? '' : 's'}</b> enviado${+n === 1 ? '' : 's'}</span><span class="ad-nw ${c ? 'hot' : 'zero'}">👆 ${+c || 0} clic(s)</span>${c ? `<span class="ad-nw">último clic: ${fD(lc, { day: 'numeric', month: 'short' })}</span>` : `<span class="zero">no ha abierto ningún enlace</span>`}${n ? `<button class="ad-mlink" data-ml="${esc(k)}">Ver correos</button>` : ''}</div><div class="ad-mlist" data-mlb="${esc(k)}" data-stop hidden></div>`;
+  function wireMails(root) {
+    $$('[data-ml]', root).forEach(b => b.onclick = async (e) => { e.stopPropagation(); const k = b.dataset.ml, box = root.querySelector(`[data-mlb="${k}"]`); if (!box) return;
+      if (!box.hidden) { box.hidden = true; box.innerHTML = ''; b.textContent = 'Ver correos'; return; }
+      box.hidden = false; b.textContent = 'Ocultar'; box.innerHTML = '<div class="ad-mli muted">⏳ Cargando…</div>'; let off = 0, first = true;
+      const q = k.slice(0, 3) === 'ld:' ? { lead: k.slice(3) } : { code: k.slice(3) };
+      const more = async () => { const n = first ? 5 : 10; const r = await api('aMails', Object.assign({ off, n }, q)); if (box.hidden) return;
+        if (first) box.innerHTML = ''; first = false; const mb = box.querySelector('.ad-mmore'); if (mb) mb.remove();
+        if (!r || !r.ok) { box.insertAdjacentHTML('beforeend', '<div class="ad-mli ad-err">No se pudieron cargar los correos.</div>'); return; }
+        if (!r.total) { box.innerHTML = '<div class="ad-mli muted">Todavía no hay correos enviados.</div>'; return; }
+        box.insertAdjacentHTML('beforeend', r.rows.map(x => `<div class="ad-mli"><span class="d">${fD(x.date, { day: 'numeric', month: 'short' })}</span><span class="s">${x.m > 0 ? 'Correo ' + x.m + ' · ' : x.m === 0 ? 'Bienvenida · ' : ''}${esc(x.subject)}</span>${x.clicked ? '<span class="ok">👆 clic</span>' : '<span class="no">sin clic</span>'}</div>`).join(''));
+        off += r.rows.length; const left = r.total - off;
+        if (left > 0) { box.insertAdjacentHTML('beforeend', `<button class="ad-mmore">Ver ${Math.min(10, left)} más (quedan ${left})</button>`); box.querySelector('.ad-mmore').onclick = (ev) => { ev.stopPropagation(); ev.target.disabled = true; more(); }; } };
+      more(); });
+  }
   const bar = (pct) => `<span class="ad-bar"><i style="width:${Math.max(0, Math.min(100, +pct || 0))}%"></i></span>`;
   function back(fn, label) { return `<button class="btn w sm ad-back" id="ad-back">← ${label || 'Volver'}</button>`; }
   function wireBack(fn) { const b = $('#ad-back'); if (b) b.onclick = fn; }
@@ -210,18 +226,19 @@
   /* ======================= ESTUDIANTES ======================= */
   function students() {
     list('students', { title: '🎓 Estudiantes', sub: 'Progreso, plan, grupo y clases asistidas', add: '＋ Nuevo estudiante', onAdd: newStudent, add2: '🧪 Estudiante de prueba', onAdd2: testStudent,
-      filters: [{ k: '_plan', opts: [['', 'Todos los planes'], ['premium', '👑 Premium (todos)'], ['membership', '🖥️ Plataforma'], ['free', '🎁 Acceso gratuito'], ['renew', '⏰ Vencidos y por vencer'], ['expiring', '⏳ Por vencer (7 días)'], ['expired', '⏰ Vencidos']] }],
+      filters: [{ k: '_plan', opts: [['', 'Todos los planes'], ['premium', '👑 Premium (todos)'], ['membership', '🖥️ Plataforma'], ['free', '🎁 Acceso gratuito'], ['renew', '⏰ Vencidos y por vencer'], ['expiring', '⏳ Por vencer (7 días)'], ['expired', '⏰ Vencidos']] }, { k: '_mail', opts: [['', '✉️ Correos: todos'], ['click', '👆 Con clic'], ['noclick', '😶 Sin ningún clic']] }],
       row: s => { const pr = J(s.progress, {}); const mod = s.module ? (+s.module + ' · ' + (MODN[s.module] || '')) : ''; /* v868: «Módulo 3 · B1» (antes «Módulo B2») */ const cur = mod && pr[mod] ? pr[mod].pct : 0;
         return `<div class="card ad-row" data-open="${esc(s.code)}"><div class="ad-av">${esc(((s.first || '?')[0] + (s.last || '')[0]).toUpperCase())}</div><div class="grow"><b>${esc(s.first)} ${esc(s.last)}</b> ${s.source === 'prueba' ? chip('🧪 PRUEBA', 'p-free') : ''}${planChip(s)}${s.mailBad ? chip('⚠️ correo', 'p-expired') : ''}${s._trial != null ? (() => { const ti = s._trialI || {}, n = ti.left != null ? ti.left : s._trial; const ed = ti.end ? new Date(ti.end + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '').replace(' de ', ' ') : ''; return s._trial > 0 ? chip('🎁 prueba: ' + n + ' día' + (n === 1 ? '' : 's') + (ed ? ' · hasta ' + ed : '')) + (ti.extra ? chip('➕ ' + ti.extra + ' días dados por administración') : '') : chip('🔒 prueba terminada', 'gray'); })() : ''}${s.status && s.status !== 'activo' ? chip(esc(s.status), 'gray') : ''}
           <small>${esc(s.code)} · ${mod ? 'Módulo ' + mod : 'Sin placement'}</small>
-          <div class="ad-rowstats">${mod ? `${bar(cur)}<span>${cur}% de su módulo</span>` : ''}<span>✅ ${+s.classesDone || 0} lecciones de la plataforma</span><span>👩‍🏫 ${s._attended} clases con profe</span><span>🕒 ${s.lastSeen ? fDT(s.lastSeen) : 'nunca'}</span></div></div>
+          <div class="ad-rowstats">${mod ? `${bar(cur)}<span>${cur}% de su módulo</span>` : ''}<span>✅ ${+s.classesDone || 0} lecciones de la plataforma</span><span>👩‍🏫 ${s._attended} clases con profe</span><span>🕒 ${s.lastSeen ? fDT(s.lastSeen) : 'nunca'}</span></div>${mailStrip('st:' + s.code, s._mails, s._clicks, s._lastClick)}</div>
           <div class="ad-ract" data-stop><label class="ad-rchk" title="Seleccionar"><input type="checkbox" data-sel="${esc(s.code)}" data-nm="${esc((s.first + ' ' + s.last).trim())}"${SEL[s.code] ? ' checked' : ''}><span></span></label><button class="ad-rbtn" data-ed="${esc(s.code)}" title="Editar" aria-label="Editar">${SVG.pen}</button><button class="ad-rbtn del" data-dl="${esc(s.code)}" data-nm="${esc((s.first + ' ' + s.last).trim())}" title="Borrar" aria-label="Borrar">${SVG.trash}</button></div></div>`; },
       after: (box) => { // v530: editar y borrar desde la lista (también varios a la vez)
         const reload = () => go('students');
         $$('[data-ed]', box).forEach(b => b.onclick = async () => { await studentDetail(b.dataset.ed); const c = $('#d-save'); if (c) setTimeout(() => c.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); });
         $$('[data-dl]', box).forEach(b => b.onclick = () => delAsk('Estudiantes', b.dataset.dl, b.dataset.nm, 'Se borra su código y sus datos. Ya no podrá entrar a la plataforma.', () => { delete SEL[b.dataset.dl]; reload(); }));
         $$('[data-sel]', box).forEach(c => c.onchange = () => { if (c.checked) SEL[c.dataset.sel] = c.dataset.nm; else delete SEL[c.dataset.sel]; bulkBar(reload); });
-        selAll(box, BK_ST, reload); bulkBar(reload);
+        selAll(box, BK_ST, reload); bulkBar(reload); wireMails(box);
+        if (!$('#ad-mkpi')) api('aStMailStats').then(m => { if (!m || !m.ok || $('#ad-mkpi') || !$('.ad-filters')) return; $('.ad-filters').insertAdjacentHTML('beforebegin', `<div class="ad-kpis sm" id="ad-mkpi"><div class="ad-kpi"><b>${m.sent}</b><span>✉️ Correos enviados</span><em>últimos 7 días</em></div><div class="ad-kpi prem"><b>${m.clicked}</b><span>👆 Dieron clic</span><em>de ${m.students} estudiantes</em></div><div class="ad-kpi memb"><b>${m.noclick}</b><span>😶 Sin ningún clic</span><em>en 7 días</em></div></div>`); });
       },
       open: (code) => studentDetail(code), empty: 'Aún no hay estudiantes. Crea el primero con “＋ Nuevo estudiante”.' });
   }
@@ -1126,8 +1143,8 @@ ${strat.length ? `<h2>5. Estrategias recomendadas</h2><ol>${strat.map((x) => `<l
       <div class="card"><p class="muted" style="margin-top:0">Cada interesado recibe un correo con los beneficios de la escuela a las 8 a. m.: <b>el primer mes los lunes y jueves</b> (8 correos) y <b>después uno cada lunes</b>, sin copia a administración, con el botón <b>"Pedir mi acceso gratuito"</b>. Los estudiantes gratuitos que terminan su acceso sin inscribirse se agregan aquí automáticamente. Los correos se detienen solos cuando la persona se inscribe (plan pago) o se da de baja. Los lunes recibes el resumen semanal con estadísticas.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px"><input class="inp" id="ld-n" placeholder="Nombre" style="flex:1 1 180px"><input class="inp" id="ld-e" type="email" placeholder="Correo" style="flex:1 1 220px"><button class="btn k" id="ld-add">➕ Agregar</button></div></div>
       <div class="ad-kpis">${kpi(S.active, '🟢 Recibiendo correos')}${kpi(S.newWeek, '🆕 Nuevos', 'últimos 7 días')}${kpi(S.clickersWeek, '🔥 Dieron clic', S.clicksWeek + ' clics esta semana', 'prem')}${kpi(S.students, '🎓 Ya son estudiantes', '', 'free')}${kpi(S.unsub, '🚫 Se dieron de baja', '', 'exp')}${kpi(S.total, 'Total registrados')}</div>
-      <div class="card"><h3 style="margin-top:0">Lista (${r.leads.length})</h3>${r.leads.length ? `<div class="ad-mini">${r.leads.map(l => `<div class="ad-mrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(l.name)}</b> <span class="muted">${esc(l.email)}</span><br><small class="muted">${(ST[l.status] || ['', l.status]).join(' ')} · ${l.source === 'popup' ? 'Se registró en la plataforma' : l.source === 'trial' ? 'Terminó su acceso gratuito' : 'Agregado por administración'} · ${esc(String(l.date).slice(0, 10))} · ✉️ ${l.sent} enviados · 👆 ${l.clicks} clic(s)</small></div>
-        ${l.status === 'activo' ? `<button class="btn w sm" data-ls="${l.id}" data-st="pausado">⏸️ Pausar</button>` : l.status === 'pausado' || l.status === 'baja' ? `<button class="btn w sm" data-ls="${l.id}" data-st="activo">▶️ Activar</button>` : ''}${RA('Interesados', l.id, l.name + ' · ' + l.email)}</div>`).join('')}</div>` : '<p class="muted">Todavía no hay interesados. Agrega el primero arriba 👆</p>'}</div>`;
+      <div class="card"><h3 style="margin-top:0">Lista (${r.leads.length})</h3>${r.leads.length ? `<div class="ad-mini">${r.leads.map(l => `<div class="ad-mrow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${esc(l.name)}</b> <span class="muted">${esc(l.email)}</span><br><small class="muted">${(ST[l.status] || ['', l.status]).join(' ')} · ${l.source === 'popup' ? 'Se registró en la plataforma' : l.source === 'trial' ? 'Terminó su acceso gratuito' : 'Agregado por administración'} · ${esc(String(l.date).slice(0, 10))} · <span class="ad-nw">✉️ ${l.sent} enviados</span> · <span class="ad-nw">👆 ${l.clicks} clic(s)</span> <button class="ad-mlink" data-ml="ld:${l.id}">Ver correos</button></small></div>
+        ${l.status === 'activo' ? `<button class="btn w sm" data-ls="${l.id}" data-st="pausado">⏸️ Pausar</button>` : l.status === 'pausado' || l.status === 'baja' ? `<button class="btn w sm" data-ls="${l.id}" data-st="activo">▶️ Activar</button>` : ''}${RA('Interesados', l.id, l.name + ' · ' + l.email)}<div class="ad-mlist" data-mlb="ld:${l.id}" hidden></div></div>`).join('')}</div>` : '<p class="muted">Todavía no hay interesados. Agrega el primero arriba 👆</p>'}</div>`;
     $('#ld-add').onclick = async () => { const name = $('#ld-n').value.trim(), email = $('#ld-e').value.trim(); if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast('Escribe un nombre y un correo válido');
       $('#ld-add').disabled = true; const x = await api('aLeadAdd', { name, email }); $('#ld-add').disabled = false;
       if (!x.ok) return toast('No se pudo agregar'); toast(x.student ? '🎓 Ese correo ya es de un estudiante' : x.exists ? 'Ese correo ya estaba en la lista' : '✅ Agregado · le enviamos el correo de bienvenida'); leads(); };
@@ -1138,7 +1155,7 @@ ${strat.length ? `<h2>5. Estrategias recomendadas</h2><ol>${strat.map((x) => `<l
         if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast('Escribe un nombre y un correo válido');
         const x = await api('aLeadSet', { id: l.id, name, email }); if (!x.ok) return toast(x.err === 'dup' ? 'Ese correo ya está en la lista' : 'No se pudo guardar');
         m.remove(); toast('✅ Datos corregidos'); leads(); }; };
-    wireGA($('.ad-mini', view()), 'Interesados', () => leads(), { edit: leEdit });
+    wireGA($('.ad-mini', view()), 'Interesados', () => leads(), { edit: leEdit }); wireMails(view());
   }
 
   window.MRADMAPI = (a, d) => api(a, d); /* v708 · reportes de errores */

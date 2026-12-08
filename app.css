@@ -12332,3 +12332,16 @@ html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top
 /* v876 · terminó el permiso: el profe mismo habilita su disponibilidad */
 .tp-avl.back .tp-av-i{background:#E8F6EE;color:#1b8a4a}.tp-avl.back .tp-av-ok{background:#1b8a4a;border-color:#1b8a4a}
 .tp-av-no{display:block;margin:12px auto 0;background:none;border:0;color:#E3242B;font:700 14px var(--fb,Inter),sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+/* ✉️ v877 · correos enviados y clics */
+.ad-nw{white-space:nowrap}
+.ad-mailst{margin-top:10px;background:#f4f7fc;border:1px solid #e3e9f3;border-radius:12px;padding:9px 12px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;color:#334155;cursor:default}
+.ad-mailst b{color:#0B2A5B}.ad-mailst .hot{color:#c2410c;font-weight:700}.ad-mailst .zero{color:#94a3b8}
+.ad-mailst .ad-mlink{margin-left:auto}
+.ad-mlink{background:none;border:0;padding:2px 0;font:700 13.5px inherit;font-family:inherit;color:#0B2A5B;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.ad-mlist{flex-basis:100%;width:100%;margin-top:8px;background:#fff;border:1px solid #e3e9f3;border-radius:12px;overflow:hidden;font-size:13px;cursor:default}
+.ad-mlist[hidden]{display:none}
+.ad-mli{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #eef2f7;align-items:center;text-align:left}.ad-mli:first-child{border-top:0}
+.ad-mli .d{color:#64748b;width:58px;flex:none}.ad-mli .s{flex:1;min-width:0;color:#0B2A5B;overflow-wrap:anywhere}
+.ad-mli .ok{color:#15803d;font-weight:700;white-space:nowrap}.ad-mli .no{color:#94a3b8;white-space:nowrap}
+.ad-mmore{display:block;width:100%;background:none;border:0;border-top:1px solid #eef2f7;padding:9px;font:700 13px inherit;font-family:inherit;color:#0B2A5B;text-decoration:underline;cursor:pointer}
+#ad-mkpi{grid-template-columns:repeat(3,minmax(0,1fr))}
