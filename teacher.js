@@ -200,16 +200,18 @@
     document.querySelectorAll('.tp-av-m').forEach((x) => x.remove());
     const w = t.weekly || {}, N = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado' };
     const rows = Object.keys(N).filter((d) => (w[d] || []).length).map((d) => `<div class="tp-av-r"><b>${N[d]}</b><span class="tp-av-cs">${w[d].map((h) => '<i>' + h12(h) + '</i>').join('')}</span></div>`).join('');
-    const idle = !!t.idleOff, has = !!rows;
+    const idle = !!t.idleOff, back = !!t.offBack, has = !!rows; /* v876: terminó el permiso y espera que el profe vuelva */
+    const OKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
     const CALI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>', LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-    const m = modal(`<div class="tp-avl${idle ? ' bad' : ''}"><div class="tp-av-i">${idle ? LOCK : CALI}</div><h2>${idle ? 'Tu disponibilidad está bloqueada' : '¡Hola, ' + esc(t.hello || first) + '!'}</h2>
-      <p>${idle ? 'Llevas <b>3 días</b> sin entrar a tu portal. Por ahora <b>ningún estudiante puede reservar contigo</b>. Tus clases ya reservadas siguen igual.' : has ? '¿Cómo está tu disponibilidad? Los estudiantes pueden reservar contigo en estas horas:' : '<b>Aún no has publicado tus horas.</b> Publícalas para que los estudiantes puedan reservar contigo.'}</p>
+    const m = modal(`<div class="tp-avl${back ? ' back' : idle ? ' bad' : ''}"><div class="tp-av-i">${back ? OKI : idle ? LOCK : CALI}</div><h2>${back ? 'Terminó tu permiso' : idle ? 'Tu disponibilidad está bloqueada' : '¡Hola, ' + esc(t.hello || first) + '!'}</h2>
+      <p>${back ? '¿Ya estás listo(a) para volver? Tus horas <b>siguen bloqueadas</b> hasta que las habilites.' : idle ? 'Llevas <b>3 días</b> sin entrar a tu portal. Por ahora <b>ningún estudiante puede reservar contigo</b>. Tus clases ya reservadas siguen igual.' : has ? '¿Cómo está tu disponibilidad? Los estudiantes pueden reservar contigo en estas horas:' : '<b>Aún no has publicado tus horas.</b> Publícalas para que los estudiantes puedan reservar contigo.'}</p>
       ${has ? `<div class="tp-av-h"><b>Tus horas publicadas</b>${rows}</div>` : ''}
-      ${has ? '<button class="btn k block tp-av-ok" id="av-ok">Sí, mi horario sigue igual</button>' : ''}<button class="btn w block tp-av-ch" id="av-ch">${has ? 'Cambiar mis horas' : 'Publicar mis horas'}</button>
+      ${has ? `<button class="btn k block tp-av-ok" id="av-ok">${back ? 'Sí, habilitar mi disponibilidad' : 'Sí, mi horario sigue igual'}</button>` : ''}<button class="btn w block tp-av-ch" id="av-ch">${has ? 'Cambiar mis horas' : 'Publicar mis horas'}</button>${back ? '<button class="tp-av-no" id="av-no" type="button">Todavía no puedo volver</button>' : ''}
       <small class="tp-av-n">Las horas que publicas son tu compromiso. Lunes a sábado · domingos y festivos no hay clases.</small></div>`);
     m.classList.add('tp-av-m'); const card = m.querySelector('.tp-modal-card'); if (card) card.classList.add('tp-av-card');
-    const ok = $('#av-ok', m); if (ok) ok.onclick = async () => { ok.disabled = true; ok.textContent = 'Guardando…'; const r = await api('tAvailOk'); if (r && r.ok) { D = r; m.remove(); shell(); toast(idle ? '¡Listo! Tus horas volvieron a aparecer para los estudiantes.' : '¡Gracias! Tu horario sigue publicado.'); goClase(); } else { ok.disabled = false; ok.textContent = 'Sí, mi horario sigue igual'; toast(errText((r && r.err) || 'network'), true); } };
+    const ok = $('#av-ok', m); if (ok) ok.onclick = async () => { ok.disabled = true; ok.textContent = 'Guardando…'; const r = await api('tAvailOk'); if (r && r.ok) { D = r; m.remove(); shell(); toast(back ? '¡Bienvenido(a) de vuelta! Tus horas ya aparecen para los estudiantes.' : idle ? '¡Listo! Tus horas volvieron a aparecer para los estudiantes.' : '¡Gracias! Tu horario sigue publicado.'); goClase(); } else { ok.disabled = false; ok.textContent = back ? 'Sí, habilitar mi disponibilidad' : 'Sí, mi horario sigue igual'; toast(errText((r && r.err) || 'network'), true); } };
     $('#av-ch', m).onclick = () => { m.remove(); tab = 'avail'; ss.set(TABKEY, tab); shell(); };
+    const no = $('#av-no', m); if (no) no.onclick = () => { m.remove(); cancelDialog('', true); }; // v876: pedir más días
     m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) setTimeout(goClase, 50); });
     // voz pregrabada (misma de la plataforma)
     const say = () => { const A = window.AUD || {}; const k = A['wb_' + sl] ? 'wb_' + sl : (A['wb_'] ? 'wb_' : ''); if (!k) return; try { new Audio('data:audio/mpeg;base64,' + A[k]).play().catch(() => { }); } catch (e) { } };
@@ -426,7 +428,7 @@
       $('#tc-dn', m).textContent = days; $('#tc-dl', m).textContent = days === 1 ? 'día' : 'días';
       const until = addD(days - 1), back = addD(days);
       const fut = (x) => new Date(x.date + 'T' + x.time + ':00-05:00').getTime() > Date.now(); const L = D.classes.filter((x) => x.type === 'vip' && x.status === 'scheduled' && fut(x) && ((x.date >= t0 && x.date <= until) || x.id === c.id)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-      if (just) $('#tc-list', m).innerHTML = `<b>${IC.clock}Los ${days === 1 ? '' : days + ' '}día${days === 1 ? ' empieza' : 's empiezan'} a contar desde ya mismo</b><span>${days === 1 ? 'Hoy ' + fmt(t0) : 'Desde hoy ' + fmt(t0) + ' hasta el ' + fmt(until)}.</span><span>Se cancelan y se bloquean de inmediato:</span>${L.length ? L.map((x) => `<span>• ${fmt(x.date)} · ${h12(x.time)} · ${esc(studentName(x.students[0] || ''))}</span>`).join('') : '<span>• No tienes clases reservadas en esos días.</span>'}<span>Tus horarios vuelven solos el <b>${fmt(back)}</b> y te avisamos a ti y a administración.</span>`;
+      if (just) $('#tc-list', m).innerHTML = `<b>${IC.clock}Los ${days === 1 ? '' : days + ' '}día${days === 1 ? ' empieza' : 's empiezan'} a contar desde ya mismo</b><span>${days === 1 ? 'Hoy ' + fmt(t0) : 'Desde hoy ' + fmt(t0) + ' hasta el ' + fmt(until)}.</span><span>Se cancelan y se bloquean de inmediato:</span>${L.length ? L.map((x) => `<span>• ${fmt(x.date)} · ${h12(x.time)} · ${esc(studentName(x.students[0] || ''))}</span>`).join('') : '<span>• No tienes clases reservadas en esos días.</span>'}<span>El <b>${fmt(back)}</b> te avisamos para que, cuando estés listo(a), tú mismo(a) habilites tu disponibilidad.</span>`;
       const needMsg = !blockOnly || L.length > 0; m._need = needMsg; $('#tc-ml', m).hidden = $('#tc-why', m).hidden = !needMsg;
       $('#tc-ml', m).innerHTML = (just && L.length > 1 ? 'Mensaje para tus estudiantes' : 'Mensaje para tu estudiante') + ' <span class="req">*</span>';
       const res = $('#tc-res', m); res.hidden = !kind;
@@ -453,9 +455,13 @@
     const wk = el.querySelector('.tp-wk'); if (wk) wk.after(box); else el.prepend(box);
     box.querySelector('.tpb-b').onclick = () => cancelDialog('', true); }
   /* v789 · aviso arriba cuando el profe tiene su disponibilidad bloqueada por un permiso especial */
-  function offBar() { const el = $('#tp-off'); if (!el) return; const u = D && D.teacher && D.teacher.offUntil; if (!u) { el.innerHTML = ''; return; }
+  function offBar() { const el = $('#tp-off'); if (!el) return; const u = D && D.teacher && D.teacher.offUntil;
+    if (!u && D && D.teacher && D.teacher.offBack) { /* v876: terminó el permiso: el profe mismo habilita su disponibilidad */
+      el.innerHTML = `<div class="tp-offb"><div><b>Terminó tu permiso</b><p>Tus horas siguen bloqueadas. Cuando estés listo(a), habilita tu disponibilidad.</p></div><button class="btn w" id="tp-offx">Habilitar mi disponibilidad</button></div>`;
+      $('#tp-offx').onclick = async () => { const b = $('#tp-offx'); b.disabled = true; b.textContent = 'Habilitando…'; const r = await api('tAvailOk'); if (r && r.ok) { toast('✅ ¡Bienvenido(a) de vuelta! Tus horas ya aparecen para los estudiantes.'); await reload(); } else { b.disabled = false; b.textContent = 'Habilitar mi disponibilidad'; toast(errText((r && r.err) || 'network'), true); } }; return; }
+    if (!u) { el.innerHTML = ''; return; }
     const nx = (() => { const d = new Date(u + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })();
-    el.innerHTML = `<div class="tp-offb"><div><b>Tu disponibilidad está bloqueada hasta el ${dLabel(u, true)}</b><p>Nadie puede reservar contigo. El ${dLabel(nx, true)} tus horarios vuelven solos.</p></div><button class="btn w" id="tp-offx">Desbloquear antes</button></div>`;
+    el.innerHTML = `<div class="tp-offb"><div><b>Tu disponibilidad está bloqueada hasta el ${dLabel(u, true)}</b><p>Nadie puede reservar contigo. El ${dLabel(nx, true)} te avisamos para que habilites tu disponibilidad.</p></div><button class="btn w" id="tp-offx">Desbloquear antes</button></div>`;
     $('#tp-offx').onclick = async () => { const b = $('#tp-offx'); b.disabled = true; b.textContent = 'Desbloqueando…'; const r = await api('tOffEnd'); if (r && r.ok) { toast('✅ Tu horario ya está disponible'); await reload(); } else { b.disabled = false; b.textContent = 'Desbloquear antes'; toast(errText((r && r.err) || 'network'), true); } };
   }
   // 📝 tablero de clase: el profe escribe lo que hizo en la clase; ve también los tableros anteriores del estudiante (de cualquier profe)

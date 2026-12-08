@@ -12328,3 +12328,7 @@ html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top
 
 /* v873 · exámenes: fotos siempre completas, nunca recortadas */
 .fx-photo{aspect-ratio:auto!important;background:#fff}.fx-photo img{height:auto!important;max-height:46vh;object-fit:contain!important;margin:0 auto}
+
+/* v876 · terminó el permiso: el profe mismo habilita su disponibilidad */
+.tp-avl.back .tp-av-i{background:#E8F6EE;color:#1b8a4a}.tp-avl.back .tp-av-ok{background:#1b8a4a;border-color:#1b8a4a}
+.tp-av-no{display:block;margin:12px auto 0;background:none;border:0;color:#E3242B;font:700 14px var(--fb,Inter),sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
