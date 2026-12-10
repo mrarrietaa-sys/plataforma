@@ -1,4 +1,4 @@
-/* 📲 v886 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC
+/* 📲 v887 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC
    - Ventanita «Instala mrarrieta.com»: solo al volver al perfil después de TERMINAR una lección, nunca en medio de otra ventana.
    - Si toca «Ahora no»: vuelve a salir al terminar otra lección, mínimo 2 días después. Máximo 3 veces. Si ya la instaló, nunca más.
    - En iPhone: muestra los 2 pasos (Compartir → Agregar a inicio).
@@ -169,7 +169,13 @@
   async function getTok() {
     const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
     if (!fbm) { const A = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-app.js'); const M = await import('https://www.gstatic.com/firebasejs/' + FB_V + '/firebase-messaging.js'); fbm = { M, m: M.getMessaging(A.initializeApp(FB_CFG, 'mra')) }; }
-    const t = await fbm.M.getToken(fbm.m, { vapidKey: await vapid(), serviceWorkerRegistration: reg });
+    const vk = await vapid(); let t = '';
+    try { t = await fbm.M.getToken(fbm.m, { vapidKey: vk, serviceWorkerRegistration: reg }); }
+    catch (e1) { // v887: si el celular tenía una suscripción vieja o falló el servicio de avisos, se limpia y se intenta una vez más
+      try { const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (x) { }
+      await new Promise(r => setTimeout(r, 1200));
+      t = await fbm.M.getToken(fbm.m, { vapidKey: vk, serviceWorkerRegistration: reg });
+    }
     if (t) LS.set(AV.tok, t); return t || '';
   }
   // pide permiso (dentro del toque del estudiante) y registra el aparato. Devuelve: {ok} | {other} | {denied} | {err}
@@ -177,7 +183,7 @@
     if (!avSupported()) return { err: 'nosup' };
     let p = perm(); if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
     if (p !== 'granted') return { denied: true };
-    let t = ''; try { t = await getTok(); } catch (e) { return { err: 'token · ' + String(e && (e.code || e.message) || e).slice(0, 60) }; }
+    let t = ''; try { t = await getTok(); } catch (e) { return { err: 'token · ' + String(e && (e.name ? e.name + ': ' : '') + (e.message || e.code) || e).slice(0, 90) }; }
     if (!t) return { err: 'token' };
     const r = await api('avReg', { token: t, hour, claim: !!claim, dev: (IOS ? 'iPhone' : MOB ? 'Android' : 'PC') + (standalone() ? ' · app' : '') });
     if (!r || !r.ok) return { err: r && r.err || 'net' };
