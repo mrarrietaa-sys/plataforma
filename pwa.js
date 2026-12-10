@@ -1,19 +1,25 @@
-/* 📲 v878 · ETAPA 1 · mrarrieta.com como app en el celular y el PC
+/* 📲 v880 · ETAPA 1 · mrarrieta.com como app en el celular y el PC
    - Ventanita «Instala mrarrieta.com»: solo al volver al perfil después de TERMINAR una lección, nunca en medio de otra ventana.
    - Si toca «Ahora no»: vuelve a salir al terminar otra lección, mínimo 2 días después. Máximo 3 veces. Si ya la instaló, nunca más.
    - En iPhone: muestra los 2 pasos (Compartir → Agregar a inicio).
-   - En «Mi cuenta»: botón «Instalar la app» siempre disponible (mientras no esté instalada). */
+   - En «Mi cuenta»: botón «Instalar la app» siempre disponible (mientras no esté instalada), también después de desinstalarla.
+   - Si la instaló y la desinstaló: la ventanita sale UNA sola vez más, 30 días después de desinstalarla (al terminar una lección). Después, nunca más. */
 (function () {
-  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
-  const K = { n: 'mra_pwa_n', last: 'mra_pwa_last', les: 'mra_pwa_les', inst: 'mra_pwa_inst' };
-  const DAY = 864e5, MAXN = 3, GAP = 2 * DAY, FRESH = 45 * 60e3;
+  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { } } };
+  const K = { n: 'mra_pwa_n', last: 'mra_pwa_last', les: 'mra_pwa_les', inst: 'mra_pwa_inst', un: 'mra_pwa_un', un1: 'mra_pwa_un1' };
+  const DAY = 864e5, UNWAIT = 30 * DAY, MAXN = 3, GAP = 2 * DAY, FRESH = 45 * 60e3;
   const UA = navigator.userAgent || '';
   const IOS = /iphone|ipad|ipod/i.test(UA) || (/macintosh/i.test(UA) && navigator.maxTouchPoints > 1);
   const MOB = IOS || /android|mobile/i.test(UA);
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true; } catch (e) { return false; } };
   let bip = null; // evento de instalación (Android / PC con Chrome o Edge)
   try { if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); } catch (e) { }
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); bip = e; refreshAcct(); });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); bip = e;
+    // Chrome solo ofrece instalar si la app NO está instalada → si estaba marcada como instalada, la desinstaló
+    if (LS.get(K.inst) === '1' && !standalone()) { LS.del(K.inst); LS.set(K.un, String(Date.now())); LS.del(K.un1); }
+    refreshAcct();
+  });
   window.addEventListener('appinstalled', () => { LS.set(K.inst, '1'); bip = null; close(); refreshAcct(); });
   if (standalone()) LS.set(K.inst, '1');
   const installed = () => standalone() || LS.get(K.inst) === '1';
@@ -38,10 +44,11 @@
 
   function eligible() {
     if (installed() || !student() || !onProfile()) return false;
-    const n = +LS.get(K.n) || 0, last = +LS.get(K.last) || 0, les = lastLessonAt(), seen = +LS.get(K.les) || 0;
-    if (n >= MAXN) return false;                     // máximo 3 veces
+    const n = +LS.get(K.n) || 0, last = +LS.get(K.last) || 0, les = lastLessonAt(), seen = +LS.get(K.les) || 0, un = +LS.get(K.un) || 0;
     if (!les || les <= seen) return false;           // solo si terminó una lección nueva
     if (Date.now() - les > FRESH) return false;      // … y acaba de terminarla (vuelve de la lección)
+    if (un) return !LS.get(K.un1) && Date.now() - un >= UNWAIT; // la desinstaló: una sola vez, 30 días después
+    if (n >= MAXN) return false;                     // máximo 3 veces
     if (last && Date.now() - last < GAP) return false; // mínimo 2 días entre una vez y otra
     return true;
   }
@@ -50,7 +57,8 @@
     if (!eligible()) return;
     if (!canOffer()) { if (tries < 8) setTimeout(() => tryAuto(tries + 1), 1500); return; } // espera a que el navegador permita instalar
     if (busy() || document.hidden) { if (tries < 40) setTimeout(() => tryAuto(tries + 1), 1500); return; } // nunca encima de otra ventana
-    LS.set(K.n, String((+LS.get(K.n) || 0) + 1)); LS.set(K.last, String(Date.now())); LS.set(K.les, String(lastLessonAt()));
+    if (LS.get(K.un)) LS.set(K.un1, '1'); else LS.set(K.n, String((+LS.get(K.n) || 0) + 1));
+    LS.set(K.last, String(Date.now())); LS.set(K.les, String(lastLessonAt()));
     open(false);
   }
 
