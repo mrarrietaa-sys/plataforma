@@ -1,4 +1,4 @@
-/* 📲 v881 · ETAPA 1 · mrarrieta.com como app en el celular y el PC
+/* 📲 v882 · ETAPA 1 · mrarrieta.com como app en el celular y el PC
    - Ventanita «Instala mrarrieta.com»: solo al volver al perfil después de TERMINAR una lección, nunca en medio de otra ventana.
    - Si toca «Ahora no»: vuelve a salir al terminar otra lección, mínimo 2 días después. Máximo 3 veces. Si ya la instaló, nunca más.
    - En iPhone: muestra los 2 pasos (Compartir → Agregar a inicio).
@@ -24,7 +24,8 @@
   if (standalone()) LS.set(K.inst, '1');
   const installed = () => standalone() || LS.get(K.inst) === '1';
   const canOffer = () => !installed() && (!!bip || IOS);
-  const rowOk = () => student() && !standalone(); // botón en Cuenta: siempre que no esté abierta como app
+  const rowOk = () => student(); // botón en Cuenta: SIEMPRE (si ya la tiene, al tocar le decimos que ya está instalada)
+  async function isInst() { if (standalone()) return true; try { if (navigator.getInstalledRelatedApps) { const a = await navigator.getInstalledRelatedApps(); if (a && a.some(x => x.platform === 'webapp')) return true; } } catch (e) { } return false; }
 
   /* íconos premium (mismo estilo de la plataforma) */
   const SV = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 22}" height="${w || 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -35,6 +36,7 @@
     zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     share: '<path d="M12 3v13"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>',
     addsq: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    ok: '<path d="M20 6 9 17l-5-5"/>',
     dots: '<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
     inst: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 21h8"/>'
   };
@@ -68,9 +70,9 @@
   let ov = null;
   function close() { if (ov) { ov.remove(); ov = null; } }
   function open(fromAcct) {
-    if (standalone() || (!fromAcct && installed())) return;
+    if (!fromAcct && (standalone() || installed())) return;
     close();
-    const ios = IOS && !bip, man = !IOS && !bip, dev = MOB ? 'celular' : 'computador';
+    const ios = IOS && !bip && !standalone(), dev = MOB ? 'celular' : 'computador';
     ov = document.createElement('div'); ov.className = 'pwa-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `<div class="pwa-c">
       <button class="pwa-x" aria-label="Cerrar">${SV(IC.x, 18)}</button>
@@ -79,7 +81,6 @@
       <p class="pwa-p">Entra con un toque desde tu ${MOB ? 'pantalla de inicio' : 'escritorio'}, como cualquier app.</p>
       <div class="pwa-bn"><span>${SV(IC.zap, 18)}Entras con un solo toque, sin buscar la página</span><span>${SV(MOB ? IC.phone : IC.pc, 18)}Se abre como app, en pantalla completa</span><span>${SV(IC.bell, 18)}Muy pronto: el aviso de tu lección del día</span></div>
       ${ios ? `<div class="pwa-ios"><b>Así de fácil, en 2 pasos:</b><div class="pwa-st"><i>1</i><span>Toca <b>Compartir</b></span><em>${SV(IC.share, 20)}</em></div><div class="pwa-st"><i>2</i><span>Toca <b>Agregar a inicio</b></span><em>${SV(IC.addsq, 20)}</em></div></div>
-        <button class="pwa-go">Entendido</button>` : man ? `<div class="pwa-ios"><b>Así de fácil, en 2 pasos:</b>${MOB ? `<div class="pwa-st"><i>1</i><span>Toca los <b>3 puntos</b> de arriba</span><em>${SV(IC.dots, 20)}</em></div><div class="pwa-st"><i>2</i><span>Toca <b>Instalar aplicación</b></span><em>${SV(IC.dl, 20)}</em></div>` : `<div class="pwa-st"><i>1</i><span>Arriba, en la barra de la página, toca <b>Instalar</b></span><em>${SV(IC.inst, 20)}</em></div><div class="pwa-st"><i>2</i><span>Confirma con <b>Instalar</b></span><em>${SV(IC.dl, 20)}</em></div>`}<p class="pwa-p" style="margin:8px 0 0">Si ahí dice <b>Abrir</b>, ya la tienes: búscala en tu ${MOB ? 'pantalla de inicio' : 'escritorio'}.</p></div>
         <button class="pwa-go">Entendido</button>` : `<button class="pwa-go">${SV(IC.dl, 18)}Instalar app · gratis</button>`}
       <button class="pwa-no">Ahora no</button></div>`;
     document.body.appendChild(ov);
@@ -87,11 +88,24 @@
     ov.querySelector('.pwa-x').onclick = close; ov.querySelector('.pwa-no').onclick = close;
     ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
     go.onclick = async () => {
-      if (ios || man || !bip) { close(); return; }
+      if (ios) { close(); return; }
+      if (await isInst()) return msg(true);
+      if (!bip) { go.disabled = true; for (let i = 0; i < 12 && !bip; i++) await new Promise(r => setTimeout(r, 250)); go.disabled = false; } // a veces Chrome tarda un momento
+      if (!bip) return msg(false);
       const ev = bip; bip = null;
       try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') LS.set(K.inst, '1'); } catch (e) { }
       close(); refreshAcct();
     };
+  }
+
+  /* mensaje corto dentro de la misma ventanita: ya instalada / intenta en unos minutos */
+  function msg(ok) {
+    if (!ov) return; const c = ov.querySelector('.pwa-c'); const where = MOB ? 'pantalla de inicio' : 'escritorio';
+    c.innerHTML = `<button class="pwa-x" aria-label="Cerrar">${SV(IC.x, 18)}</button><div class="pwa-ic"><img src="app-icon-192.png" alt="mrarrieta.com"></div>
+      <h3>${ok ? 'Ya tienes la app instalada' : 'Tu app está casi lista'}</h3>
+      <p class="pwa-p">${ok ? `Búscala en tu ${where} como <b>mrarrieta</b>.` : `Tu ${MOB ? 'celular' : 'computador'} está preparando la instalación. Vuelve a tocar <b>Instalar la app</b> en unos minutos.`}</p>
+      <button class="pwa-go">${ok ? SV(IC.ok, 18) : ''}Listo</button>`;
+    c.querySelector('.pwa-x').onclick = close; c.querySelector('.pwa-go').onclick = close;
   }
 
   /* «Mi cuenta» → fila «Instalar la app» (solo si se puede instalar y aún no está instalada) */
