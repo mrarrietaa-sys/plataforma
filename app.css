@@ -12345,3 +12345,21 @@ html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top
 .ad-mli .ok{color:#15803d;font-weight:700;white-space:nowrap}.ad-mli .no{color:#94a3b8;white-space:nowrap}
 .ad-mmore{display:block;width:100%;background:none;border:0;border-top:1px solid #eef2f7;padding:9px;font:700 13px inherit;font-family:inherit;color:#0B2A5B;text-decoration:underline;cursor:pointer}
 #ad-mkpi{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 📲 v878 · ventanita «Instala mrarrieta.com» */
+.pwa-ov{position:fixed;inset:0;z-index:9000;background:rgba(11,20,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;animation:pwaIn .25s ease}
+@keyframes pwaIn{from{opacity:0}to{opacity:1}}
+.pwa-c{position:relative;width:100%;max-width:370px;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:22px 20px 16px;text-align:center;color:#0B2A5B;box-shadow:0 24px 48px rgba(0,0,0,.3);animation:pwaUp .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pwaUp{from{transform:translateY(24px) scale(.96)}to{transform:none}}
+.pwa-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:#f1f4f9;color:#41506e;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pwa-ic{width:76px;height:76px;margin:2px auto 12px;border-radius:20px;background:#fff;border:1px solid #e6ebf2;box-shadow:0 8px 20px rgba(11,42,91,.16);overflow:hidden;display:flex;align-items:center;justify-content:center}.pwa-ic img{width:100%;height:100%}
+.pwa-c h3{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:800}
+.pwa-p{margin:0 0 14px;font-size:14px;color:#41506e;line-height:1.45}
+.pwa-bn{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;text-align:left}
+.pwa-bn span{display:flex;align-items:center;gap:10px;background:#f4f7fc;border:1px solid #e6ebf2;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.35}
+.pwa-bn svg{flex:none;color:#E3242B}
+.pwa-ios{background:#f4f7fc;border:1px solid #e6ebf2;border-radius:14px;padding:12px;margin:0 0 14px;text-align:left;font-size:14px}
+.pwa-st{display:flex;align-items:center;gap:10px;margin-top:9px}.pwa-st i{flex:none;width:24px;height:24px;border-radius:50%;background:#0B2A5B;color:#fff;font-style:normal;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.pwa-st span{flex:1}.pwa-st em{flex:none;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid #e6ebf2;color:#1a73e8;display:flex;align-items:center;justify-content:center}
+.pwa-go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#E3242B;color:#fff;font:inherit;font-weight:800;font-size:16px;padding:14px;cursor:pointer;box-shadow:0 8px 18px rgba(227,36,43,.28)}
+.pwa-no{display:block;margin:10px auto 0;border:0;background:none;color:#41506e;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 10px}
+@media (max-height:640px){.pwa-c{padding:16px 16px 10px}.pwa-ic{width:60px;height:60px;margin-bottom:8px}.pwa-c h3{font-size:18px}.pwa-p{margin-bottom:10px}.pwa-bn{gap:6px;margin-bottom:12px}.pwa-bn span{padding:7px 10px;font-size:13px}}
