@@ -1,4 +1,4 @@
-/* 📲 v887 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC
+/* 📲 v889 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC
    - Ventanita «Instala mrarrieta.com»: solo al volver al perfil después de TERMINAR una lección, nunca en medio de otra ventana.
    - Si toca «Ahora no»: vuelve a salir al terminar otra lección, mínimo 2 días después. Máximo 3 veces. Si ya la instaló, nunca más.
    - En iPhone: muestra los 2 pasos (Compartir → Agregar a inicio).
@@ -147,6 +147,7 @@
   const perm = () => { try { return Notification.permission; } catch (e) { return 'denied'; } };
   const myCode = () => { try { return window.MRAC && MRAC.code ? MRAC.code() : ''; } catch (e) { return ''; } };
   const api = (a, d) => window.MRAC && MRAC.call ? MRAC.call(a, Object.assign({ code: myCode() }, d || {})) : Promise.resolve({ ok: false, err: 'offline' });
+  IC.up = '<path d="m6 15 6-6 6 6"/>'; IC.dn = '<path d="m6 9 6 6 6-6"/>';
   IC.clock = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
   IC.bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
   IC.ok = IC.ok || '<path d="M20 6 9 17l-5-5"/>';
@@ -156,8 +157,11 @@
       + '.av-chs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.av-chs button{border:1px solid #dfe5ef;border-radius:14px;background:#fff;padding:9px 4px;font:inherit;font-size:15px;font-weight:800;color:#0B2A5B;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}.av-chs button small{font-weight:700;color:#41506e;font-size:12px}.av-chs button.on{border-color:#0B2A5B;background:#eaf0fa}'
       + '.av-set{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e6ebf2;border-radius:14px;padding:12px 14px;margin:0 0 10px;text-align:left;font-size:15px;font-weight:800}.av-set small{display:block;font-weight:700;color:#41506e;font-size:12.5px;margin-top:2px}'
       + '.av-tg{position:relative;width:48px;height:28px;flex:none;border:0;border-radius:14px;background:#cfd7e4;cursor:pointer;transition:background .2s}.av-tg:after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}.av-tg.on{background:#16a34a}.av-tg.on:after{left:24px}'
-      + '.av-time{display:flex;align-items:center;gap:6px;flex:none;border:1px solid #0B2A5B;border-radius:10px;padding:6px 8px 6px 10px;background:#eaf0fa;color:#0B2A5B;cursor:pointer}.av-sel{border:0;background:transparent;font:inherit;font-size:16px;font-weight:800;color:#0B2A5B;width:118px;padding:2px 0;outline:none}.av-sel::-webkit-calendar-picker-indicator{display:none}'
-      + '.av-st{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;margin:2px 0 12px}.av-st.ok{color:#16a34a}.av-st.off{color:#6b778c}'
+      + '.av-hset{display:block}.av-tp{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}.av-col{display:flex;flex-direction:column;align-items:center;gap:4px}.av-col b{width:60px;height:46px;border:1px solid #0B2A5B;border-radius:12px;background:#eaf0fa;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:#0B2A5B}'
+      + '.av-ar{width:42px;height:28px;border:0;border-radius:9px;background:#f1f4f9;color:#0B2A5B;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.av-ar:active{background:#dfe6f1}.av-dots{font-size:23px;font-weight:800}'
+      + '.av-ap{display:flex;flex-direction:column;gap:6px;margin-left:6px}.av-ap button{border:1px solid #dfe5ef;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;font-weight:800;background:#fff;color:#0B2A5B;cursor:pointer;white-space:nowrap}.av-ap button.on{background:#0B2A5B;color:#fff;border-color:#0B2A5B}'
+      + '@media (max-height:720px){.av-rec .pwa-c{padding:14px 16px 10px}.av-rec .av-ib{width:42px;height:42px;margin-bottom:6px}.av-rec .av-ib svg{width:22px;height:22px}.av-rec h3{font-size:18px;margin-bottom:8px}.av-rec .av-set{padding:8px 12px;margin-bottom:8px}.av-rec .av-col b{width:52px;height:38px;font-size:20px}.av-rec .av-ar{height:22px}.av-rec .av-tp{margin-top:4px}.av-rec .av-st{margin-bottom:8px}.av-rec .pwa-go{padding:11px}.av-rec .pwa-no{margin-top:4px}}'
+      + '.av-st{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;margin:2px 0 12px}.av-st.ok{color:#16a34a}.av-st.off{color:#6b778c}.av-st.bad{color:#E3242B}'
       + '.av-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9100;max-width:calc(100vw - 32px);background:#0B2A5B;color:#fff;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);animation:pwaUp .3s ease}';
     (document.head || document.documentElement).appendChild(st);
   })();
@@ -199,7 +203,7 @@
   function ownerAsk(other, hour) {
     const c = sheet(bellTop() + '<h3>¿Quieres recibir tus avisos en este ' + dev + '?</h3><p class="pwa-p">Los avisos de <b>' + esc(other) + '</b> dejarán de llegar aquí.</p><button class="pwa-go av-yes">' + SV(MOB ? IC.phone : IC.pc, 18) + 'Sí, es mi ' + dev + '</button><button class="pwa-no av-no">No, solo estoy de paso</button>', 'av-own');
     c.querySelector('.av-no').onclick = () => { LS.set(AV.skip + myCode().toUpperCase(), '1'); avClose(); };
-    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00') + '.'); else toast('No se pudo activar. Inténtalo en Cuenta → Mis recordatorios.'); };
+    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00')); else toast('No se pudo activar. Inténtalo en Cuenta → Mis recordatorios.'); };
   }
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
@@ -266,22 +270,32 @@
       c.querySelector('.av-claim').onclick = async (e) => { e.target.disabled = true; const r = await enable('18:00', true); avClose(); toast(r.ok ? 'Listo. Ahora los avisos de este ' + dev + ' son tuyos.' : 'No se pudo cambiar. Inténtalo de nuevo.'); };
       return;
     }
-    let on = !!(st.mine && st.on), h = hNorm(st.hour || '18:00');
+    let on = !!(st.mine && st.on); const hm = hNorm(st.hour || '18:00').split(':').map(Number); let H = hm[0], M = hm[1];
+    // v888: selector propio (flechas) dentro de la ventana: hora 1–12, minutos de 5 en 5, a. m. / p. m.
+    const col = (k, v) => '<div class="av-col"><button type="button" class="av-ar" data-k="' + k + '" data-d="1" aria-label="Subir">' + SV(IC.up, 18) + '</button><b class="av-' + k + '">' + v + '</b><button type="button" class="av-ar" data-k="' + k + '" data-d="-1" aria-label="Bajar">' + SV(IC.dn, 18) + '</button></div>';
     c.innerHTML = head
       + '<div class="av-set"><span>Aviso de mi lección<small>En este ' + dev + '</small></span><button type="button" class="av-tg' + (on ? ' on' : '') + '" aria-label="Activar avisos"></button></div>'
-      + '<div class="av-set"><span>Hora del aviso<small>Lunes a sábado</small></span><label class="av-time">' + SV(IC.clock, 18) + '<input type="time" class="av-sel" min="06:00" max="20:59" step="60" value="' + h + '" aria-label="Hora del aviso"></label></div>'
+      + '<div class="av-set av-hset"><span>Hora del aviso<small>Lunes a sábado</small></span><div class="av-tp">' + col('h', H % 12 || 12) + '<span class="av-dots">:</span>' + col('m', String(M).padStart(2, '0'))
+      + '<div class="av-ap"><button type="button" data-ap="am"' + (H < 12 ? ' class="on"' : '') + '>a. m.</button><button type="button" data-ap="pm"' + (H >= 12 ? ' class="on"' : '') + '>p. m.</button></div></div></div>'
       + '<div class="av-st ' + (on ? 'ok' : 'off') + '">' + (on ? SV(IC.ok, 16) + 'Activos en este ' + dev : 'Apagados en este ' + dev) + '</div>'
       + '<button class="pwa-go av-save">Guardar</button><button class="pwa-no av-cl">Cerrar</button>';
     c.querySelector('.pwa-x').onclick = avClose; c.querySelector('.av-cl').onclick = avClose;
-    const tg = c.querySelector('.av-tg'), sel = c.querySelector('.av-sel');
+    const tg = c.querySelector('.av-tg');
     tg.onclick = () => { on = !on; tg.classList.toggle('on', on); };
-    sel.onchange = sel.oninput = () => { if (sel.value) h = hNorm(sel.value); };
-    sel.onclick = () => { try { if (sel.showPicker) sel.showPicker(); } catch (x) { } }; // abre el reloj del celular / del navegador
+    const paint = () => { c.querySelector('.av-h').textContent = H % 12 || 12; c.querySelector('.av-m').textContent = String(M).padStart(2, '0'); c.querySelectorAll('.av-ap button').forEach(b => b.classList.toggle('on', (b.dataset.ap === 'pm') === (H >= 12))); };
+    c.querySelectorAll('.av-ar').forEach(b => b.onclick = () => {
+      const d = +b.dataset.d;
+      if (b.dataset.k === 'h') { const pm = H >= 12; let h12 = (H % 12 || 12) + d; if (h12 > 12) h12 = 1; if (h12 < 1) h12 = 12; H = (h12 % 12) + (pm ? 12 : 0); }
+      else { M = d > 0 ? (Math.floor(M / 5) * 5 + 5) % 60 : ((Math.ceil(M / 5) * 5 - 5) + 60) % 60; }
+      paint();
+    });
+    c.querySelectorAll('.av-ap button').forEach(b => b.onclick = () => { const pm = b.dataset.ap === 'pm'; if (pm && H < 12) H += 12; if (!pm && H >= 12) H -= 12; paint(); });
     c.querySelector('.av-save').onclick = async (e) => {
+      if (H < 6 || H > 20) { const w = c.querySelector('.av-st'); w.className = 'av-st bad'; w.textContent = 'Elige una hora entre 6:00 a. m. y 8:59 p. m.'; return; } // aviso dentro de la ventana (no tapa nada)
+      const h = String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0');
       e.target.disabled = true; LS.set(AV.asked, '1'); let r;
-      if (on && !(st.has && st.mine)) { r = await enable(h, false); if (r.other) return ownerAsk(r.other, h); avClose(); toast(r.ok ? 'Listo. Te avisaré a las ' + hLabel(h) + '.' : r.denied ? 'Debes tocar «Permitir» para recibir los avisos.' : 'No se pudo activar. Inténtalo de nuevo. (' + (r.err || '?') + ')'); return; }
-      if (sel.value && (sel.value < '06:00' || sel.value > '20:59')) { e.target.disabled = false; toast('Elige una hora entre 6:00 a. m. y 8:59 p. m.'); return; }
-      if (st.has && st.mine) { r = await api('avSet', { token: LS.get(AV.tok), on, hour: h }); avClose(); toast(r && r.ok ? (on ? 'Guardado. Te avisaré a las ' + hLabel(h) + '.' : 'Listo. Apagaste los avisos en este ' + dev + '.') : 'No se pudo guardar. Inténtalo de nuevo.'); return; }
+      if (on && !(st.has && st.mine)) { r = await enable(h, false); if (r.other) return ownerAsk(r.other, h); avClose(); toast(r.ok ? 'Listo. Te avisaré a las ' + hLabel(h) : r.denied ? 'Debes tocar «Permitir» para recibir los avisos.' : 'No se pudo activar. Inténtalo de nuevo. (' + (r.err || '?') + ')'); return; }
+      if (st.has && st.mine) { r = await api('avSet', { token: LS.get(AV.tok), on, hour: h }); avClose(); toast(r && r.ok ? (on ? 'Guardado. Te avisaré a las ' + hLabel(h) : 'Listo. Apagaste los avisos en este ' + dev + '.') : 'No se pudo guardar. Inténtalo de nuevo.'); return; }
       avClose();
     };
   }
