@@ -135,7 +135,7 @@
      - iPhone: solo funciona con la app instalada (abierta desde la pantalla de inicio).
      ===================================================================== */
   const AV = { tok: 'mra_av_tok', asked: 'mra_av_asked', day: 'mra_av_day', les: 'mra_av_les', vapid: 'mra_av_vapid', skip: 'mra_av_skip_' };
-  const FB_CFG = { apiKey: 'AIzaSyDd8s84rxw7DCSI908V1Ck1lCOdtOHGUzM', authDomain: 'mrarrieta-d0895.firebaseapp.com', projectId: 'mrarrieta-d0895', storageBucket: 'mrarrieta-d0895.firebasestorage.app', messagingSenderId: '96691217983', appId: '1:96691217983:web:20d9be9ee81c15461cba8a' };
+  const FB_CFG = { apiKey: 'AIzaSyDd8s84rxw7DCSI9O8V1Ck1lCOdtOHGUzM', authDomain: 'mrarrieta-d0895.firebaseapp.com', projectId: 'mrarrieta-d0895', storageBucket: 'mrarrieta-d0895.firebasestorage.app', messagingSenderId: '96691217983', appId: '1:96691217983:web:20d9be9ee81c15461cba8a' };
   const FB_V = '10.14.1';
   const HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   const hLabel = (h) => h === 12 ? '12:00 m.' : (h > 12 ? h - 12 : h) + ':00 ' + (h < 12 ? 'a. m.' : 'p. m.');
