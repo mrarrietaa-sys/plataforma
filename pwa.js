@@ -211,7 +211,7 @@
   function ownerAsk(other, hour) {
     const c = sheet(bellTop() + '<h3>¿Quieres recibir tus avisos en este ' + dev + '?</h3><p class="pwa-p">Los avisos de <b>' + esc(other) + '</b> dejarán de llegar aquí.</p><button class="pwa-go av-yes">' + SV(MOB ? IC.phone : IC.pc, 18) + 'Sí, es mi ' + dev + '</button><button class="pwa-no av-no">No, solo estoy de paso</button>', 'av-own');
     c.querySelector('.av-no').onclick = () => { LS.set(AV.skip + myCode().toUpperCase(), '1'); avClose(); };
-    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00')); else toast('No se pudo activar. Inténtalo en el botón «Avisos».'); };
+    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) { AVON = true; LS.set(AV.asked, '1'); dotPaint(); const pa = document.getElementById('pt-av'); if (pa && pa.offsetParent) avPage(pa); toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00')); } /* v894: la página Avisos y el puntito se actualizan al momento */ else toast('No se pudo activar. Inténtalo en el botón «Avisos».'); };
   }
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
