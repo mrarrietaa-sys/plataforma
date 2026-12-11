@@ -81,7 +81,7 @@
       <p class="muted">Cada clase dura 50 minutos y se reserva igual que las de tu plan.</p>
       <div class="by-qty"><span>Cantidad de clases</span><div class="by-step"><button type="button" id="bq-m" aria-label="Quitar una">${MRI('minus')}</button><b id="bq-n">1</b><button type="button" id="bq-p" aria-label="Agregar una">${MRI('plus')}</button></div></div>
       <table class="by-sum"><tr><td>Precio por clase</td><td><b>${fmt(unit)}</b> COP</td></tr><tr><td>Cantidad</td><td id="bq-c">1</td></tr><tr><td><b>Total</b></td><td><b id="bq-t">${fmt(unit)}</b> COP</td></tr>
-        <tr><td>Vigencia</td><td>Dentro de tu plan vigente${cycleEnd ? ' (hasta el ' + new Date(cycleEnd + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }) + ')' : ''}. No acumulables.</td></tr></table>
+        <tr><td>Vigencia</td><td>Dentro de tu plan vigente${cycleEnd ? ' (hasta el ' + new Date(cycleEnd + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + ')' : ''}. No acumulables.</td></tr></table>
       <p class="muted" style="font-size:13.5px">Comprar clases adicionales no cambia ni renueva tu membresía. Se suman a tu saldo solo cuando el pago queda confirmado.</p>
       ${payBlock('bx', 'Tus clases se suman solas, apenas se apruebe el pago')}`, { x: true });
     let n = Math.max(1, Math.min(10, +n0 || 1)); const pay = { kind: 'extra', n };

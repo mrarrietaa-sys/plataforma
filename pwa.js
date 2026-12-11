@@ -1,4 +1,4 @@
-/* 📲 v889 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC
+/* 📲 v891 · ETAPA 1 + 2 · mrarrieta.com como app en el celular y el PC (estudiantes, profes y familias)
    - Ventanita «Instala mrarrieta.com»: solo al volver al perfil después de TERMINAR una lección, nunca en medio de otra ventana.
    - Si toca «Ahora no»: vuelve a salir al terminar otra lección, mínimo 2 días después. Máximo 3 veces. Si ya la instaló, nunca más.
    - En iPhone: muestra los 2 pasos (Compartir → Agregar a inicio).
@@ -44,7 +44,7 @@
   /* ¿terminó una lección hace poco? (la plataforma guarda la hora en que termina cada lección) */
   function lastLessonAt() { let mx = 0; ['mra_m1_progress_v1', 'mra_m2_progress_v1', 'mra_m3_progress_v1', 'mra_m4_progress_v1'].forEach(k => { try { const s = JSON.parse(LS.get(k) || 'null'); const P = s && s.parts; if (P) Object.keys(P).forEach(id => { const r = P[id]; if (r && r.done && +r.at > mx) mx = +r.at; }); } catch (e) { } }); return mx; }
   const student = () => { try { const p = window.MRAP && MRAP.get(); return !!(p && p.type !== 'staff'); } catch (e) { return false; } };
-  const busy = () => [...document.querySelectorAll('.modal,.wel-modal,#tour,.ag-modal,[role="dialog"],.pwa-ov')].some(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+  const busy = () => [...document.querySelectorAll('.modal,.wel-modal,#tour,.ag-modal,[role="dialog"],.pwa-ov,.tp-modal,.tp-ct')].some(e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
   const onProfile = () => /(^|\/)(index\.html)?$/.test(location.pathname) && !!document.querySelector('.db');
 
   function eligible() {
@@ -145,8 +145,16 @@
   const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const avSupported = () => { try { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext !== false; } catch (e) { return false; } };
   const perm = () => { try { return Notification.permission; } catch (e) { return 'denied'; } };
-  const myCode = () => { try { return window.MRAC && MRAC.code ? MRAC.code() : ''; } catch (e) { return ''; } };
-  const api = (a, d) => window.MRAC && MRAC.call ? MRAC.call(a, Object.assign({ code: myCode() }, d || {})) : Promise.resolve({ ok: false, err: 'offline' });
+  // v891 · también en el portal de profes y en el portal familiar
+  const ROLE = /profesores\.html/.test(location.pathname) ? 'teacher' : /familia\.html/.test(location.pathname) ? 'family' : 'student';
+  const tSess = () => { try { return JSON.parse(sessionStorage.getItem('mra_tp_session') || 'null'); } catch (e) { return null; } };
+  const fCode = () => LS.get('mra_fam') || '';
+  const stCode = () => { try { return window.MRAC && MRAC.code ? MRAC.code() : ''; } catch (e) { return ''; } };
+  const myCode = () => ROLE === 'teacher' ? ((tSess() || {}).tcode ? 'T:' + tSess().tcode : '') : ROLE === 'family' ? (fCode() ? 'F:' + fCode() : '') : stCode();
+  const auth = () => ROLE === 'teacher' ? { tcode: (tSess() || {}).tcode, pin: (tSess() || {}).pin } : ROLE === 'family' ? { fcode: fCode() } : { code: stCode() };
+  const logged = () => ROLE === 'teacher' ? !!(tSess() && document.querySelector('.tp-dd')) : ROLE === 'family' ? !!(fCode() && document.querySelector('.fm-al')) : student();
+  const DID = (() => { let d = LS.get('mra_av_did'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); LS.set('mra_av_did', d); } return d; })(); // 1 aviso por aparato
+  const api = (a, d) => window.MRAC && MRAC.call ? MRAC.call(a, Object.assign(auth(), { did: DID }, d || {})) : Promise.resolve({ ok: false, err: 'offline' });
   IC.up = '<path d="m6 15 6-6 6 6"/>'; IC.dn = '<path d="m6 9 6 6 6-6"/>';
   IC.clock = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
   IC.bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
@@ -203,7 +211,7 @@
   function ownerAsk(other, hour) {
     const c = sheet(bellTop() + '<h3>¿Quieres recibir tus avisos en este ' + dev + '?</h3><p class="pwa-p">Los avisos de <b>' + esc(other) + '</b> dejarán de llegar aquí.</p><button class="pwa-go av-yes">' + SV(MOB ? IC.phone : IC.pc, 18) + 'Sí, es mi ' + dev + '</button><button class="pwa-no av-no">No, solo estoy de paso</button>', 'av-own');
     c.querySelector('.av-no').onclick = () => { LS.set(AV.skip + myCode().toUpperCase(), '1'); avClose(); };
-    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00')); else toast('No se pudo activar. Inténtalo en Cuenta → Mis recordatorios.'); };
+    c.querySelector('.av-yes').onclick = async (e) => { e.target.disabled = true; const r = await enable(hour || '18:00', true); avClose(); if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || hour || '18:00')); else toast('No se pudo activar. Inténtalo en el botón «Avisos».'); };
   }
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
@@ -225,8 +233,8 @@
       if (r.other) return ownerAsk(r.other, h);
       avClose();
       if (r.ok) toast('Listo. Te avisaré a las ' + hLabel(r.hour || h) + ', solo los días que no practiques.');
-      else if (r.denied) toast('Sin problema. Puedes activarlos cuando quieras en Cuenta → Mis recordatorios.');
-      else toast('No se pudo activar ahora. Inténtalo en Cuenta → Mis recordatorios. (' + (r.err || '?') + ')');
+      else if (r.denied) toast('Sin problema. Puedes activarlos cuando quieras en el botón «Avisos».');
+      else toast('No se pudo activar ahora. Inténtalo en el botón «Avisos». (' + (r.err || '?') + ')');
     };
   }
   function avAuto(tries) {
@@ -238,7 +246,7 @@
   /* 2) Al entrar: si este aparato tiene avisos de OTRA persona → «¿Quieres recibir tus avisos en este celular?» */
   async function ownerCheck(tries) {
     tries = tries || 0;
-    if (!avSupported() || perm() !== 'granted' || !LS.get(AV.tok) || !student() || !myCode()) return;
+    if (!avSupported() || perm() !== 'granted' || !LS.get(AV.tok) || !logged() || !myCode()) return;
     if (LS.get(AV.skip + myCode().toUpperCase())) return;
     const old = LS.get(AV.tok); let t = old; try { t = await getTok() || old; } catch (e) { }
     if (t !== old) await api('avMove', { token: t, prev: old }); // el navegador renovó el token: el aparato sigue siendo del mismo dueño
@@ -249,9 +257,9 @@
     }
   }
 
-  /* 3) Cuenta → Mis recordatorios */
+  /* 3) el botón «Avisos» */
   async function recModal() {
-    const head = bellTop() + '<h3>Mis recordatorios</h3>';
+    const head = bellTop() + '<h3>Aviso de tu lección</h3>';
     if (!avSupported()) {
       const c = sheet(head + '<p class="pwa-p">' + (IOS ? 'En iPhone los avisos funcionan con la app instalada. Ve a <b>Cuenta → Instalar la app</b> y ábrela desde tu pantalla de inicio.' : 'Este navegador no permite avisos. Ábrela en <b>Chrome</b> para recibirlos.') + '</p><button class="pwa-go">Entendido</button>', 'av-rec');
       c.querySelector('.pwa-go').onclick = avClose; return;
@@ -299,7 +307,7 @@
       avClose();
     };
   }
-  function recRow() {
+  function recRow() { return; /* v891: «Mis recordatorios» ya no va en Cuenta: todo está en el botón «Avisos» */
     const sec = document.querySelector('.pg[data-pgk="me"]'); if (!sec || !student() || sec.querySelector('.av-row')) return;
     const box = sec.querySelector('.pg-rows'); if (!box) return;
     const row = document.createElement('button'); row.className = 'pg-row av-row'; row.type = 'button';
@@ -307,9 +315,138 @@
     row.onclick = (e) => { e.preventDefault(); e.stopPropagation(); recModal(); };
     const pr = box.querySelector('.pwa-row'); box.insertBefore(row, pr ? pr.nextSibling : box.firstChild);
   }
-  let aq = 0, chk = ''; const ownerSoon = () => { const c = myCode(); if (c && c !== chk && student()) { chk = c; setTimeout(() => ownerCheck(0), 2500); } }; // también al iniciar sesión (sin recargar la página)
+  let aq = 0, chk = ''; const ownerSoon = () => { const c = myCode(); if (c && c !== chk && logged()) { chk = c; setTimeout(() => ownerCheck(0), 2500); } }; // también al iniciar sesión (sin recargar la página)
   try { new MutationObserver(() => { if (aq) return; aq = setTimeout(() => { aq = 0; recRow(); ownerSoon(); }, 450); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) { }
   window.addEventListener('load', () => { setTimeout(() => { recRow(); avAuto(0); }, 2000); setTimeout(ownerSoon, 2500); });
-  window.MRAV = { wants: avWants, shownToday: () => LS.get(AV.day) === todayISO(), open: recModal, enable };
+  /* =====================================================================
+     🔔 v891 · BOTÓN «AVISOS» (estudiantes: menú de abajo / menú del PC) · PROFES (obligatorio) · FAMILIAS
+     - Un solo botón «Activar avisos». Puntito rojo mientras no estén activos en este aparato.
+     - iPhone: muestra solo los 3 pasos de iPhone (Apple exige la app instalada).
+     - PC: todo centrado, en 2 columnas.
+     ===================================================================== */
+  IC.cal = '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'; IC.vid = '<path d="m22 8-6 4 6 4V8z"/><rect width="14" height="12" x="2" y="6" rx="2"/>';
+  IC.msg = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'; IC.xc = '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>';
+  IC.book = '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'; IC.card = '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>';
+  IC.okc = '<circle cx="12" cy="12" r="10"/><path d="m8 12.5 3 3 5-6"/>'; IC.gift = '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>';
+  IC.heart = '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'; IC.tclock = '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';
+  IC.app = '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/>'; IC.lock = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+  (function css2() {
+    if (document.getElementById('av-css2')) return; const st = document.createElement('style'); st.id = 'av-css2';
+    st.textContent = '.wrap.db[data-pg="av"] .pg[data-pgk="av"]{display:block}.sd-tab button[data-st="av"],.db-pgnav button[data-pg="av"]{position:relative}.sd-tab .av-dot,.db-pgnav .av-dot{position:absolute;top:4px;left:calc(50% + 6px);width:10px;height:10px;border-radius:50%;background:#E11D2A;border:2px solid #fff}'
+      + '.db-pgnav .av-dot{left:24px;top:4px}'
+      + '.avp{max-width:620px;margin:0 auto;text-align:center}.avp h2{margin:0 0 12px;font-size:23px;color:#0B2A5B;text-align:center}.avp-c{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;text-align:center;margin:0 0 12px}'
+      + '.avp-c b.t{display:block;font-size:17px;color:#0B2A5B;margin-bottom:2px}.avp-c p{margin:0 0 10px;font-size:14px;color:#41506e}.avp-go{width:100%;border:0;border-radius:13px;padding:12px;background:#E11D2A;color:#fff;font:inherit;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}'
+      + '.avp-on{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:14px;background:#E7F6EC;border:1px solid #86D19E;color:#166534;font-weight:800;font-size:15px;margin:0 0 12px}'
+      + '.avp-h{font-weight:800;font-size:13.5px;color:#64748b;margin:2px 0 8px}.avp-l{display:grid;gap:6px}.avp-i{display:flex;gap:11px;align-items:center;padding:8px 11px;border-radius:13px;background:#fff;border:1px solid #e2e8f0;text-align:left}'
+      + '.avp-i>i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}.avp-i b{display:block;font-size:14.5px;color:#0B2A5B}.avp-i small{display:block;font-size:13px;color:#64748b;line-height:1.3}'
+      + '.avp-off{display:block;margin:12px auto 0;border:0;background:none;color:#64748b;font:inherit;font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}'
+      + '.avp-st{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#F8FAFD;border:1px solid #e2e8f0;text-align:left;margin:0 0 7px}.avp-st>i{flex:none;width:26px;height:26px;border-radius:50%;background:#0B2A5B;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}.avp-st span{flex:1;font-size:14px;color:#0B2A5B}.avp-st em{color:#1D4ED8;display:flex}'
+      + '@media(min-width:900px){.avp-l{grid-template-columns:1fr 1fr;gap:10px}.avp-i{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px}}'
+      + '.avm .pwa-c{max-width:520px}.avm .avp-l{margin:0 0 12px}.avm .avp-i{padding:7px 10px}.avm .avp-i>i{width:30px;height:30px}.avm h3{margin-bottom:4px}'
+      + '@media(max-height:700px){.avm .pwa-c{padding:12px 14px 10px}.avm .av-ib{width:40px;height:40px;margin-bottom:4px}.avm .avp-i small{display:none}}'
+      + '.tp-mi.av-tmi small.on{color:#166534;font-weight:800}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  const cols = { b: '#1D4ED8', r: '#E11D2A', t: '#0F766E', v: '#7C3AED', g: '#16a34a', o: '#B45309' };
+  const item = (ic, c, t, s) => '<div class="avp-i"><i style="background:' + cols[c] + '1a;color:' + cols[c] + '">' + SV(IC[ic], 18) + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span></div>';
+  const iosSteps = (n3) => '<div class="avp-st"><i>1</i><span>Toca <b>Compartir</b> (abajo en Safari)</span><em>' + SV(IC.share, 20) + '</em></div><div class="avp-st"><i>2</i><span>Toca <b>Agregar a inicio</b></span><em>' + SV(IC.addsq, 20) + '</em></div>' + (n3 ? '<div class="avp-st"><i>3</i><span>Abre <b>mrarrieta</b> desde tu pantalla de inicio y toca <b>Activar avisos</b></span><em>' + SV(IC.app, 20) + '</em></div>' : '');
+  const needInstall = () => IOS && !standalone();
+  let AVON = null; // ¿avisos activos en este aparato? (null = aún no se sabe)
+  async function avState() {
+    if (!avSupported() || perm() !== 'granted' || !LS.get(AV.tok)) { AVON = false; return AVON; }
+    const r = await api('avGet', { token: LS.get(AV.tok) }); AVON = !!(r && r.ok && r.has && r.mine && r.on); if (AVON && r.hour) LS.set('mra_av_hour', r.hour); return AVON;
+  }
+  function dotPaint() { document.querySelectorAll('.sd-tab button[data-st="av"], .db-pgnav button[data-pg="av"]').forEach(b => { let d = b.querySelector('.av-dot'); if (AVON === false) { if (!d) { d = document.createElement('i'); d.className = 'av-dot'; b.appendChild(d); } } else if (d) d.remove(); }); }
+  async function turnOn(btn) {
+    if (btn) btn.disabled = true; const r = await enable(LS.get('mra_av_hour') || '18:00', false); if (btn) btn.disabled = false;
+    if (r.other) { ownerAsk(r.other, '18:00'); return false; }
+    if (r.ok) { AVON = true; LS.set(AV.asked, '1'); dotPaint(); toast('Listo. Tus avisos quedaron activados en este ' + dev + '.'); return true; }
+    toast(r.denied ? 'Debes tocar «Permitir» para recibir los avisos.' : 'No se pudo activar. Inténtalo de nuevo.'); return false;
+  }
+  /* lista de avisos según el plan (estudiantes) */
+  function planList() {
+    let eff = 'free', trial = false; try { const pl = MRAP.plan(); eff = pl.eff || 'free'; trial = !!(MRAP.isTrial && MRAP.isTrial()); } catch (e) { }
+    const minor = document.body.classList.contains('ag-kids') || document.body.classList.contains('ag-teens');
+    const L = [];
+    if (trial || eff === 'free') { L.push(['okc', 'b', 'Confirma tu clase gratis', 'Un toque para confirmarla'], ['vid', 'b', 'Tu clase empieza en 30 minutos', 'Tu clase gratis con el profe'], ['xc', 'o', 'El profe canceló tu clase', 'Te mostramos otros horarios'], ['msg', 'v', 'El profe te escribió', 'Lo lees en la plataforma'], ['book', 'r', 'Tu lección de hoy te espera', 'Solo si no has practicado']); if (!minor) L.push(['gift', 't', 'Tu acceso gratis termina', 'Elige tu plan y sigue']); }
+    else if (eff === 'premium') { L.push(['vid', 'b', 'Tu clase empieza en 30 minutos', '30 minutos antes de cada clase'], ['xc', 'o', 'El profe canceló tu clase', 'La clase vuelve a tu saldo'], ['msg', 'v', 'El profe te escribió', 'Lo lees en la plataforma'], ['book', 'r', 'Tu lección de hoy te espera', 'Solo si no has practicado']); if (!minor) L.push(['card', 't', 'Tu plan vence mañana', 'También el día que vence'], ['okc', 'g', 'Pago recibido', 'Tu plan está activo']); }
+    else { L.push(['book', 'r', 'Tu lección de hoy te espera', 'Solo si no has practicado'], ['cal', 'b', 'Nuevo tema disponible', 'Cuando se abre tu siguiente tema']); if (!minor) L.push(['okc', 'g', 'Pago recibido', 'Tu plan está activo'], ['card', 't', 'Tu plan vence mañana', 'También el día que vence']); }
+    return L.map(x => item.apply(null, x)).join('');
+  }
+  const ago = (d) => { const s = String(d || ''); const m = s.match(/^(\d{4})-(\d{2})-(\d{2})\D+(\d{2}):(\d{2})/); if (!m) return ''; const dt = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]); const td = new Date(); const y = new Date(td); y.setDate(td.getDate() - 1); const hr = dt.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); return (dt.toDateString() === td.toDateString() ? 'Hoy' : dt.toDateString() === y.toDateString() ? 'Ayer' : dt.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })) + ' · ' + hr; };
+  const icFor = (x) => { const t = String(x.type || ''), ti = String(x.title || ''); if (/empieza en/i.test(ti)) return ['vid', 'r']; if (/cancel/i.test(ti)) return ['xc', 'o']; if (t === 'chat' || t === 'msg' || /escribi/i.test(ti)) return ['msg', 'v']; if (t === 'plan' || t === 'compra') return ['card', 't']; if (t === 'tema' || t === 'tarea') return ['book', 'r']; return ['cal', 'b']; };
+  async function avPage(el) {
+    if (!el) return; const D = dev;
+    el.innerHTML = '<div class="avp"><h2>Avisos</h2><p class="pwa-p">Cargando…</p></div>';
+    if (AVON === null) await avState(); dotPaint();
+    let h = '<div class="avp"><h2>Avisos</h2>';
+    if (needInstall()) h += '<div class="avp-c"><div class="av-ib">' + SV(IC.bell, 26) + '</div><b class="t">Activa tus avisos</b><p>En iPhone, Apple pide instalar la app primero. Son 3 pasos:</p>' + iosSteps(true) + '</div><div class="avp-h">Estos son los avisos que te enviaremos</div><div class="avp-l">' + planList() + '</div>';
+    else if (!avSupported()) h += '<div class="avp-c"><b class="t">Este navegador no permite avisos</b><p>Abre mrarrieta.com en <b>Chrome</b> para recibirlos.</p></div>';
+    else if (perm() === 'denied') h += '<div class="avp-c"><b class="t">Los avisos están bloqueados</b><p>Toca el <b>candado</b> junto a la dirección de la página → <b>Notificaciones</b> → <b>Permitir</b>, y vuelve aquí.</p></div>';
+    else if (!AVON) h += '<div class="avp-c"><b class="t">Activa tus avisos</b><p>Máximo 1 aviso al día. Nunca de noche ni domingos.</p><button class="avp-go" id="avp-on">' + SV(IC.bell, 18) + 'Activar avisos</button></div><div class="avp-h">Estos son los avisos que te enviaremos</div><div class="avp-l">' + planList() + '</div>';
+    else {
+      let N = []; try { N = (window.MRAC && MRAC.notifications ? MRAC.notifications() : []) || []; } catch (e) { }
+      N = N.slice(0, 6);
+      h += '<div class="avp-on">' + SV(IC.okc, 20) + 'Avisos activados en este ' + D + '</div>'
+        + (N.length ? '<div class="avp-h">Tus avisos</div><div class="avp-l">' + N.map(x => { const k = icFor(x); return item(k[0], k[1], esc(String(x.title || '').replace(/^[^\p{L}\p{N}¡¿]+/u, '')), esc(String(x.body || '').slice(0, 70)) + (ago(x.date) ? ' · ' + ago(x.date) : '')); }).join('') + '</div>' : '<div class="avp-h">Estos son los avisos que te llegarán</div><div class="avp-l">' + planList() + '</div>')
+        + '<div class="avp-c" style="margin-top:12px"><b class="t">Aviso de tu lección</b><p>Te aviso a las <b>' + hLabel(LS.get('mra_av_hour') || '18:00') + '</b>, solo los días que no hayas practicado.</p><button class="avp-off" id="avp-hr" style="margin:0 auto">Cambiar la hora</button></div>'
+        + '<button class="avp-off" id="avp-off">Desactivar avisos</button>';
+    }
+    el.innerHTML = h + '</div>';
+    const on = el.querySelector('#avp-on'); if (on) on.onclick = async () => { if (await turnOn(on)) avPage(el); };
+    const hr = el.querySelector('#avp-hr'); if (hr) hr.onclick = () => { recModal(); const iv = setInterval(() => { if (!avOv) { clearInterval(iv); AVON = null; avPage(el); } }, 600); };
+    const off = el.querySelector('#avp-off'); if (off) off.onclick = async () => { off.disabled = true; const r = await api('avSet', { token: LS.get(AV.tok), on: false }); if (r && r.ok) { AVON = false; dotPaint(); toast('Listo. Apagaste los avisos en este ' + D + '.'); avPage(el); } else { off.disabled = false; toast('No se pudo. Inténtalo de nuevo.'); } };
+  }
+  /* 👩‍🏫 PROFES: obligatorio (después de su ventana de disponibilidad) + «Mi cuenta» → Avisos e Instalar la app */
+  const T_LIST = () => item('cal', 'b', 'Te reservaron una clase', 'Correo y aviso al instante') + item('vid', 'r', 'Tu clase empieza en 30 minutos', 'Igual que al estudiante') + item('msg', 'v', 'Un estudiante te escribió', 'Al instante') + item('tclock', 'o', 'Tu disponibilidad se pausa mañana', 'Si no entras al portal');
+  let tBusy = 0;
+  async function teacherGate(tries) {
+    tries = tries || 0; if (ROLE !== 'teacher' || tBusy) return;
+    if (!logged()) { if (tries < 60) setTimeout(() => teacherGate(tries + 1), 1500); return; }
+    if (!needInstall() && !avSupported()) return; // navegador sin avisos: no se bloquea el portal
+    if (AVON === null) await avState(); tMenu();
+    if (AVON) return;
+    if (busy() || document.hidden) { if (tries < 400) setTimeout(() => teacherGate(tries + 1), 1500); return; } // primero su disponibilidad (y cualquier otra ventana)
+    tBusy = 1; const head = '<div class="av-ib">' + SV(IC.bell, 26) + '</div><h3>Activa tus avisos para continuar</h3>';
+    let body;
+    if (needInstall()) body = '<p class="pwa-p">En iPhone, Apple pide instalar la app primero. Son 3 pasos:</p>' + iosSteps(true);
+    else if (perm() === 'denied') body = '<p class="pwa-p">Los avisos están bloqueados en este navegador. Toca el <b>candado</b> junto a la dirección → <b>Notificaciones</b> → <b>Permitir</b>.</p><button class="pwa-go av-re">Ya lo hice</button>';
+    else body = '<p class="pwa-p">Es obligatorio para todos los profes. Te avisamos en este ' + dev + ':</p><div class="avp-l">' + T_LIST() + '</div><button class="pwa-go av-on">' + SV(IC.bell, 18) + 'Activar avisos</button>';
+    avClose(); avOv = document.createElement('div'); avOv.className = 'pwa-ov avm'; avOv.setAttribute('role', 'dialog'); avOv.setAttribute('aria-modal', 'true');
+    avOv.innerHTML = '<div class="pwa-c">' + head + body + '<p class="pwa-p" style="margin:10px 0 0;font-size:12.5px;display:flex;gap:5px;align-items:center;justify-content:center">' + SV(IC.lock, 13) + 'El portal se abre cuando los actives</p></div>';
+    document.body.appendChild(avOv);
+    const re = avOv.querySelector('.av-re'); if (re) re.onclick = () => location.reload();
+    const go = avOv.querySelector('.av-on'); if (go) go.onclick = async () => { if (await turnOn(go)) { avClose(); tBusy = 0; tMenu(); } };
+  }
+  function tMenu() {
+    if (ROLE !== 'teacher') return; const dd = document.querySelector('.tp-ddb[data-dd="me"]'); const m = dd && dd.parentElement.querySelector('.tp-ddm'); if (!m) return;
+    let a = m.querySelector('.av-tmi');
+    if (!a) {
+      a = document.createElement('button'); a.className = 'tp-mi av-tmi'; a.type = 'button';
+      const b = document.createElement('button'); b.className = 'tp-mi pwa-tmi'; b.type = 'button';
+      b.innerHTML = '<i class="ib">' + SV(IC.dl, 20) + '</i><span><b>Instalar la app</b><small>Gratis · entra con un toque</small></span>';
+      b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); open(true); };
+      a.onclick = async (e) => { e.preventDefault(); e.stopPropagation(); if (!AVON) { tBusy = 0; return teacherGate(0); } sheet(bellTop() + '<h3>Avisos</h3><div class="avp-on">' + SV(IC.okc, 20) + 'Activados en este ' + dev + '</div><div class="avp-l">' + T_LIST() + '</div><button class="pwa-go av-cl">Cerrar</button>', 'avm').querySelector('.av-cl').onclick = avClose; };
+      m.insertBefore(b, m.firstChild); m.insertBefore(a, m.firstChild);
+    }
+    a.innerHTML = '<i class="ib">' + SV(IC.bell, 20) + '</i><span><b>Avisos</b><small' + (AVON ? ' class="on"' : '') + '>' + (AVON ? 'Activados en este ' + dev : 'Toca para activarlos') + '</small></span>';
+  }
+  /* 👨‍👩‍👧 FAMILIAS: fila «Avisos en este celular» encima de «Alerta de 7 días» */
+  async function famRow() {
+    if (ROLE !== 'family') return; const al = document.querySelector('.fm-al'); if (!al || al.querySelector('.av-fam')) return;
+    const r0 = al.querySelector('.fm-alr'); if (!r0) return;
+    const row = document.createElement('div'); row.className = 'fm-alr av-fam';
+    const paint = () => { row.innerHTML = '<span class="fm-ali">' + SV(IC.bell, 20) + '</span><span><b>Avisos en este ' + dev + '</b><br>' + (needInstall() ? 'En iPhone: instala la app (Compartir → Agregar a inicio) y actívalos desde ella.' : 'Clase de mañana, 3 días sin practicar y el plan por vencer.') + '</span><button class="fm-sw' + (AVON ? ' on' : '') + '" role="switch" aria-checked="' + !!AVON + '" aria-label="Avisos en este ' + dev + '"' + (needInstall() ? ' disabled' : '') + '></button>';
+      const sw = row.querySelector('.fm-sw'); sw.onclick = async () => { sw.disabled = true; if (!AVON) await turnOn(null); else { const r = await api('avSet', { token: LS.get(AV.tok), on: false }); if (r && r.ok) AVON = false; } sw.disabled = false; paint(); }; };
+    al.insertBefore(row, r0); await avState(); paint();
+  }
+  if (ROLE !== 'student') {
+    let fq = 0; try { new MutationObserver(() => { if (fq) return; fq = setTimeout(() => { fq = 0; if (ROLE === 'family') famRow(); else { tMenu(); if (!tBusy && AVON !== true) teacherGate(0); } }, 500); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+    window.addEventListener('load', () => setTimeout(() => { if (ROLE === 'family') famRow(); else teacherGate(0); }, 1500));
+  } else {
+    window.addEventListener('load', () => setTimeout(async () => { if (student()) { await avState(); dotPaint(); const w = document.querySelector('.wrap.db[data-pg="av"]'); if (w) avPage(document.getElementById('pt-av')); } }, 3000));
+    let dq = 0, dst = 0, avWho = ''; try { new MutationObserver(() => { if (dq) return; dq = setTimeout(async () => { dq = 0; if (stCode() !== avWho) { avWho = stCode(); AVON = null; } if (AVON === null && !dst && student() && document.querySelector('.sd-tab, .db-pgnav')) { dst = 1; await avState(); dst = 0; } if (AVON !== null) dotPaint(); }, 600); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  }
+  window.MRAV = { wants: avWants, shownToday: () => LS.get(AV.day) === todayISO(), open: recModal, enable, page: avPage, state: avState };
   window.MRPWA = { open: () => open(true), installed, eligible };
 })();

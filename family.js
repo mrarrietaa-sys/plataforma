@@ -92,7 +92,7 @@
   const LVN = ['', 'A1 Elemental', 'A2 Básico', 'B1 Intermedio', 'B2 Avanzado'];
   const GOALN = { kc: 'Ir bien en el colegio', kj: 'Jugar y ver videos', kv: 'Viajar en familia', km: 'Música y canciones', tc: 'Colegio y exámenes', ts: 'Series, música y redes', tg: 'Videojuegos y amigos', tx: 'Viajar o estudiar afuera', v: 'Viajar', t: 'Trabajo', e: 'Estudios' };
   const MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
-  const fD = (iso) => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()]; };
+  const fD = (iso) => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()] + ' de ' + d.getFullYear(); }; /* v891: siempre con el año */
   const money = (n) => '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' COP';
   function toastF(t) { const d = document.createElement('div'); d.className = 'fm-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
   // 👧 detalle de un hijo: avance, semana, camino, próximas clases y comentario del profe
