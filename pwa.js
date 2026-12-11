@@ -342,6 +342,7 @@
       + '.avp-off{display:block;margin:12px auto 0;border:0;background:none;color:#64748b;font:inherit;font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}'
       + '.avp-st{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#F8FAFD;border:1px solid #e2e8f0;text-align:left;margin:0 0 7px}.avp-st>i{flex:none;width:26px;height:26px;border-radius:50%;background:#0B2A5B;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}.avp-st span{flex:1;font-size:14px;color:#0B2A5B}.avp-st em{color:#1D4ED8;display:flex}'
       + '@media(min-width:900px){.avp-l{grid-template-columns:1fr 1fr;gap:10px}.avp-i{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px}}'
+      + '@media(min-width:900px){.avp{max-width:860px}.avp h2{margin-bottom:10px}.avp .avp-on{max-width:620px;margin-left:auto;margin-right:auto}.avp .avp-l{display:flex;flex-wrap:wrap;justify-content:center}.avp .avp-l>.avp-i{flex:0 0 calc((100% - 20px) / 3);box-sizing:border-box;padding:12px 10px}}' /* v893: PC en 3 columnas, todo a la vista */
       + '@media(max-width:899px){.avp .avp-l{grid-template-columns:1fr 1fr;gap:8px}.avp .avp-i{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:10px 6px}.avp .avp-i b{font-size:13.5px;line-height:1.25}.avp .avp-i small{font-size:12px}}'
       + '.avm .pwa-c{max-width:520px}.avm .avp-l{margin:0 0 12px}.avm .avp-i{padding:7px 10px}.avm .avp-i>i{width:30px;height:30px}.avm h3{margin-bottom:4px}'
       + '@media(max-height:700px){.avm .pwa-c{padding:12px 14px 10px}.avm .av-ib{width:40px;height:40px;margin-bottom:4px}.avm .avp-i small{display:none}}'
@@ -446,6 +447,6 @@
     window.addEventListener('load', () => setTimeout(async () => { if (student()) { await avState(); dotPaint(); const w = document.querySelector('.wrap.db[data-pg="av"]'); if (w) avPage(document.getElementById('pt-av')); } }, 3000));
     let dq = 0, dst = 0, avWho = ''; try { new MutationObserver(() => { if (dq) return; dq = setTimeout(async () => { dq = 0; if (stCode() !== avWho) { avWho = stCode(); AVON = null; } if (AVON === null && !dst && student() && document.querySelector('.sd-tab, .db-pgnav')) { dst = 1; await avState(); dst = 0; } if (AVON !== null) dotPaint(); }, 600); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) { }
   }
-  window.MRAV = { wants: avWants, shownToday: () => LS.get(AV.day) === todayISO(), open: recModal, enable, page: avPage, state: avState };
+  window.MRAV = Object.assign(window.MRAV || {}, { wants: avWants, shownToday: () => LS.get(AV.day) === todayISO(), open: recModal, enable, page: avPage, state: avState }); /* v893: se suma al MRAV del avatar (antes lo borraba) */
   window.MRPWA = { open: () => open(true), installed, eligible };
 })();

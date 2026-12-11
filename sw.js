@@ -9,7 +9,7 @@ self.addEventListener('push', (e) => {
   const title = d.title || 'mrarrieta.com';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || 'Tu lección de hoy te espera.',
-    icon: 'app-icon-192.png?v=883', badge: 'app-icon-192.png?v=883',
+    icon: 'app-icon-192.png?v=893', badge: 'app-badge-96.png?v=893',
     tag: d.tag || 'mra', renotify: false,
     data: { url: d.url || 'index.html?app=1' }
   }));

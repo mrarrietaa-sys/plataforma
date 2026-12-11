@@ -12363,3 +12363,34 @@ html body .modal:has(>.lv-rules) .lv-rules li:has(>span>svg.emo)>div{padding-top
 .pwa-go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#E3242B;color:#fff;font:inherit;font-weight:800;font-size:16px;padding:14px;cursor:pointer;box-shadow:0 8px 18px rgba(227,36,43,.28)}
 .pwa-no{display:block;margin:10px auto 0;border:0;background:none;color:#41506e;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 10px}
 @media (max-height:640px){.pwa-c{padding:16px 16px 10px}.pwa-ic{width:60px;height:60px;margin-bottom:8px}.pwa-c h3{font-size:18px}.pwa-p{margin-bottom:10px}.pwa-bn{gap:6px;margin-bottom:12px}.pwa-bn span{padding:7px 10px;font-size:13px}}
+/* v893 · Premium en azul en toda la plataforma (el rojo solo en las etiquetas «Recomendado» y «Crea tu plan») */
+.c-y .ic{background:#0B2A5B!important}
+.lp-pl.hot{border-color:#0B2A5B;box-shadow:0 10px 24px rgba(11,42,91,.14)}
+.lp-pl.hot .lp-pb{background:#0B2A5B;color:#fff}
+.in-plans .in-plan.lp-pl.hot{border-color:#0B2A5B}
+.pl-mine.premium .pl-mine-ic{background:#e6efff!important;color:#0B2A5B!important}
+#pt-plan h2 .mri{color:#0B2A5B}
+.db-chip.premium{background:#e6efff!important;color:#0B2A5B!important}
+.pl-card.premium .pl-hi{background:#e6efff;color:#0B2A5B}
+.pv.hot .pv-ic{background:#e6efff;color:#0B2A5B}
+/* v893 · el cohete de la portada ya no tapa la ventana de planes */
+body:has(.hpl-bg) .pt-rkt,body:has(.modal) .ld-login .pt-rkt,body:has(.hpl-bg) img[src^="mra-x-rocket2"],body:has(.modal) img[src^="mra-x-rocket2"]{visibility:hidden!important}
+/* v893 · estudiante gratis: su clase gratis (Clases) y su ruta (Módulos) */
+.fch,.frt{background:#fff;border:1px solid #DCE4F0;border-radius:18px;padding:16px;text-align:center;margin:0 0 12px;color:#0B2A5B;box-sizing:border-box}
+.fch *,.frt *{box-sizing:border-box}
+.fch-ic{width:44px;height:44px;border-radius:13px;background:#FFECEC;color:#E3242B;display:grid;place-items:center;margin:0 auto 6px}.fch-ic .mri{width:22px;height:22px}
+.fch h3,.frt h3{margin:0;font-size:18px;color:#0B2A5B}
+.fch p,.frt p{margin:3px 0 10px;color:#4A5B78;font-size:13.5px;line-height:1.35}
+.fch-s{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 auto 12px;max-width:560px}
+.fch-s div{background:#F7FAFF;border-radius:12px;padding:8px 4px;font-size:12.5px;line-height:1.25;color:#0B2A5B}
+.fch-s b{display:block;width:22px;height:22px;border-radius:50%;background:#0B2A5B;color:#fff;margin:0 auto 4px;font-size:12px;line-height:22px}
+.fch-b,.frt-b{display:block;width:100%;max-width:360px;margin:0 auto;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;background:#0B2A5B;color:#fff;cursor:pointer;font-family:inherit}
+.fch-n{margin:8px 0 0!important;font-size:12.5px!important}
+.fch-w{background:#F7FAFF;border-radius:12px;padding:8px 10px;margin:0!important}
+.frt{margin-top:12px}
+.frt-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.frt-g div{border-radius:14px;padding:10px 6px;text-align:center;font-size:12.5px;color:#4A5B78;background:#F1F4F9;border:1px solid #DCE4F0}
+.frt-g div b{display:block;color:#0B2A5B;font-size:14.5px;white-space:nowrap}
+.frt-g div .mri{width:16px;height:16px;margin:0 auto 3px;display:block}
+.frt-g div.on{background:#0B2A5B;color:#cfe0ff;border-color:#0B2A5B}.frt-g div.on b{color:#fff}
+@media(min-width:900px){.frt-g{grid-template-columns:repeat(4,1fr)}}
