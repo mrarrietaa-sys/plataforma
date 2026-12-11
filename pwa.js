@@ -342,6 +342,7 @@
       + '.avp-off{display:block;margin:12px auto 0;border:0;background:none;color:#64748b;font:inherit;font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}'
       + '.avp-st{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#F8FAFD;border:1px solid #e2e8f0;text-align:left;margin:0 0 7px}.avp-st>i{flex:none;width:26px;height:26px;border-radius:50%;background:#0B2A5B;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}.avp-st span{flex:1;font-size:14px;color:#0B2A5B}.avp-st em{color:#1D4ED8;display:flex}'
       + '@media(min-width:900px){.avp-l{grid-template-columns:1fr 1fr;gap:10px}.avp-i{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px}}'
+      + '@media(max-width:899px){.avp .avp-l{grid-template-columns:1fr 1fr;gap:8px}.avp .avp-i{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:10px 6px}.avp .avp-i b{font-size:13.5px;line-height:1.25}.avp .avp-i small{font-size:12px}}'
       + '.avm .pwa-c{max-width:520px}.avm .avp-l{margin:0 0 12px}.avm .avp-i{padding:7px 10px}.avm .avp-i>i{width:30px;height:30px}.avm h3{margin-bottom:4px}'
       + '@media(max-height:700px){.avm .pwa-c{padding:12px 14px 10px}.avm .av-ib{width:40px;height:40px;margin-bottom:4px}.avm .avp-i small{display:none}}'
       + '.tp-mi.av-tmi small.on{color:#166534;font-weight:800}';
@@ -385,10 +386,8 @@
     else if (perm() === 'denied') h += '<div class="avp-c"><b class="t">Los avisos están bloqueados</b><p>Toca el <b>candado</b> junto a la dirección de la página → <b>Notificaciones</b> → <b>Permitir</b>, y vuelve aquí.</p></div>';
     else if (!AVON) h += '<div class="avp-c"><b class="t">Activa tus avisos</b><p>Máximo 1 aviso al día. Nunca de noche ni domingos.</p><button class="avp-go" id="avp-on">' + SV(IC.bell, 18) + 'Activar avisos</button></div><div class="avp-h">Estos son los avisos que te enviaremos</div><div class="avp-l">' + planList() + '</div>';
     else {
-      let N = []; try { N = (window.MRAC && MRAC.notifications ? MRAC.notifications() : []) || []; } catch (e) { }
-      N = N.slice(0, 6);
       h += '<div class="avp-on">' + SV(IC.okc, 20) + 'Avisos activados en este ' + D + '</div>'
-        + (N.length ? '<div class="avp-h">Tus avisos</div><div class="avp-l">' + N.map(x => { const k = icFor(x); return item(k[0], k[1], esc(String(x.title || '').replace(/^[^\p{L}\p{N}¡¿]+/u, '')), esc(String(x.body || '').slice(0, 70)) + (ago(x.date) ? ' · ' + ago(x.date) : '')); }).join('') + '</div>' : '<div class="avp-h">Estos son los avisos que te llegarán</div><div class="avp-l">' + planList() + '</div>')
+        + '<div class="avp-h">Estos son los avisos que te llegarán</div><div class="avp-l">' + planList() + '</div>'
         + '<div class="avp-c" style="margin-top:12px"><b class="t">Aviso de tu lección</b><p>Te aviso a las <b>' + hLabel(LS.get('mra_av_hour') || '18:00') + '</b>, solo los días que no hayas practicado.</p><button class="avp-off" id="avp-hr" style="margin:0 auto">Cambiar la hora</button></div>'
         + '<button class="avp-off" id="avp-off">Desactivar avisos</button>';
     }
