@@ -12394,3 +12394,9 @@ body:has(.hpl-bg) .pt-rkt,body:has(.modal) .ld-login .pt-rkt,body:has(.hpl-bg) i
 .frt-g div .mri{width:16px;height:16px;margin:0 auto 3px;display:block}
 .frt-g div.on{background:#0B2A5B;color:#cfe0ff;border-color:#0B2A5B}.frt-g div.on b{color:#fff}
 @media(min-width:900px){.frt-g{grid-template-columns:repeat(4,1fr)}}
+
+/* v895 · reserva en celular: «¿Ningún horario te sirve?» baja a dos líneas y «Avísame» queda completo; el título no toca la ✕ */
+@media(max-width:560px){html body .vf-none>div,html body .vf-left .vf-none>div{flex:1 1 0!important;min-width:0!important}html body .vf-none>div b,html body .vf-left .vf-none>div b{white-space:normal!important}html body .vf-none .vf-btnw{flex:none!important}}
+@media(max-width:380px){html body .modal.vb-modal .vb h3{font-size:14px!important;letter-spacing:-.1px}}
+/* v895 · «Agregar clases a un estudiante»: título centrado en PC y celular */
+.modal .bo-h{display:block!important;text-align:center!important;padding:0 44px!important;margin-left:0!important;margin-right:0!important}.modal .bo-h .mri,.modal .bo-h svg{vertical-align:-3px}

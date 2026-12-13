@@ -934,19 +934,26 @@ ${strat.length ? `<h2>5. Estrategias recomendadas</h2><ol>${strat.map((x) => `<l
   }
   // 🎁 regalar clases individuales adicionales (por un inconveniente o como regalo); valen solo para el ciclo actual del plan
   async function bonusModal() {
-    const m = modal(`<h2>🎁 Agregar clase individual de regalo</h2><p class="muted">El estudiante podrá reservarla desde su perfil. Vale solo para su ciclo actual (no es acumulable) y le llega un aviso y un correo.</p>
-      <div class="ad-form"><label class="full">Estudiante Premium<input class="inp" id="bo-s" list="bo-list" placeholder="⏳ Cargando estudiantes…" autocomplete="off"><datalist id="bo-list"></datalist></label>
-      <label>Cantidad<select class="inp" id="bo-n">${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} clase${n > 1 ? 's' : ''}</option>`).join('')}</select></label>
-      <label>Motivo<select class="inp" id="bo-r"><option>Regalo de la escuela 🎁</option><option>Compensación por un inconveniente</option><option>Otro</option></select></label>
-      <label class="full">Detalle <small>(opcional, lo ve el estudiante)</small><input class="inp" id="bo-d" maxlength="120" placeholder="Ej: por tu cumpleaños"></label></div>
+    // 🎁 v895: clases para CUALQUIER estudiante (gratis, Plataforma o Premium) y válidas hasta la fecha que escoja administración
+    const plus = (iso, n) => { const p = iso.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2] + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const t0 = todayISO();
+    const m = modal(`<h2 class="bo-h">🎁 Agregar clases a un estudiante</h2><p class="muted" style="text-align:center">Para cualquier estudiante (Acceso gratuito, Plataforma o Premium). Tú escoges hasta qué fecha valen. Le llega un aviso y un correo.</p>
+      <div class="ad-form"><label class="full">Estudiante<input class="inp" id="bo-s" list="bo-list" placeholder="⏳ Cargando estudiantes…" autocomplete="off"><datalist id="bo-list"></datalist></label>
+      <label>Cantidad<select class="inp" id="bo-n">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}">${n} clase${n > 1 ? 's' : ''}</option>`).join('')}</select></label>
+      <label>Motivo<select class="inp" id="bo-r"><option>Regalo de la escuela 🎁</option><option>Clases pagadas de la escuela anterior</option><option>Compensación por un inconveniente</option><option>Otro</option></select></label>
+      <label class="full">Detalle <small>(opcional, lo ve el estudiante)</small><input class="inp" id="bo-d" maxlength="120" placeholder="Ej: por tu cumpleaños"></label>
+      <label class="full">Válidas hasta <small>(después de esta fecha ya no se pueden reservar)</small><input class="inp" type="date" id="bo-u" min="${plus(t0, 1)}" value="${plus(t0, 30)}"></label></div>
       <button class="btn k block lg" id="bo-ok">🎁 Agregar</button>`);
-    const r = await api('aList', { table: 'Estudiantes', size: 500 }); const list = (r.rows || []).filter(x => /^premium(8|12)?$/.test(x.plan || '') && (!x.planEnd || x.planEnd >= todayISO()));
-    $('#bo-list', m).innerHTML = list.map(x => `<option value="${esc(x.code)} · ${esc((x.first + ' ' + x.last).trim())}">`).join(''); $('#bo-s', m).placeholder = list.length ? 'Escribe el nombre o el código' : 'No hay estudiantes Premium activos';
+    const r = await api('aList', { table: 'Estudiantes', size: 500 }); const list = (r.rows || []).filter(x => x.code && x.status !== 'archivado' && x.status !== 'inactivo');
+    const PN = (x) => { const k = String(x.plan || ''); const act = !x.planEnd || x.planEnd >= t0; return /^premium/.test(k) && act ? 'Premium' : k === 'membership' && act ? 'Plataforma' : k === 'free' && act ? 'Acceso gratuito' : 'Sin plan activo'; };
+    $('#bo-list', m).innerHTML = list.map(x => `<option value="${esc(x.code)} · ${esc((x.first + ' ' + x.last).trim())} · ${PN(x)}">`).join(''); $('#bo-s', m).placeholder = list.length ? 'Escribe el nombre o el código' : 'No hay estudiantes';
+    $('#bo-s', m).onchange = () => { const c = $('#bo-s', m).value.split('·')[0].trim().toUpperCase(); const x = list.find(y => String(y.code).toUpperCase() === c); if (x && /^premium/.test(x.plan || '') && x.planEnd && x.planEnd > t0) $('#bo-u', m).value = String(x.planEnd).slice(0, 10); };
     $('#bo-ok', m).onclick = async () => { const code = $('#bo-s', m).value.split('·')[0].trim().toUpperCase(); if (!code) return toast('Elige un estudiante');
+      const until = $('#bo-u', m).value; if (!until || until <= t0) return toast('Escoge hasta qué fecha valen (desde mañana)');
       const why = $('#bo-r', m).value + ($('#bo-d', m).value.trim() ? ': ' + $('#bo-d', m).value.trim() : '');
-      const b = $('#bo-ok', m); b.disabled = true; const res = await api('aBonus', { code, n: +$('#bo-n', m).value, reason: why });
-      if (res.ok) { m.remove(); toast(`✅ Listo: ahora tiene ${res.credits.vipLeft} clase(s) individuales disponibles este ciclo. Ya le avisamos.`); }
-      else { b.disabled = false; toast(res.err === 'not_premium' ? 'Ese estudiante no tiene plan Premium activo' : res.err === 'notfound' ? 'No encontramos ese código' : 'No se pudo agregar'); } };
+      const b = $('#bo-ok', m); b.disabled = true; const res = await api('aBonus', { code, n: +$('#bo-n', m).value, reason: why, until });
+      if (res.ok) { m.remove(); toast(`✅ Listo: ${res.n || +$('#bo-n', m).value} clase(s) válidas hasta el ${fD(res.until || until, { weekday: 'long', day: 'numeric', month: 'long' })}. Ya le avisamos.`); }
+      else { b.disabled = false; toast(res.err === 'notfound' ? 'No encontramos ese código' : res.err === 'bad_until' ? 'La fecha debe ser desde mañana' : 'No se pudo agregar'); } };
   }
   function classMark(c) {
     const st = J(c.students, []); const att = J(c.attendance, {});
