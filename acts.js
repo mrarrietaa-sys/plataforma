@@ -13,7 +13,12 @@
       const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>', OKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
       M.loadAudio(['ml' + (+M.MOD.n || 1) + '_' + p.topic]).catch(() => { });
       let si = 0; const N = ML10S.length;
-      const ml = h(`<div class="ml10"><div class="ml10-h"><button type="button" class="ml10-au">${I('vol')}Escuchar</button></div><div class="ml10-s"></div>
+      /* v896 · regla en español o en inglés: M1–M2 empiezan en español, M3–M4 en inglés; la plataforma recuerda la elección por módulo */
+      const MODN = +M.MOD.n || 1, LK = 'mra_rl_' + MODN, ENM = window.MRML10EN || {};
+      let LANG = (() => { try { const v = localStorage.getItem(LK); if (v === 'es' || v === 'en') return v; } catch (e) { } return MODN >= 3 ? 'en' : 'es'; })();
+      const TR = (t) => LANG === 'en' && t ? (ENM[t] || t) : t;
+      const LGI = '<svg class="mri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';
+      const ml = h(`<div class="ml10"><div class="ml10-h"><button type="button" class="ml10-au">${I('vol')}Escuchar</button><button type="button" class="ml10-lang"></button></div><div class="ml10-s"></div>
         <div class="ml10-f"><span class="ml10-d">${ML10S.map(() => '<i></i>').join('')}</span><button type="button" class="ml10-p">Atrás</button><button type="button" class="ml10-x">Siguiente</button></div></div>`);
       const draw = () => { const x = ML10S[si]; const box = $('.ml10-s', ml);
         /* v817 · regla más clara: ¿para qué sirve? + palabra clave con su significado + cada ejemplo con su traducción + por qué está mal el error */
@@ -22,11 +27,13 @@
         const RXK = KW.length ? new RegExp('(^|[^A-Za-z\'])(' + KW.map(k => esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'gi') : null;
         const hl = (t) => RXK ? esc(t).replace(RXK, (m1, a1, b1) => a1 + '<em>' + b1 + '</em>') : esc(t);
         const rr = (t) => em(t).replace(/\(([^)]+)\)/g, '<i class="ml10-m">($1)</i>');
-        box.innerHTML = `${x.p ? `<div class="ml10-sp"><small>¿PARA QUÉ SIRVE?</small><span>${esc(x.p)}</span></div>` : ''}<div class="ml10-r">${rr(x.r2 || x.r)}</div>${x.oj ? `<div class="ml10-oj">${em(x.oj)}</div>` : ''}<div class="ml10-c">${x.no ? `<div class="ml10-no"><s>${esc(x.no)}</s>${x.nw ? `<small>${esc(x.nw)}</small>` : ''}</div>` : ''}${x.ok.map((y, j) => `<button type="button" class="ml10-ok" data-j="${j}"><span class="ml10-ck">${OKI}</span><span class="ml10-t"><b>${hl(y[0])}</b>${y[2] ? `<small>${esc(y[2])}</small>` : ''}</span><i>${I('vol')}</i></button>`).join('')}</div>${x.n ? `<div class="ml10-n">${I('bulb')}<span>${em(x.n)}</span></div>` : ''}`;
+        const EN = LANG === 'en'; { const lb = $('.ml10-lang', ml); if (lb) lb.innerHTML = LGI + (EN ? 'Ver en español' : 'Ver en inglés'); }
+        box.innerHTML = `${x.p ? `<div class="ml10-sp"><small>${EN ? 'WHAT IS IT FOR?' : '¿PARA QUÉ SIRVE?'}</small><span>${esc(TR(x.p))}</span></div>` : ''}<div class="ml10-r">${rr(TR(x.r2 || x.r))}</div>${x.oj ? `<div class="ml10-oj">${em(TR(x.oj))}</div>` : ''}<div class="ml10-c">${x.no ? `<div class="ml10-no"><s>${esc(x.no)}</s>${x.nw ? `<small>${esc(TR(x.nw))}</small>` : ''}</div>` : ''}${x.ok.map((y, j) => `<button type="button" class="ml10-ok" data-j="${j}"><span class="ml10-ck">${OKI}</span><span class="ml10-t"><b>${hl(y[0])}</b>${y[2] && !EN ? `<small>${esc(y[2])}</small>` : ''}</span><i>${I('vol')}</i></button>`).join('')}</div>${x.n ? `<div class="ml10-n">${I('bulb')}<span>${em(TR(x.n))}</span></div>` : ''}`;
         box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
         $$('.ml10-ok', box).forEach(b => b.onclick = () => { stop(); const y = x.ok[+b.dataset.j]; if (y && y[1]) play(y[1], { btn: b }); });
         $$('.ml10-d i', ml).forEach((d, j) => d.className = j < si ? 'ok' : j === si ? 'on' : ''); $('.ml10-p', ml).disabled = !si; $('.ml10-x', ml).textContent = si < N - 1 ? 'Siguiente' : 'A practicar'; $('.ml10-x', ml).style.display = opt && opt.noFinal && si >= N - 1 ? 'none' : ''; }; /* v474: en Kids/Teens el último paso lo cierra «¡Ya entendí!» */
       $('.ml10-au', ml).onclick = () => { stop(); const x = ML10S[si]; M.playSeq(x.ok.map(y => y[1]).filter(Boolean), 350); };
+      $('.ml10-lang', ml).onclick = () => { sfx('tap'); LANG = LANG === 'en' ? 'es' : 'en'; try { localStorage.setItem(LK, LANG); } catch (e) { } draw(); };
       $('.ml10-p', ml).onclick = () => { if (si) { si--; draw(); } };
       $('.ml10-x', ml).onclick = () => { sfx('tap'); if (si < N - 1) { si++; draw(); } else { ml.classList.add('done'); onDone && onDone(); } };
       draw(); return ml;

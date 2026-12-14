@@ -12400,3 +12400,8 @@ body:has(.hpl-bg) .pt-rkt,body:has(.modal) .ld-login .pt-rkt,body:has(.hpl-bg) i
 @media(max-width:380px){html body .modal.vb-modal .vb h3{font-size:14px!important;letter-spacing:-.1px}}
 /* v895 · «Agregar clases a un estudiante»: título centrado en PC y celular */
 .modal .bo-h{display:block!important;text-align:center!important;padding:0 44px!important;margin-left:0!important;margin-right:0!important}.modal .bo-h .mri,.modal .bo-h svg{vertical-align:-3px}
+/* v896 · botón Ver en inglés / Ver en español de la regla (borde delgado, centrado; en celular pequeño baja a una segunda línea) */
+.ml10-h{flex-wrap:wrap}
+.ml10-lang{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid #c9d3e6;border-radius:999px;background:#fff;color:#0D2461;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;flex:none}
+.ml10-lang .mri{width:15px;height:15px;flex:none}
+.ml10.ml10-min .ml10-lang{display:none}
