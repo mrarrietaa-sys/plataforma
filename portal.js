@@ -12,15 +12,16 @@
   /* v646: las páginas públicas (Adultos · Niños y jóvenes) son de visitantes: si quedó una sesión de estudiante abierta, se cierra (se guarda el progreso)
      y para volver a su perfil el estudiante debe escribir su código otra vez. Nunca hay "Atrás" hacia un perfil. */
   if (PAGE !== 'home') { try { const pp = P.get(); if (pp && pp.type !== 'staff' && !(window.MRTEACH && MRTEACH.on && MRTEACH.on())) { if (window.MRAC && MRAC.signOut) MRAC.signOut().catch(() => { }); P.clear(); try { sessionStorage.removeItem('mra_me_cache'); } catch (e) { } const kill = () => document.querySelectorAll('.mr-bell,.mr-bp').forEach(x => x.remove()); kill(); setTimeout(kill, 300); setTimeout(kill, 1500); } } catch (e) { } }
+  try { const fq = new URLSearchParams(location.search).get('famin') || ''; window.__famCode = /^FAM-[A-Z0-9-]{2,30}$/i.test(fq) ? fq.toUpperCase() : ''; } catch (e) { window.__famCode = ''; } /* v899 · «Renovar su plan» del correo al papá: abre el Portal familiar con el código ya escrito, aunque haya una sesión de estudiante abierta en ese celular */
   window.__goIn = /[?&]ingresar=1/.test(location.search) && !(() => { try { return performance.getEntriesByType('navigation')[0].type !== 'navigate'; } catch (e) { return false; } })(); // abrir «Ingresar» solo si llegó por el botón (no al recargar ni al volver) // 🏠 entrada · 'adultos' · 'ninos'
   const U = (id, w = 800, hh = 450) => `https://images.unsplash.com/${id}?w=${w}&h=${hh}&fit=crop&crop=faces,entropy&q=80&auto=format`;
 
   function topbar() {
-    const p = PAGE !== 'home' ? null : P.get();
+    const p = PAGE !== 'home' || window.__famCode ? null : P.get(); /* v899: en el ingreso del papá la barra se ve como en la entrada */
     $('#topbar').innerHTML = `<div class="brand" id="go-home"><span class="logo-pill"><img class="logo" src="mra-brand.png" alt="mrarrieta.com"></span></div><div class="sp"></div><button class="tb-back" type="button" id="tb-back" title="Regresar">← Atrás</button><span class="tb-tag">MI PERFIL</span>
       ${p ? `<span class="pill hide-s tb-plan">${window.MRPLANS ? MRPLANS.badge() : p.type === 'staff' ? '👨‍🏫 Profe' : p.type === 'trial' ? '🟢 Acceso gratis' : '🎓 Estudiante'}</span>${p.first ? `<button class="tb-avbtn" id="me-b" title="Personaliza tu perfil">${P.avHTML('tb-av')}</button>` : ''}<button class="iconbtn" id="snd-b" title="Activar / quitar la voz de bienvenida">${voiceOn() ? '🔊' : '🔇'}</button><button class="iconbtn" id="out" title="Salir" aria-label="Salir"><svg class="pw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>` : ''}`;
     $('#go-home').onclick = () => route('home');
-    if ((!P.get() || PAGE !== 'home') && $('#tb-back')) $('#tb-back').remove(); // en la pantalla de ingreso y en las páginas públicas no hay a dónde regresar
+    if ((!P.get() || PAGE !== 'home' || window.__famCode) && $('#tb-back')) $('#tb-back').remove(); // en la pantalla de ingreso y en las páginas públicas no hay a dónde regresar
     if ($('#tb-back')) $('#tb-back').onclick = () => { if (curRoute && curRoute !== 'home') return route('home'); if ((() => { try { return sessionStorage.getItem('mra_from_fam') === '1'; } catch (e) { return false; } })()) { location.href = 'familia.html'; return; } /* 👨‍👩‍👧 el papá entró desde su portal: regresa a su portal */ const r = document.referrer; if (r && r.indexOf(location.origin) === 0 && !/\/(index\.html)?(\?|#|$)/.test(r.replace(location.origin, '').replace(/^\/[^/]*\//, '/')) && history.length > 1) history.back(); else { route('home'); window.scrollTo(0, 0); } };
     if ($('#me-b')) $('#me-b').onclick = () => route('me');
     if ($('#ann-b')) $('#ann-b').onclick = () => { MRANN.show(); topbar(); };
@@ -73,8 +74,9 @@
     if (a.closest('.modal') && /^(Entendido|Cerrar|Ok|✕)$/i.test((a.textContent || '').trim())) return;
     e.preventDefault(); e.stopImmediatePropagation(); let tt = document.getElementById('obs-t'); if (!tt) { tt = document.createElement('div'); tt.id = 'obs-t'; tt.className = 'obs-t'; document.body.appendChild(tt); } tt.textContent = 'Modo lectura: solo el estudiante puede hacer lecciones, reservar o cambiar algo.'; tt.classList.add('on'); clearTimeout(tt._h); tt._h = setTimeout(() => tt.classList.remove('on'), 2600); }, true);
   function landingOff() { document.querySelectorAll('.lp-dock.home').forEach(x => x.remove()); document.body.classList.remove('home-app', 'sheet-open'); document.documentElement.classList.remove('home-lock'); }
-  try { new MutationObserver(() => { if (P.get() && document.querySelector('.lp-dock.home') && document.querySelector('#app .db, #app .pt-wrap:not(.pt-login-w), #app .db-side')) landingOff(); }).observe(document.body, { childList: true, subtree: false }); } catch (e) { }
+  try { new MutationObserver(() => { if (P.get() && !window.__famCode && document.querySelector('.lp-dock.home') && document.querySelector('#app .db, #app .pt-wrap:not(.pt-login-w), #app .db-side')) landingOff(); }).observe(document.body, { childList: true, subtree: false }); } catch (e) { }
   function route(r) { try { if (r !== 'placement') document.documentElement.classList.remove('in-place'); } catch (e) { } try { document.body.classList.toggle('rt-home', !r || r === 'home'); } catch (e) { } /* v609 */ curRoute = r || 'home'; M.stop && M.stop(); window.scrollTo(0, 0); topbar(); const p = PAGE !== 'home' ? null : P.get();
+    if (PAGE === 'home' && window.__famCode && !window.__famShown) { window.__famShown = 1; return login(); } /* v899 */
     if (p) { landingOff(); }
     if (!p) return login();
     if (!p.first && !(p.cloud && p.type === 'student')) return nameStep(); // v410: los datos (nombre, fecha de nacimiento, correo) ya se piden al inscribirse; solo se preguntan si de verdad faltan en un acceso sin nube
@@ -858,7 +860,15 @@
       const old = P.get() || {};
       P.save(Object.assign({ created: Date.now() }, old, { type: r.type, demo: !!r.demo, codeHash: M.codeHash(i.value), module: r.module || old.module || null, assignedBy: r.module ? 'admin' : (old.assignedBy || null) }));
       sfx('win'); M.confetti(1500); greetVoice(); route('home'); };
-    { const go0 = go; const goX = () => { try { if (!window.__famIn) sessionStorage.removeItem('mra_obs'); } catch (e) { } return go0(); }; $('#ok').onclick = goX; i.onkeydown = e => { if (e.key === 'Enter') goX(); }; } { const fg = $('#pt-fg'); if (fg) fg.onclick = forgotCode; } // v743 // v675: si el estudiante entra con su código, no hay modo lectura
+    { const go0 = go; const goX = () => { try { if (!window.__famIn) sessionStorage.removeItem('mra_obs'); } catch (e) { } return go0(); }; $('#ok').onclick = goX; i.onkeydown = e => { if (e.key === 'Enter') goX(); }; } { const fg = $('#pt-fg'); if (fg) fg.onclick = forgotCode; } // v743
+    if (window.__famCode && PAGE === 'home') { /* v899 · ingreso del papá o la mamá con el código de familia ya escrito */
+      const fc = window.__famCode, st = P.get(), nm = st && st.type === 'student' && st.first ? String(st.first).split(' ')[0] : '';
+      const lg = i.closest('.pt-login') || document; const h = lg.querySelector('h1'), pp = h && h.nextElementSibling;
+      if (h) h.innerHTML = 'Entra a tu <span class="mk-pill">Portal familiar</span>';
+      if (pp) pp.innerHTML = nm ? `Renueva el plan de <b>${esc(nm)}</b> con tu código.` : 'Renueva el plan con tu código de familia.';
+      i.value = fc; setTimeout(() => { i.type = 'text'; }, 700); /* el ojito se arma primero; luego el código queda visible */ $('#ok').textContent = 'Entrar al Portal familiar →';
+      const fg = $('#pt-fg'); if (fg && st) { fg.textContent = nm ? `Soy ${nm} · volver a mi cuenta` : 'Volver a mi cuenta'; fg.onclick = () => { window.__famCode = ''; route('home'); }; }
+      window.__goIn = true; } // v675: si el estudiante entra con su código, no hay modo lectura
   }
   function nameStep() {
     const s1 = (M.S && M.S.name) || ''; const p = P.get();
@@ -1546,12 +1556,17 @@
       : pl.eff === 'free' ? 'Prueba de clasificación, tu ruta de aprendizaje y los 3 primeros temas.'
       : `Activo hasta el <b>${end}</b>${pl.daysLeft !== null && pl.daysLeft <= 5 ? ` · <b class="pl-warn">vence en ${pl.daysLeft} día${pl.daysLeft === 1 ? '' : 's'}</b>` : ''}`;
     const renew = pl.expired || (pl.paid && pl.daysLeft !== null && pl.daysLeft <= 5);
+    const mine = `<div class="card pl-mine ${pl.eff}${pl.expired ? ' exp' : ''}"><div class="pl-mine-ic">${pl.expired || pl.grace ? MRI('clock') : ic}</div><div class="grow"><span class="lbl">Tu plan actual</span><h2>${pl.expired ? 'Plan vencido' : pl.grace ? 'Días de gracia' : name}</h2><p class="muted">${sub}</p></div></div>`;
+    let cardsH = pl.premium && !pl.expired ? '' : MRPLANS.cards(pl.expired || pl.grace ? pl.plan : (pl.eff === 'premium' ? pl.plan : pl.eff), renew);
+    /* v899 · plan vencido o en días de gracia: «Tu plan actual» va como primera tarjeta en la misma línea que los planes (se desliza a los lados, sin bajar) */
+    const inRow = (pl.expired || pl.grace) && /class="lp-pg pl-in n(\d)"/.test(cardsH);
+    if (inRow) cardsH = cardsH.replace(/class="lp-pg pl-in n(\d)">/, (m0, k) => `class="lp-pg pl-in pl-row n${+k + 1}">${mine.replace('class="card pl-mine', 'class="card pl-mine pl-slide')}`);
     return `<div class="sect-title" id="pt-plan"><h2>${MRI('crown')} Mi plan</h2></div>
-      <div class="card pl-mine ${pl.eff}${pl.expired ? ' exp' : ''}"><div class="pl-mine-ic">${pl.expired || pl.grace ? MRI('clock') : ic}</div><div class="grow"><span class="lbl">Tu plan actual</span><h2>${pl.expired ? 'Plan vencido' : pl.grace ? 'Días de gracia' : name}</h2><p class="muted">${sub}</p></div></div>
+      ${inRow ? '' : mine}
       ${pl.premium && !pl.expired ? `<div class="card pl-xc"><div class="pl-xh"><span class="pl-xi">${MRI('plus')}</span><div><b>¿Quieres más clases este mes?</b><small>Clases individuales de 50 min · ${MRPLANS.fmt(MRPLANS.extra ? MRPLANS.extra() : 32900)} c/u${end ? ' · valen hasta el ' + fmtD(pl.end, { day: 'numeric', month: 'long' }) : ''}</small></div></div>
         <div class="pl-xr"><span class="pl-xs"><button type="button" data-xq="-1" aria-label="Quitar una clase" disabled>−</button><b id="pl-xn">1</b><button type="button" data-xq="1" aria-label="Agregar una clase">+</button></span><b id="pl-xt">${MRPLANS.fmt(MRPLANS.extra ? MRPLANS.extra() : 32900)}</b></div>
         <button class="btn k block" id="pl-xb" data-xend="${esc(pl.end)}">Comprar 1 clase extra</button><p class="pl-xp">Pagas con Mercado Pago y se suman solas a tu saldo</p></div>` : ''}
-      ${pl.premium && !pl.expired ? '' : MRPLANS.cards(pl.expired || pl.grace ? pl.plan : (pl.eff === 'premium' ? pl.plan : pl.eff), renew)}`; /* v713: con Premium activo solo se compran clases extra (no «Crea tu plan») */
+      ${cardsH}`; /* v713: con Premium activo solo se compran clases extra (no «Crea tu plan») */
   }
   // sección Premium: grupo, créditos VIP, próximas clases, club — se llena con datos de la nube
   function bookStart() { if (!P.plan().premium && P.plan().fc && !window.__mrBonusOnly) { const mm = M.modal(`<h3>Antes de reservar tu clase gratis</h3><ul class="lv-rules">

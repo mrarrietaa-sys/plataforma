@@ -16,7 +16,8 @@
     topRight(false);
     /* v809 · ya no hay pantalla de ingreso propia: el código FAM-… se escribe en «Ingresar» (el mismo de los estudiantes) y entra directo a su portal */
     let pcq = false; try { const q = new URLSearchParams(location.search); pcq = !!(q.get('pc') && q.get('t')); } catch (e) { }
-    if (!pcq && !msg) { location.replace('index.html?ingresar=1'); return; }
+    if (!pcq && !msg) { let fq = ''; try { fq = new URLSearchParams(location.search).get('f') || ''; } catch (e) { } /* v899 · el enlace «Renovar su plan» trae el código: se abre «Entra a tu Portal familiar» con el código ya escrito */
+      location.replace('index.html?ingresar=1' + (/^FAM-[A-Z0-9-]{2,30}$/i.test(fq) ? '&famin=' + encodeURIComponent(fq.toUpperCase()) : '')); return; }
     if (!pcq) { app.innerHTML = `<section class="card fm-login fm-lmin"><div><p class="fm-err">${esc(msg)}</p><button class="btn k lg" id="fm-rt">Intentar de nuevo</button></div></section>`; $('#fm-rt').onclick = () => location.reload(); return; }
     app.innerHTML = `<section class="card fm-login fm-lmin"><div><a class="btn k lg" href="index.html?ingresar=1">Ingresar →</a></div></section><input id="fc" hidden><button id="go" hidden></button><p id="er" hidden></p>`;
      // v668: el enlace del correo trae el código de familia

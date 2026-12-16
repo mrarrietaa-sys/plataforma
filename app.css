@@ -12405,3 +12405,11 @@ body:has(.hpl-bg) .pt-rkt,body:has(.modal) .ld-login .pt-rkt,body:has(.hpl-bg) i
 .ml10-lang{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid #c9d3e6;border-radius:999px;background:#fff;color:#0D2461;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;flex:none}
 .ml10-lang .mri{width:15px;height:15px;flex:none}
 .ml10.ml10-min .ml10-lang{display:none}
+/* v899 · plan vencido / días de gracia: «Tu plan actual» como primera tarjeta en la misma línea que los planes */
+.lp-pg.pl-row>.pl-slide{margin:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:10px;box-sizing:border-box;border-width:1px!important;scroll-snap-align:center;min-width:0}
+.lp-pg.pl-row>.pl-slide .grow{flex:none!important;height:auto!important;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lp-pg.pl-row>.pl-slide>:first-child{margin-top:auto!important}.lp-pg.pl-row>.pl-slide>:last-child{margin-bottom:auto!important}
+.lp-pg.pl-row .lp-pl>ul{align-content:start!important;grid-auto-rows:min-content!important;grid-template-rows:none!important;row-gap:8px!important}
+.lp-pg.pl-row .lp-pl>ul>li{justify-content:center!important;text-align:center!important}
+@media(max-width:899px){.lp-pg.pl-row>.pl-slide{flex:0 0 92%!important}}
+@media(min-width:900px){.modal .lp-pg.pl-in.pl-row.n3{grid-template-columns:repeat(3,minmax(0,280px))!important;justify-content:center}.modal .card:has(.lp-pg.pl-row.n3){max-width:min(1000px,94vw)!important;width:min(1000px,94vw)!important}}
