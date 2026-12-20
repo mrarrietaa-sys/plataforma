@@ -12483,3 +12483,8 @@ html body .g9-t .g9-lad i{background:#eef2f9!important;color:#64748B!important}
 html body .g9-t .g9-lad i.on{background:#0D2461!important;color:#fff!important}
 html body .g9-t .g9-lad i.won{background:#16a34a!important;color:#fff!important}
 html body .g9-t .g9-50{border-color:#E84040!important;color:#E84040!important}
+/* v901 · moneda (pesos / dólares) y hora del estudiante en el exterior */
+.cur-chip{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:8px auto 0;padding:5px 12px;border:1px solid #d6deeb;border-radius:999px;background:#fff;color:#0D2461;font-size:12px;font-weight:600;max-width:100%;text-align:center}
+.cur-chip button{border:0;background:none;padding:0;color:#E84040;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.lp-ph .cur-chip,.ld-sec .cur-chip{display:flex;width:max-content;max-width:calc(100% - 16px)}
+.tp-cls-when .tp-tz{display:block!important;margin-top:4px;font-size:12px!important;font-weight:600;color:#0D2461!important;line-height:1.35}.tp-cls-when .tp-tz .tz-t{display:inline!important;font-style:normal;font-weight:800;color:#E84040;font-size:inherit!important}

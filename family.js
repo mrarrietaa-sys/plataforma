@@ -94,7 +94,7 @@
   const GOALN = { kc: 'Ir bien en el colegio', kj: 'Jugar y ver videos', kv: 'Viajar en familia', km: 'Música y canciones', tc: 'Colegio y exámenes', ts: 'Series, música y redes', tg: 'Videojuegos y amigos', tx: 'Viajar o estudiar afuera', v: 'Viajar', t: 'Trabajo', e: 'Estudios' };
   const MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
   const fD = (iso) => { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][d.getMonth()] + ' de ' + d.getFullYear(); }; /* v891: siempre con el año */
-  const money = (n) => '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' COP';
+  const money = (n) => (window.MRPLANS && MRPLANS.fmt ? MRPLANS.fmt(n || 0) + ' ' + (MRPLANS.CUR || 'COP') : '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' COP'); // 💵 v901
   function toastF(t) { const d = document.createElement('div'); d.className = 'fm-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
   // 👧 detalle de un hijo: avance, semana, camino, próximas clases y comentario del profe
   function detail(r, i) {
@@ -267,6 +267,7 @@
     const fc = LS.get('mra_fam'); if (!fc) return login();
     const r = await MRAC.call('famData', { fcode: fc }).catch(() => null);
     if (!r || !r.ok) { if (r && r.err === 'notfound') LS.set('mra_fam', null); return login(r && r.err === 'notfound' ? '' : 'No hay conexión con la nube. Inténtalo de nuevo.'); }
+    try { const fc2 = r.family && r.family.cur; if (fc2 && window.MRCUR && MRCUR.code() !== fc2 && !sessionStorage.getItem('mra_cur_fam')) { sessionStorage.setItem('mra_cur_fam', '1'); localStorage.setItem('mra_cur_pick', fc2); location.reload(); return; } } catch (e) { } // 💵 v901: la familia paga en la moneda de su cuenta
     render(r);
   }
   window.__famReload = start; // v792: tras reservar, se actualiza la tarjeta del hijo

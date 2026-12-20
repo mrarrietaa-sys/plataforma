@@ -5,22 +5,23 @@
    ===================================================================== */
 (function () {
   const C = window.M1CONFIG || {};
-  const fmt = (n) => '$' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const PL = {
+  const US = !!(window.MRCUR && MRCUR.usd()), CUR = US ? 'USD' : 'COP'; // 💵 v901: en el exterior, todo en dólares
+  const fmt = (n) => US ? (v => 'US$' + (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)))(Math.round((+n || 0) * 100) / 100) : '$' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const PL = US ? { membership: { name: '🖥️ PLATAFORMA', price: 'US$22', per: 'USD/mes', n: 22, classes: 0 } } : {
     membership: { name: '🖥️ PLATAFORMA', price: '$64.900', per: 'COP/mes', n: 64900, classes: 0 },
     premium: { name: '👑 PREMIUM', price: '$149.900', per: 'COP/mes', n: 149900, classes: 4 },
     premium8: { name: '👑 PREMIUM', price: '$249.900', per: 'COP/mes', n: 249900, classes: 8 },
     premium12: { name: '👑 PREMIUM', price: '$349.900', per: 'COP/mes', n: 349900, classes: 12 },
   };
   // 👑 v626 · «Crea tu plan»: Premium de 4 a 20 clases al mes · precio = base + valor por clase (lo define administración)
-  const PREM = { min: 4, max: 20, base: 49900, per: 25000 };
+  const PREM = US ? { min: 4, max: 20, base: 19, per: 15 } : { min: 4, max: 20, base: 49900, per: 25000 };
   const pkey = (n) => n === 4 ? 'premium' : 'premium' + n, pnum = (k) => { const m = /^premium(\d*)$/.exec(String(k || '')); return m ? (m[1] ? +m[1] : 4) : 0; };
-  function premSync() { for (let n = PREM.min; n <= PREM.max; n++) { const k = pkey(n), v = PREM.base + PREM.per * n; PL[k] = { name: '👑 PREMIUM', price: fmt(v), per: 'COP/mes', n: v, classes: n }; } }
+  function premSync() { for (let n = PREM.min; n <= PREM.max; n++) { const k = pkey(n), v = PREM.base + PREM.per * n; PL[k] = { name: '👑 PREMIUM', price: fmt(v), per: CUR + '/mes', n: v, classes: n }; } }
   premSync();
-  const FREE = { name: '🎁 ACCESO GRATUITO', price: '$0', per: 'COP · prueba de 3 días' };
-  let EXTRA = 32900;
+  const FREE = { name: '🎁 ACCESO GRATUITO', price: US ? 'US$0' : '$0', per: CUR + ' · prueba de 3 días' };
+  let EXTRA = US ? 19 : 32900;
   // precios vigentes desde la nube (los cambia administración)
-  function applyCat(cat) { try { if (!cat || !cat.plans) return; if (cat.prem) { Object.assign(PREM, cat.prem); premSync(); } Object.keys(PL).forEach(k => { const p = cat.plans[k]; if (p && p.price) { PL[k].n = +p.price; PL[k].price = fmt(p.price); } }); if (cat.extra) EXTRA = +cat.extra; } catch (e) { } }
+  function applyCat(cat) { try { if (!cat || !cat.plans || (cat.cur === 'USD') !== US) return; if (cat.prem) { Object.assign(PREM, cat.prem); premSync(); } Object.keys(PL).forEach(k => { const p = cat.plans[k]; if (p && p.price) { PL[k].n = +p.price; PL[k].price = fmt(p.price); } }); if (cat.extra) EXTRA = +cat.extra; } catch (e) { } }
   try { const c = JSON.parse(sessionStorage.getItem('mra_me_cache') || 'null'); if (c && c.conf && c.conf.plans) applyCat(c.conf.plans); } catch (e) { }
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const prof = () => (window.MRAP && MRAP.get()) || {};
@@ -57,14 +58,14 @@
   }
   const lpCls = (k) => `lp-pl c-${CC[k]}${V2()[k].hot ? ' hot' : ''}`;
   function lpBody(k, btn) {
-    const d = V2()[k], pr = k === 'free' ? { price: '$0', per: '· 3 días' } : PL[k], note = /^premium/.test(k) ? 'Clases no acumulables: úsalas en tu periodo mensual.' : d.note;
+    const d = V2()[k], pr = k === 'free' ? { price: US ? 'US$0' : '$0', per: '· 3 días' } : PL[k], note = /^premium/.test(k) ? 'Clases no acumulables: úsalas en tu periodo mensual.' : d.note;
     return `${d.rib ? `<span class="lp-tag">${d.rib}</span>` : ''}
-      <div class="lp-plh"><span class="ic">${ico(k)}</span><b>${NM[k]}</b></div><div class="lp-pr"><strong>${esc(pr.price)}</strong><small>${esc(pr.per)}</small></div>${per(k) ? `<span class="lp-ppc">Solo ${fmt(per(k))} por clase</span>` : '<span class="lp-ppc gh">COP</span>'}
+      <div class="lp-plh"><span class="ic">${ico(k)}</span><b>${NM[k]}</b></div><div class="lp-pr"><strong>${esc(pr.price)}</strong><small>${esc(pr.per)}</small></div>${per(k) ? `<span class="lp-ppc">Solo ${fmt(per(k))} por clase</span>` : '<span class="lp-ppc gh">' + CUR + '</span>'}
       <p class="lp-hook">${d.out}</p><ul>${d.li.map(l => `<li>${CK()}<span>${esc(l)}</span></li>`).join('')}</ul><small class="lp-pn">${note}</small>${btn}`;
   }
   /* 🛍️ tarjetas de planes v2 (página de entrada, inscripción y perfil): resultado, precio por clase, condiciones aparte */
   const NM = { free: 'Acceso gratuito', membership: 'Plataforma', premium: 'Premium', premium8: 'Premium', premium12: 'Premium' };
-  const per = (k) => PL[k] && PL[k].classes ? Math.round(PL[k].n / PL[k].classes / 100) * 100 : 0;
+  const per = (k) => PL[k] && PL[k].classes ? (US ? Math.round(PL[k].n / PL[k].classes * 100) / 100 : Math.round(PL[k].n / PL[k].classes / 100) * 100) : 0;
   const best8 = () => per('premium8') && per('premium8') < per('premium');
   const V2 = () => ({
     free: { out: 'Descubre tu nivel y prueba la plataforma sin pagar nada.', li: ['Prueba de nivel en 10 minutos', 'Tu ruta personalizada', 'Hablas y la plataforma te corrige'], note: 'Incluye 1 clase gratis con profe.', bt: 'Empezar gratis' },
@@ -74,7 +75,7 @@
     premium12: { out: 'Para avanzar rápido con más clases con tu profe.', li: ['Todo lo de Plataforma', '12 clases 1 a 1 de 50 min', 'El mejor precio por clase'], rib: 'Mejor precio por clase', bt: 'Empezar con Premium 12' },
   });
   const CK = () => window.MRI ? MRI('check') : '✓';
-  function v2(k, o) { o = o || {}; const d = V2()[k]; const pr = k === 'free' ? { price: '$0', per: '· 3 días' } : PL[k];
+  function v2(k, o) { o = o || {}; const d = V2()[k]; const pr = k === 'free' ? { price: US ? 'US$0' : '$0', per: '· 3 días' } : PL[k];
     return `${d.rib ? `<span class="pv-rib${d.hot ? '' : ' b'}">${d.rib}</span>` : ''}<span class="pv-ic">${ico(k)}</span><span class="pv-n">${NM[k]}</span>
       <span class="pv-pr"><b>${esc(pr.price)}</b> <small>${esc(pr.per)}</small></span>${per(k) ? `<span class="pv-pc">Solo ${fmt(per(k))} por clase</span>` : '<span class="pv-pc0"></span>'}
       <span class="pv-out">${d.out}</span><span class="pv-ul">${d.li.map(l => `<span class="pv-li">${CK()}<span>${esc(l)}</span></span>`).join('')}</span><span class="pv-sp"></span>
@@ -96,12 +97,12 @@
       <div class="lp-plh"><span class="ic">${ico('premium')}</span><b>Premium</b></div>
       <p class="pbk">${kid ? 'Tú decides cuántas clases con profe quiere al mes.' : 'Tú decides cuántas clases con profe quieres al mes.'}</p><p class="pbq">De ${PREM.min} a ${PREM.max} clases</p>
       <div class="pbn"><button type="button" class="pbx" data-pbs="-1" aria-label="Una clase menos">−</button><b class="pbN"></b><button type="button" class="pbx" data-pbs="1" aria-label="Una clase más">+</button></div>
-      <div class="pbs"><div class="pr"><strong class="pbP"></strong><small>COP/mes</small></div><span class="pc pbC"></span></div>
+      <div class="pbs"><div class="pr"><strong class="pbP"></strong><small>${CUR}/mes</small></div><span class="pc pbC"></span></div>
       <ul><li>${CK()}<span class="pbL"></span></li><li>${CK()}<span>Eliges profe, día y hora</span></li><li>${CK()}<span>Incluye toda la Plataforma</span></li></ul>
       <small class="lp-pn">Clases no acumulables: úsalas dentro de tu mes. ${window.MRPOLICY ? '<span class="pl-cond" data-cond role="link" tabindex="0">Ver condiciones</span>' : ''}</small>
       ${mode === 'pick' ? '<span class="lp-pb in-plan-pick pbB">Elegir este plan</span>' : mode === 'buy' ? '<button type="button" class="lp-pb pbB" data-buy="premium"></button>' : mode === 'wa' ? '<a class="lp-pb pbB" target="_blank" rel="noopener" href="#"></a>' : '<a class="lp-pb pbB" href="inscripcion.html?plan=premium"></a>'}</div>`; }
   function pbSet(card, n) { if (!card) return; n = Math.max(PREM.min, Math.min(PREM.max, n)); card.dataset.pb = n; const k = pkey(n), v = PREM.base + PREM.per * n, $ = (c) => card.querySelector(c);
-    $('.pbN').innerHTML = n + '<small>clases al mes</small>'; $('.pbP').textContent = fmt(v); $('.pbC').textContent = 'Solo ' + fmt(Math.round(v / n / 100) * 100) + ' por clase';
+    $('.pbN').innerHTML = n + '<small>clases al mes</small>'; $('.pbP').textContent = fmt(v); $('.pbC').textContent = 'Solo ' + fmt(US ? Math.round(v / n * 100) / 100 : Math.round(v / n / 100) * 100) + ' por clase';
     /* v702: sin «Unas X por semana · tú eliges los días» (el cliente decide; abajo ya dice «Eliges profe, día y hora») */ $('.pbL').textContent = n + ' clases 1 a 1 de 50 min';
     const [mi, ma] = card.querySelectorAll('[data-pbs]'); mi.disabled = n <= PREM.min; ma.disabled = n >= PREM.max;
     const b = $('.pbB'), cur = +card.dataset.pbc || 0, lbl = cur && cur === n ? (card.dataset.pbr ? 'Renovar mis ' + n + ' clases' : 'Tu plan actual') : 'Quiero mis ' + n + ' clases', m = card.dataset.pbm;
@@ -130,7 +131,7 @@
     const pb = pbCard({ n0: pn || 4, cur: pn, renew: exp, cls: 'dq-pb' }).replace('<span class="lp-tag">Crea tu plan</span>', '<span class="lp-tag">Recomendado · aprendes hablando</span>').replace(/<p class="pbk">[^<]*<\/p>/, '<p class="pbk">Clases 1 a 1 con profe + toda la plataforma</p>');
     const k = 'membership', mc = current === k, mr = exp && mc, ml = mr ? 'Renovar Plataforma' : 'Quiero Plataforma';
     const mbtn = mc && !exp ? `<span class="dq-go dq-cur">Tu plan actual</span>` : canBuy() ? `<button type="button" class="dq-go" data-buy="${k}">${ml}</button>` : `<a class="dq-go" target="_blank" rel="noopener" href="${WA(waMsg(k, mr))}">${ml}</a>`;
-    const mem = showM ? `<div class="dq-m"><div class="dq-hd"><span class="ic">${ico(k)}</span><b>Plataforma</b></div><div class="dq-pr"><strong>${esc(PL[k].price)}</strong><small>COP/mes</small></div><p class="dq-d">Toda la ruta A1 → B2 a tu ritmo, con certificados. Sin clases con profe.</p>${mbtn}</div>` : '';
+    const mem = showM ? `<div class="dq-m"><div class="dq-hd"><span class="ic">${ico(k)}</span><b>Plataforma</b></div><div class="dq-pr"><strong>${esc(PL[k].price)}</strong><small>${CUR}/mes</small></div><p class="dq-d">Toda la ruta A1 → B2 a tu ritmo, con certificados. Sin clases con profe.</p>${mbtn}</div>` : '';
     const m = M.modal(`<div class="dq"><h3 class="dq-h">${window.MRI ? MRI(exp ? 'clock' : 'unlock') : ''}<span>${exp ? 'Tu plan venció' : 'Desbloquea tu ruta'}</span></h3><p class="dq-s">${sub}</p><div class="dq-row${showM ? '' : ' one'}">${pb}${mem}</div><p class="dq-sec">${window.MRI ? MRI('lock') : ''}<span>Pago seguro con Mercado Pago · tarjeta, PSE, Nequi o Daviplata</span></p></div>`, { x: true });
     try { pbInit(m); } catch (e) { }
     const mc0 = m.querySelector('.modal-card,.card') || m; mc0.classList.add('dq-card');
@@ -161,14 +162,14 @@
   function payInfo() { return `<div class="to-pay"><b>Formas de pago</b><div><span>${window.MRI ? MRI('card') : ''} Tarjeta débito o crédito, PSE, Nequi o Daviplata (Mercado Pago)</span><span>${window.MRI ? MRI('check') : ''} Tu plan se activa solo, apenas se apruebe el pago</span></div></div><p class="center" style="margin:10px 0 0;font-size:14px"><a target="_blank" rel="noopener" style="color:#0B2A5B;font-weight:800" href="${WA('¡Hola! ' + (who() ? 'Soy ' + who() + '. ' : '') + 'Tengo una pregunta sobre los planes de mrarrieta.com')}">¿Dudas? Escríbenos por WhatsApp</a></p>`; }
   function badge() { const pl = window.MRAP && MRAP.plan ? MRAP.plan() : {}; if (pl.eff === 'staff') return '👨‍🏫 Profe'; if (pl.expired) return '⏰ Plan vencido'; if (pl.grace) return '⏳ Días de gracia'; if (pl.eff === 'premium' && pnum(pl.plan)) return '👑 Premium'; return { membership: '🖥️ Plataforma', free: '🎁 Acceso gratuito', legacy: '🎓 Estudiante' }[pl.eff] || '🎁 Acceso gratuito'; }
   // ➕ clases extra dentro de las tarjetas Premium: el estudiante suma clases y ve al instante el precio de su paquete
-  function xbox(k) { if (!/^premium/.test(k)) return ''; return `<span class="ipx" data-xk="${k}" data-n="0"><span class="ipx-row"><span class="ipx-t"><b>Suma clases extra</b><small>${fmt(EXTRA)} c/u</small></span><span class="ipx-b" role="button" aria-label="Menos" data-xb="-1">−</span><b class="ipx-n">0</b><span class="ipx-b" role="button" aria-label="Más" data-xb="1">+</span></span><span class="ipx-tot">Total primer mes: <b class="ipx-c">${PL[k].classes} clases</b> por <b class="ipx-p">${fmt(PL[k].n)} COP</b></span></span>`; }
+  function xbox(k) { if (!/^premium/.test(k)) return ''; return `<span class="ipx" data-xk="${k}" data-n="0"><span class="ipx-row"><span class="ipx-t"><b>Suma clases extra</b><small>${fmt(EXTRA)} c/u</small></span><span class="ipx-b" role="button" aria-label="Menos" data-xb="-1">−</span><b class="ipx-n">0</b><span class="ipx-b" role="button" aria-label="Más" data-xb="1">+</span></span><span class="ipx-tot">Total primer mes: <b class="ipx-c">${PL[k].classes} clases</b> por <b class="ipx-p">${fmt(PL[k].n)} ${CUR}</b></span></span>`; }
   if (!window.__ipxWired) { window.__ipxWired = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-xb]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const box = b.closest('.ipx'); xset(box, (+box.dataset.n || 0) + +b.dataset.xb); }, true); }
   function xset(box, n) { if (!box) return; const k = box.dataset.xk; n = Math.max(0, Math.min(10, n)); box.dataset.n = n;
-    box.querySelector('.ipx-n').textContent = n; box.querySelector('.ipx-c').textContent = (PL[k].classes + n) + ' clases'; box.querySelector('.ipx-p').textContent = fmt(PL[k].n + n * EXTRA) + ' COP'; box.classList.toggle('on', n > 0);
+    box.querySelector('.ipx-n').textContent = n; box.querySelector('.ipx-c').textContent = (PL[k].classes + n) + ' clases'; box.querySelector('.ipx-p').textContent = fmt(PL[k].n + n * EXTRA) + ' ' + CUR; box.classList.toggle('on', n > 0);
     const a = box.closest('a[href*="plan="]'); if (a) { const u = new URL(a.getAttribute('href'), location.href); if (n) u.searchParams.set('extra', n); else u.searchParams.delete('extra'); a.setAttribute('href', u.pathname.split('/').pop() + u.search); }
     document.dispatchEvent(new CustomEvent('mra-extra', { detail: { plan: k, n } })); }
-  window.MRPLANS = { pbCard, pbSet, pbInit, PREM, pkey, pnum, p12, per, NM, lpCard, lpCls, v2, trust, hot, xbox, xset, PL, FREE, BEN, IC, noEmo, card, cards, modal, payInfo, badge, WA, waMsg, applyCat, extra: () => EXTRA, fmt };
+  window.MRPLANS = { pbCard, pbSet, pbInit, PREM, pkey, pnum, p12, per, NM, lpCard, lpCls, v2, trust, hot, xbox, xset, PL, FREE, BEN, IC, noEmo, card, cards, modal, payInfo, badge, WA, waMsg, applyCat, extra: () => EXTRA, fmt, US, CUR };
 })();
 /* v629 · aviso «Desliza» del celular: dice hacia dónde hay más planes y muestra en cuál vas (puntos) */
 (function () {

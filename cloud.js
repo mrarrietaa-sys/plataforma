@@ -24,7 +24,7 @@
     if (!URL_) return { ok: false, err: 'offline' };
     const ctl = window.AbortController ? new AbortController() : null; const to = setTimeout(() => ctl && ctl.abort(), (opt && opt.timeout) || 30000);
     try {
-      const r = await fetch(URL_, { method: 'POST', body: JSON.stringify(Object.assign({ action }, data || {})), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ctl ? ctl.signal : undefined });
+      const r = await fetch(URL_, { method: 'POST', body: JSON.stringify(Object.assign({ action }, window.MRCUR ? { tz: MRCUR.tz, cur: MRCUR.code() === 'USD' ? 'USD' : MRCUR.picked() === 'COP' ? 'COP' : '' } : {}, data || {})), /* 💵🌎 v901: moneda y zona horaria */ headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', signal: ctl ? ctl.signal : undefined });
       const d = await r.json(); return d || { ok: false, err: 'empty' };
     } catch (e) { return { ok: false, err: 'network' }; } finally { clearTimeout(to); }
   }
@@ -37,6 +37,8 @@
     const p = Object.assign({ created: Date.now() }, base || prof() || {});
     Object.assign(p, { cloud: true, code: st.code, plan: st.plan || 'free', planStart: st.planStart || '', planEnd: st.planEnd || '', paceStart: st.paceStart || '', paceMod: +st.paceMod || 0, type: typeFor(st, state), expired: !!(state && state.expired && !state.grace), groupId: st.groupId || '' });
     ['first', 'last', 'email', 'whatsapp', 'birth'].forEach(k => { if (st[k] && !p[k]) p[k] = st[k]; });
+    p.cur = st.cur === 'USD' ? 'USD' : ''; if (st.tz) p.tz = st.tz; // 💵 v901: moneda de su cuenta
+    try { if (window.MRPLANS && (p.cur === 'USD') !== !!MRPLANS.US && !/profesores|admin/.test(location.pathname) && sessionStorage.getItem('mra_cur_rl') !== st.code) { sessionStorage.setItem('mra_cur_rl', st.code); setTimeout(() => location.reload(), 400); } } catch (e) { } // la página se recarga una vez para mostrar su moneda
     p.tpr = st.tpr ? 1 : 0; // 🎓 v596: prueba del profe
     p.gc = st.gc ? 1 : 0; // 🎁 v623: Plataforma con clase de regalo
     p.fc = st.fc ? 1 : 0; // 🎁 v603: acceso gratis con clase gratis (vive la experiencia Premium)
@@ -154,4 +156,44 @@ function mraMergeKey(k, aS, bS) { /* a = lo que ya había, b = lo nuevo · nunca
   function setCode(nc) { const p = prof(); if (p) { p.code = nc; ls.set('mra_profile_v1', JSON.stringify(p)); } ls.set(OWNER, nc); ls.del(ME); try { sessionStorage.removeItem(ME); } catch (e) { } } // 🔑 nuevo código de acceso
   window.MRAC = { setCode, signOut, flush: () => beacon(true), examResult, requestAttempt, homework, feedbackFor, evalSave, notifications, markRead, isPremium: premium, cachedMe: () => { const c = cachedMe(); return c && c.r; }, meLast, on: !!URL_, url: URL_, call, login, me, sync, upload, saveProfile, code, toB64, applyStudent, wipeLocal,
     planName: (p) => (/^premium\d*$/.test(p || '') ? 'Premium' : { free: 'Acceso gratuito', membership: 'Plataforma' }[p] || 'Acceso gratuito') };
+})();
+/* =====================================================================
+   💵🌎 v901 · MONEDA Y HORA DEL ESTUDIANTE
+   · En Colombia: pesos (COP) y Mercado Pago. En el exterior: dólares (USD) y PayPal.
+   · Quien ya tiene cuenta usa la moneda guardada en su cuenta. Sin cuenta: lo que elija en «Ver en dólares / pesos»
+     o, si no ha elegido, la zona horaria de su navegador (fuera de Colombia → dólares).
+   · Hora: las clases se guardan en hora Colombia; el estudiante en el exterior las ve en su hora.
+   ===================================================================== */
+(function () {
+  const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+  const TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  const abroad = () => !!TZ && TZ !== 'America/Bogota' && /^[A-Za-z_]+\//.test(TZ);
+  const prof = () => { try { return JSON.parse(ls.get('mra_profile_v1') || 'null'); } catch (e) { return null; } };
+  const staff = () => /profesores|admin|reclutamiento|clase-en-vivo/i.test(location.pathname);
+  function acct() { const p = prof(); return p && p.cloud && p.code ? (p.cur === 'USD' ? 'USD' : 'COP') : ''; }
+  function code() { if (staff()) return 'COP'; const a = acct(); if (a) return a; const k = ls.get('mra_cur_pick'); if (k === 'USD' || k === 'COP') return k; return abroad() ? 'USD' : 'COP'; }
+  const M = [[/^America\/(New_York|Detroit|Indiana|Kentucky|Toronto|Nassau)/, 'hora del Este de EE. UU.'], [/^America\/(Chicago|Menominee|North_Dakota|Winnipeg)/, 'hora del Centro de EE. UU.'], [/^America\/(Denver|Phoenix|Boise|Edmonton)/, 'hora de la Montaña de EE. UU.'], [/^America\/(Los_Angeles|Vancouver|Tijuana)/, 'hora del Pacífico de EE. UU.'],
+    [/^America\/(Anchorage|Juneau)/, 'hora de Alaska'], [/^Pacific\/Honolulu/, 'hora de Hawái'], [/^America\/Puerto_Rico/, 'hora de Puerto Rico'], [/^America\/Panama/, 'hora de Panamá'], [/^America\/Guayaquil/, 'hora de Ecuador'], [/^America\/El_Salvador/, 'hora de El Salvador'],
+    [/^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Hermosillo|Mazatlan|Bahia_Banderas|Matamoros|Ojinaga)/, 'hora de México'], [/^Europe\/Madrid|^Atlantic\/Canary/, 'hora de España'], [/^America\/Lima/, 'hora de Perú'], [/^America\/Caracas/, 'hora de Venezuela'], [/^America\/Santiago/, 'hora de Chile'],
+    [/^America\/Argentina/, 'hora de Argentina'], [/^America\/Santo_Domingo/, 'hora de República Dominicana'], [/^America\/Costa_Rica/, 'hora de Costa Rica'], [/^America\/Guatemala/, 'hora de Guatemala'], [/^America\/Tegucigalpa/, 'hora de Honduras'], [/^America\/Managua/, 'hora de Nicaragua'], [/^America\/La_Paz/, 'hora de Bolivia'], [/^America\/Montevideo/, 'hora de Uruguay'], [/^America\/Asuncion/, 'hora de Paraguay'], [/^America\/Havana/, 'hora de Cuba'], [/^Europe\/London/, 'hora de Londres'], [/^Europe\//, 'hora de Europa']];
+  const lbl = (z) => { z = z || TZ; const m = M.find(x => x[0].test(z)); return m ? m[1] : 'hora de tu ciudad'; };
+  // minutos de diferencia entre su ciudad y Colombia en esa fecha (Colombia no cambia de hora)
+  function off(iso) { if (!abroad()) return 0; try { const d0 = /^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? String(iso).slice(0, 10) : new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10); const u = new Date(d0 + 'T12:00:00-05:00');
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(u).reduce((o, x) => (o[x.type] = x.value, o), {});
+    const loc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute); return Math.round((loc - (u.getTime() - 5 * 36e5)) / 60000); } catch (e) { return 0; } }
+  // «08:00» hora Colombia → { t: '07:00', d: -1|0|1 } en su ciudad · y al revés
+  function loc(t, iso) { const [h, m] = String(t || '00:00').split(':').map(Number); let x = h * 60 + (m || 0) + off(iso); const d = x < 0 ? -1 : x >= 1440 ? 1 : 0; x = (x + 1440) % 1440; return { t: String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'), d }; }
+  function col(t, iso) { const [h, m] = String(t || '00:00').split(':').map(Number); let x = h * 60 + (m || 0) - off(iso); x = (x + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }
+  const shift = (iso, d) => { if (!d) return String(iso).slice(0, 10); const x = new Date(String(iso).slice(0, 10) + 'T12:00:00'); x.setDate(x.getDate() + d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const usd = () => code() === 'USD';
+  function pick(c) { ls.set('mra_cur_pick', c === 'USD' ? 'USD' : 'COP'); try { sessionStorage.removeItem('mra_me_cache'); } catch (e) { } location.reload(); }
+  function chip(cls) { if (acct()) return ''; return usd() ? `<span class="cur-chip${cls ? ' ' + cls : ''}"><span>Precios en dólares (USD)</span><button type="button" data-curtg="COP">¿Vives en Colombia? Ver en pesos</button></span>` : `<span class="cur-chip${cls ? ' ' + cls : ''}"><span>Precios en pesos colombianos</span><button type="button" data-curtg="USD">¿Vives fuera de Colombia? Ver en dólares</button></span>`; }
+  document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('[data-curtg]'); if (b) { e.preventDefault(); e.stopPropagation(); pick(b.dataset.curtg); } }, true);
+  // en dólares, los textos de pago dicen PayPal y USD (los valores ya salen en dólares)
+  const RX = [[/Mercado Pago \(tarjeta, PSE, Nequi o Daviplata\)/g, 'PayPal (tarjeta o cuenta PayPal)'], [/ \(Mercado Pago\)/g, ''], [/Tarjeta,? débito o crédito,? PSE, Nequi o Daviplata/g, 'Tarjeta o cuenta PayPal'], [/tarjeta,? débito o crédito,? PSE, Nequi o Daviplata/g, 'tarjeta o cuenta PayPal'], [/Tarjeta, PSE, Nequi o Daviplata/g, 'Tarjeta o PayPal'], [/tarjeta, PSE, Nequi o Daviplata/g, 'tarjeta o PayPal'], [/PSE, Nequi o Daviplata/g, 'PayPal'], [/tarjeta, PSE, Nequi(?! o)/g, 'tarjeta o cuenta PayPal'], [/Mercado Pago/g, 'PayPal'], [/\bCOP\/mes\b/g, 'USD/mes'], [/\bCOP\b/g, 'USD']];
+  function fix(n) { if (!n) return; if (n.nodeType === 3) { if (n.parentNode && n.parentNode.closest && n.parentNode.closest('.cur-chip,script,style,textarea,input')) return; let t = n.nodeValue, o = t; if (!/COP|Mercado Pago|PSE/.test(t)) return; RX.forEach(([a, b]) => t = t.replace(a, b)); if (t !== o) n.nodeValue = t; return; }
+    if (n.nodeType === 1) { if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)) return; const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x; const L = []; while ((x = w.nextNode())) L.push(x); L.forEach(fix); } }
+  function watch() { if (!usd() || staff() || !document.body) return; fix(document.body); new MutationObserver((ms) => ms.forEach(m => { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); })).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  window.MRCUR = { picked: () => ls.get('mra_cur_pick') || '', tz: TZ, abroad, usd, code, acct, pick, chip, lbl, off, loc, col, shift, hl: () => abroad() ? lbl() : 'hora Colombia' };
 })();

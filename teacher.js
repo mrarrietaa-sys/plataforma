@@ -41,6 +41,10 @@
   const studAg = (code) => { const s = D && D.students[String(code || '').toUpperCase()]; return s ? { ag: s.ag || 'adult', age: s.age == null || s.age === '' ? null : +s.age } : null; };
   const agTag = (code) => { const x = studAg(code); if (!x) return ''; const L = { kids: 'Niño', teens: 'Adolescente', adult: 'Adulto' }[x.ag] || 'Adulto'; return `<span class="tp-ag ${x.ag}">${L}${x.ag !== 'adult' && x.age ? ' · ' + x.age + ' años' : ''}</span>`; };
   const agTip = (code) => { const x = studAg(code); if (!x || x.ag === 'adult') return ''; return `<small class="tp-agtip ${x.ag}">${x.ag === 'kids' ? '<b>Clase con un niño.</b> Frases cortas, mucho apoyo visual y felicítalo a menudo.' : '<b>Clase con un adolescente.</b> Usa temas de su interés y dale la palabra.'}</small>`; };
+  /* 🌎 v901 · estudiante en el exterior: debajo de la hora Colombia, la hora de su ciudad */
+  const stuTz = (c) => { try { if (c.type !== 'vip') return ''; const st = D && D.students[String(c.students[0] || '').toUpperCase()]; if (!st || !st.tz) return ''; const d = new Date(String(c.date).slice(0, 10) + 'T' + String(c.time).slice(0, 5) + ':00-05:00');
+    const t = d.toLocaleTimeString('es-CO', { timeZone: st.tz, hour: 'numeric', minute: '2-digit' }).replace(/\s+/g, '\u00a0'), dl = d.toLocaleDateString('en-CA', { timeZone: st.tz }); const dd = dl > String(c.date).slice(0, 10) ? ' (día siguiente)' : dl < String(c.date).slice(0, 10) ? ' (día anterior)' : '';
+    return `<small class="tp-tz">Para el estudiante: <i class="tz-t">${esc(t)}${dd}</i> (${esc(st.tzl || 'su hora')})</small>`; } catch (e) { return ''; } };
   const studentName = (code) => { const s = D && D.students[String(code).toUpperCase()]; return s ? s.name || s.code : code; };
   const groupOf = (id) => (D.groups || []).find((g) => g.id === id);
   const meetOf = () => ''; // 🎥 las clases son en la clase en vivo de la plataforma (sin enlaces externos)
@@ -363,7 +367,7 @@
   function classRow(c, opt) {
     const r = rel(c.date), link = meetOf(c), canMark = c.status === 'scheduled' && c.date <= today();
     return `<li class="tp-cls${r === 'Hoy' ? ' today' : r === 'Mañana' ? ' tomorrow' : ''}" data-cid="${esc(c.id)}">
-      <div class="tp-cls-when"><b>${r || dLabel(c.date)}</b><span>${r ? dLabel(c.date) + ' · ' : ''}${h12(c.time)} – ${h12(endHM(c.time, c.duration))}</span></div>
+      <div class="tp-cls-when"><b>${r || dLabel(c.date)}</b><span>${r ? dLabel(c.date) + ' · ' : ''}${h12(c.time)} – ${h12(endHM(c.time, c.duration))}</span>${stuTz(c)}</div>
       <div class="tp-cls-what">${fcNote(c)}${typeBadge(c)} ${opt && opt.acc && c.status === 'scheduled' ? '' : statusBadge(c)}<div class="tp-cls-who">${whoOf(c)}${c.type === 'vip' && !(opt && opt.acc) ? ' ' + agTag(c.students[0]) : ''}</div>${c.type === 'vip' ? agTip(c.students[0]) : ''}${c.topic && c.type !== 'club' && planOf(c) ? planCard(c) : c.topic && c.type !== 'club' ? (/^El profe elige el tema/.test(c.topic) ? pkBlock(c.topic, c) : c.topt && REPICK.has(c.id) ? pkBlock(c.topt, c) : c.topt ? pkDone(c) : `<small class="muted">Tema: ${esc(c.topic)}</small>`) : ''}${(() => { const q = window.MRTH && c.type !== 'club' && !c.topt && c.topic && !planOf(c) && MRTH.parse(c.topic); if (!q) return ''; const st = (D && D.students[String(c.students[0] || '').toUpperCase()]) || {}; return MRTH.html(q.m, q.t, st.ag || 'adult', 't', { ex: 1, g: 1 }); })()}
         ${c.status === 'done' ? `<small class="muted">Asistencia: ${c.students.filter((x) => (c.attendance || {})[String(x).toUpperCase()] === true || (c.attendance || {})[x] === true).length}/${c.students.length}</small>` : ''}
         ${(c.type === 'group' || c.type === 'club') && c.status === 'scheduled' ? `<small class="muted">✅ ${+c.confirmed || 0} confirmado(s)${c.flags === 'cutoff' ? '' : ' · se cierra 3 h antes'}</small>` : ''}${c.status === 'sin-asistentes' ? '<small class="tp-note">🙌 Nadie confirmó: no necesitas conectarte.</small>' : ''}
