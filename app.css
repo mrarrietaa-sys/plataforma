@@ -12413,3 +12413,73 @@ body:has(.hpl-bg) .pt-rkt,body:has(.modal) .ld-login .pt-rkt,body:has(.hpl-bg) i
 .lp-pg.pl-row .lp-pl>ul>li{justify-content:center!important;text-align:center!important}
 @media(max-width:899px){.lp-pg.pl-row>.pl-slide{flex:0 0 92%!important}}
 @media(min-width:900px){.modal .lp-pg.pl-in.pl-row.n3{grid-template-columns:repeat(3,minmax(0,280px))!important;justify-content:center}.modal .card:has(.lp-pg.pl-row.n3){max-width:min(1000px,94vw)!important;width:min(1000px,94vw)!important}}
+/* v900 · Jóvenes con los colores corporativos: fuera las tarjetas oscuras y el verde menta del diseño antiguo (Quick poll, Recap, Speed quiz, Fix the message, juegos, lectura en chat y notas de voz) */
+html body .as-teens .as-poll{background:#fff!important;border:1px solid #dce3f0!important;box-shadow:0 6px 18px rgba(13,36,97,.07)}
+html body .as-teens .as-poll h3{color:#0B2A5B!important}
+html body .as-teens .as-poll .as-cl{color:#E84040!important}
+html body .as-teens .as-opt{background:#fff!important;color:#0B2A5B!important;border:1px solid #d3dcec!important}
+html body .as-teens .as-opt:hover{border-color:#0D2461!important}
+html body .as-teens .as-card{background:#fff!important;border:1px solid #dce3f0!important;box-shadow:0 8px 22px rgba(13,36,97,.10)!important}
+html body .as-teens .as-card *{color:#0B2A5B}
+html body .as-teens .as-card .as-pl,.as-teens .as-card .fc9-pl{background:#F3F6FC!important;color:#0B2A5B!important;border:1px solid #dce3f0!important}
+html body .as-teens .as-card.as-b1,.as-teens .as-card.as-b2{background:#eef2f9!important}
+html body .as-teens .as-no{background:#fff!important;color:#E84040!important;border:1px solid #f3b6b6!important}
+html body .as-teens .as-yes{background:#16a34a!important;color:#fff!important;border:1px solid #16a34a!important}
+html body .as-teens .as-qw{background:#F3F6FC!important;border:1px solid #dce3f0!important}
+html body .as-teens .as-qw .as-en,.as-teens .as-en{color:#0B2A5B!important}
+html body .as-teens .as-tm{background:#e3e9f4!important}
+html body .as-teens .as-tm i{background:linear-gradient(90deg,#0D2461,#E84040)!important}
+html body .as-teens .as-chat{background:#F3F6FC!important;border:1px solid #dce3f0!important}
+html body .as-teens .as-chh{background:#fff!important;border-bottom:1px solid #dce3f0!important;color:#0B2A5B!important}
+html body .as-teens .as-vn.in{background:#fff!important;color:#0B2A5B!important;border:1px solid #dce3f0}
+html body .as-teens .as-vn.in *{color:#0B2A5B!important}
+html body .as-teens .as-wc{background:#0D2461!important;color:#fff!important;border-color:#0D2461!important}
+html body .as-teens .as-bw{background:#fff!important;color:#0B2A5B!important;border:1px solid #d3dcec!important}
+html body .as-teens .as-tiles.tn .as-tile{background:#fff!important;color:#0B2A5B!important;border:1px solid #d3dcec!important}
+html body .as-teens .as-kpi div,.as-teens .as-res,.as-teens .as-reel,.as-teens .as-badge{background:#fff!important;color:#0B2A5B!important;border:1px solid #dce3f0!important}
+html body .as-teens .as-story{background:#fff!important;border:1px solid #dce3f0!important}
+html body .as-teens [class*="combo"],.as-teens .as-cb b{color:#E84040!important}
+html body .as-teens .as-qh b{color:#E84040!important}
+html body .as-teens .as-sbar i{background:#dce3f0!important}.as-teens .as-sbar i.on{background:#0D2461!important}.as-teens .as-sbar i.cur{background:#E84040!important}
+html body .rd-chat{background:#F3F6FC!important;border:1px solid #dce3f0!important}
+html body .rd-chd{border-bottom:1px solid #dce3f0!important}
+html body .rd-chd b{color:#0B2A5B!important}
+html body .rd-chd small{color:#64748B!important}
+html body .rd-gav{background:#0D2461!important;color:#fff!important}
+html body .rd-msg{background:#fff!important;color:#0B2A5B!important;border:1px solid #dce3f0}
+html body .rd-msg i:not(.rw){color:#E84040!important}
+html body .rd-msg.me{background:#0D2461!important;color:#fff!important;border-color:#0D2461}
+html body .rd-msg.me i:not(.rw){color:#fff!important;opacity:.8}
+html body .rd-msg.rd-img{background:#fff!important}
+html body .rd-msg:has(.s.on){box-shadow:0 0 0 2px #E84040,0 0 12px rgba(232,64,64,.25)!important}
+html body .vn-clock{background:#F3F6FC!important;border:1px solid #dce3f0!important}
+html body .vn-clock small{color:#64748B!important}
+html body .vn-clock b{color:#0D2461!important;text-shadow:none!important}
+html body .vn{background:#fff!important;color:#0B2A5B!important;border:1px solid #dce3f0}
+html body .vn *{color:inherit}
+html body .vn-pl{background:#0D2461!important;color:#fff!important}
+html body .g9-t .g9-pill,html body .g9-r{background:#eef2f9!important;color:#0D2461!important}
+html body .g9-t .g9-tm{background:#e3e9f4!important}
+html body .g9-t .g9-tm i{background:#0D2461!important}
+html body .g9-t .g9-top{color:#0B2A5B!important}
+html body .g9-t .g9-yes{color:#16a34a!important}
+html body .g9-t .g9-no{color:#E84040!important}
+html body .g9-t .g9-mid{color:#64748B!important}
+html body .g9-t .g9-cmb{color:#E84040!important}
+html body .g9-wave i{background:#0D2461!important}
+html body .g9-t .g9-mq button{background:#fff!important;border:1px solid #d3dcec!important;color:#0B2A5B!important}
+html body .g9-t .g9-mq button.ok{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}
+html body .g9-t .g9-mq button.bad{background:#fee2e2!important;border-color:#E84040!important;color:#B91C1C!important}
+html body .dk .as-rsic{background:#e8f6ee!important;color:#16a34a!important}
+html body .g9-t .g9-lyr{background:#F3F6FC!important;border:1px solid #dce3f0;color:#0B2A5B!important}
+html body .g9-t .g9-lyr small{color:#64748B!important}
+html body .g9-t .g9-beat i{border-color:#c9d3e6!important}
+html body .g9-t .g9-gap,html body .g9-t .g9-sp{background:#F3F6FC!important;border:1px solid #dce3f0!important;color:#0B2A5B!important;box-shadow:0 6px 18px rgba(13,36,97,.07)!important}
+html body .g9-t .g9-gap small,html body .g9-t .g9-sp small{color:#64748B!important}
+html body .g9-t .g9-gap button{background:#fff!important;color:#0B2A5B!important;border:1px solid #d3dcec!important}
+html body .g9-t .g9-gap button.ok{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}
+html body .g9-t .g9-gap button.bad{background:#fee2e2!important;color:#B91C1C!important;border-color:#E84040!important}
+html body .g9-t .g9-lad i{background:#eef2f9!important;color:#64748B!important}
+html body .g9-t .g9-lad i.on{background:#0D2461!important;color:#fff!important}
+html body .g9-t .g9-lad i.won{background:#16a34a!important;color:#fff!important}
+html body .g9-t .g9-50{border-color:#E84040!important;color:#E84040!important}
