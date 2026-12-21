@@ -30,7 +30,7 @@
   async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast('📋 Copiado'); }
 
   async function api(action, data) {
-    const r = await MRAC.call(action, Object.assign({ key: key() }, data || {}), (action === 'aTesSave' || action === 'aTesFile') ? { timeout: 300000 } : undefined);
+    const r = await MRAC.call(action, Object.assign({ key: key() }, data || {}), (action === 'aTesSave' || action === 'aTesFile' || action === 'aWaTemplates') ? { timeout: 300000 } : undefined);
     if (!r.ok && r.err === 'auth') { try { sessionStorage.removeItem(KK); } catch (e) { } toast('Tu sesión expiró. Vuelve a entrar.'); login(); }
     if (!r.ok && r.err === 'network') toast('Sin conexión con la nube 😕');
     return r;
