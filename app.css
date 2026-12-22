@@ -12488,3 +12488,6 @@ html body .g9-t .g9-50{border-color:#E84040!important;color:#E84040!important}
 .cur-chip button{border:0;background:none;padding:0;color:#E84040;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .lp-ph .cur-chip,.ld-sec .cur-chip{display:flex;width:max-content;max-width:calc(100% - 16px)}
 .tp-cls-when .tp-tz{display:block!important;margin-top:4px;font-size:12px!important;font-weight:600;color:#0D2461!important;line-height:1.35}.tp-cls-when .tp-tz .tz-t{display:inline!important;font-style:normal;font-weight:800;color:#E84040;font-size:inherit!important}
+
+/* v904 · botón rojo «Reenviar acceso» / «Enviar acceso a N» */
+.btn.k.ad-acc{background:#E84040;border-color:#E84040;color:#fff}.btn.k.ad-acc:hover{background:#d63434}

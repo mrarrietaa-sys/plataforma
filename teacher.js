@@ -244,6 +244,7 @@
         <div class="tp-dds">
           <div class="tp-dd"><button class="tp-ddb" data-dd="tools">${TI('tools')} Herramientas <span class="car">▾</span></button><div class="tp-ddm">
             <button class="tp-mi" id="tp-live"><i class="ib2">${TI('video')}</i><span><b>Clases en vivo</b><small>Practica las clases de los 4 módulos</small></span></button>
+            <button class="tp-mi" id="tp-tuts"><i class="ib">${TI('video')}</i><span><b>Videos tutoriales</b><small>Aprende a usar tu portal · 6 videos cortos</small></span></button>
 </div></div>
           <div class="tp-dd"><button class="tp-ddb" data-dd="cls">${({ home: TI('home') + ' Resumen', avail: TI('cal') + ' <span class="tp-lg">Mi disponibilidad</span><span class="tp-sh">Disponibilidad</span>', classes: TI('grad') + ' Mis clases', pay: TI('pay') + ' Mis pagos' })[tab] || TI('grad') + ' Mis clases'} <span class="car">▾</span></button><div class="tp-ddm">
             <button class="tp-mi tp-tab" data-tab="home"><i class="ib6">${TI('home')}</i><span><b>Resumen</b><small>Próximas clases y estadísticas</small></span></button>
@@ -264,6 +265,7 @@
     if ($('#tp-tour')) $('#tp-tour').onclick = () => tour();
     if ($('#tp-mat')) $('#tp-mat').onclick = material;
     if ($('#tp-pz')) $('#tp-pz').onclick = () => pzPick();
+    if ($('#tp-tuts')) $('#tp-tuts').onclick = () => { if (window.MRTUT) return MRTUT.open('profe'); const sc = document.createElement('script'); sc.src = 'tutoriales.js?v=904'; sc.onload = () => MRTUT.open('profe'); document.head.appendChild(sc); }; // 🎬 v904
     if ($('#tp-live')) $('#tp-live').onclick = () => { // 🎥 práctica de las clases en vivo de los 4 módulos
       const AGF = { 1: ['age_a1.js', 'M1AGE'], 2: ['age_a2.js', 'M2AGE'], 3: ['age_b2.js', 'MYAGE3'], 4: ['age_b2p.js', 'MYAGE4'] };
       const ld = (f, ok) => { const a = document.createElement('script'); a.src = 'js/' + f + '?v=' + Date.now().toString().slice(0, 7); a.onload = ok; a.onerror = () => { const b = document.createElement('script'); b.src = f; b.onload = ok; b.onerror = ok; document.head.appendChild(b); }; document.head.appendChild(a); };
