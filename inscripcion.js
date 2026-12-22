@@ -26,7 +26,7 @@ if (!window.M1) window.M1 = {
     Object.assign({ id: 'membership', tag: 'Aprende a tu ritmo', icon: '🖥️',
       perks: ['Habla desde el día 1: te escucha y te corrige', 'Del A1 al B2, a tu ritmo, 24/7', 'Certificado por cada módulo'], note: 'No incluye clases individuales.' }, pp('membership', '🖥️ PLATAFORMA', '$64.900')),
   ];
-  const XP = () => { const P = window.MRPLANS; const n = P && P.extra ? P.extra() : 32900; return P && P.fmt ? P.fmt(n) : '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  const XP = () => { const P = window.MRPLANS; const n = P && P.extra ? P.extra() : 35900; return P && P.fmt ? P.fmt(n) : '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   function stCount() { const el = document.querySelector('[data-stc]'); if (!el) return; const run = (N) => { const t0 = performance.now(); const fr = (t) => { const k = Math.min(1, (t - t0) / 1400); el.textContent = '+' + Math.round(N * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(fr); }; requestAnimationFrame(fr); };
     if (window.MR && MR.on) MR.call('pubStats', {}).then(r => run(r && r.students ? r.students : 300)).catch(() => run(300)); else run(300); }
   setTimeout(stCount, 400);
@@ -196,7 +196,7 @@ if (!window.M1) window.M1 = {
   function summary() {
     const p = planOf(st.plan), el = $('#in-summary'); if (!el) return;
     const PLx = window.MRPLANS || {}, n = /^premium/.test(st.plan) && (st.extraPlan || st.plan) === st.plan ? (+st.extra || 0) : 0;
-    const unit = PLx.extra ? PLx.extra() : 32900, f = PLx.fmt || ((v) => '$' + v), base = (PLx.PL && PLx.PL[st.plan]) ? PLx.PL[st.plan].n : 0;
+    const unit = PLx.extra ? PLx.extra() : 35900, f = PLx.fmt || ((v) => '$' + v), base = (PLx.PL && PLx.PL[st.plan]) ? PLx.PL[st.plan].n : 0;
     el.innerHTML = !p ? 'Aún no has elegido un plan.' : `Plan elegido: <b>${esc(p.name)}</b> · ${esc(p.price)} ${esc(p.per || '')}` + (n && base ? `<br>+ <b>${n} clase${n === 1 ? '' : 's'} extra</b> (${f(n * unit)}) · <b>Valor total: ${f(base + n * unit)} COP</b>` : '');
   }
 

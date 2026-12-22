@@ -9,17 +9,17 @@
   const fmt = (n) => US ? (v => 'US$' + (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)))(Math.round((+n || 0) * 100) / 100) : '$' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const PL = US ? { membership: { name: '🖥️ PLATAFORMA', price: 'US$22', per: 'USD/mes', n: 22, classes: 0 } } : {
     membership: { name: '🖥️ PLATAFORMA', price: '$64.900', per: 'COP/mes', n: 64900, classes: 0 },
-    premium: { name: '👑 PREMIUM', price: '$149.900', per: 'COP/mes', n: 149900, classes: 4 },
-    premium8: { name: '👑 PREMIUM', price: '$249.900', per: 'COP/mes', n: 249900, classes: 8 },
-    premium12: { name: '👑 PREMIUM', price: '$349.900', per: 'COP/mes', n: 349900, classes: 12 },
+    premium: { name: '👑 PREMIUM', price: '$159.900', per: 'COP/mes', n: 159900, classes: 4 },
+    premium8: { name: '👑 PREMIUM', price: '$275.900', per: 'COP/mes', n: 275900, classes: 8 },
+    premium12: { name: '👑 PREMIUM', price: '$391.900', per: 'COP/mes', n: 391900, classes: 12 },
   };
   // 👑 v626 · «Crea tu plan»: Premium de 4 a 20 clases al mes · precio = base + valor por clase (lo define administración)
-  const PREM = US ? { min: 4, max: 20, base: 19, per: 15 } : { min: 4, max: 20, base: 49900, per: 25000 };
+  const PREM = US ? { min: 4, max: 20, base: 19, per: 15 } : { min: 4, max: 20, base: 43900, per: 29000 };
   const pkey = (n) => n === 4 ? 'premium' : 'premium' + n, pnum = (k) => { const m = /^premium(\d*)$/.exec(String(k || '')); return m ? (m[1] ? +m[1] : 4) : 0; };
   function premSync() { for (let n = PREM.min; n <= PREM.max; n++) { const k = pkey(n), v = PREM.base + PREM.per * n; PL[k] = { name: '👑 PREMIUM', price: fmt(v), per: CUR + '/mes', n: v, classes: n }; } }
   premSync();
   const FREE = { name: '🎁 ACCESO GRATUITO', price: US ? 'US$0' : '$0', per: CUR + ' · prueba de 3 días' };
-  let EXTRA = US ? 19 : 32900;
+  let EXTRA = US ? 19 : 35900;
   // precios vigentes desde la nube (los cambia administración)
   function applyCat(cat) { try { if (!cat || !cat.plans || (cat.cur === 'USD') !== US) return; if (cat.prem) { Object.assign(PREM, cat.prem); premSync(); } Object.keys(PL).forEach(k => { const p = cat.plans[k]; if (p && p.price) { PL[k].n = +p.price; PL[k].price = fmt(p.price); } }); if (cat.extra) EXTRA = +cat.extra; } catch (e) { } }
   try { const c = JSON.parse(sessionStorage.getItem('mra_me_cache') || 'null'); if (c && c.conf && c.conf.plans) applyCat(c.conf.plans); } catch (e) { }

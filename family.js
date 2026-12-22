@@ -170,7 +170,7 @@
   }
   // 💳 pago familiar: varios planes en un solo pago
   function pay(r) { // 💳 v808: cada hijo con su plan actual, qué quieres hacer y el dinero explicado (saldo a favor, cuándo empieza, total)
-    const f = r.family, P = (r.cat && r.cat.prices) || {}, EX = +(r.cat && r.cat.extra) || 32900;
+    const f = r.family, P = (r.cat && r.cat.prices) || {}, EX = +(r.cat && r.cat.extra) || 35900;
     const actP = (k) => /^premium/.test(k.planKey || '') && !k.expired && !!k.planEnd;
     const act = (k) => /membership|premium/.test(k.planKey || '') && !k.expired && !!k.planEnd;
     const due = (k) => !!k.planEnd && /membership|premium/.test(k.planKey) && (k.expired || (k.daysLeft != null && k.daysLeft <= 7));

@@ -53,7 +53,7 @@
   async function plan(k, opt) {
     if (minorNow()) return askParent(k);
     await cat(); const p = (PLS().PL || {})[k]; if (!p) return; const nm = (PLS().noEmo || String)(p.name);
-    const EXU = PLS().extra ? PLS().extra() : 32900; let X = 0, disc = 0; // 👑 v626: el estudiante ya eligió sus clases en «Crea tu plan»
+    const EXU = PLS().extra ? PLS().extra() : 35900; let X = 0, disc = 0; // 👑 v626: el estudiante ya eligió sus clases en «Crea tu plan»
     const m = M.modal(`<h3 class="by-h">${MRI('card')} ${esc(nm)}</h3>
       <table class="by-sum"><tr><td>Plan</td><td><b>${esc(nm)}</b></td></tr><tr><td>Precio</td><td><b>${esc(p.price)}</b> ${CUR()}</td></tr><tr><td>Periodicidad</td><td>Mensual (se renueva solo si vuelves a pagar)</td></tr>
         <tr><td>Clases incluidas</td><td>${p.classes ? p.classes + ' clases individuales de 50 minutos por mes' : 'No incluye clases individuales'}</td></tr>${false ? `<tr><td>Clases extra <small>(${fmt(EXU)} c/u)</small></td><td><span class="by-xst"><button type="button" data-bx="-1">−</button><b id="by-xn">${X}</b><button type="button" data-bx="1">+</button></span></td></tr>` : ''}<tr id="by-up" class="hidden by-up"><td>Descuento</td><td id="by-upv"></td></tr><tr id="by-disc" class="hidden by-gift"><td>Regalo</td><td id="by-dv">${MRI('gift')} 1 clase individual con profe</td></tr><tr><td><b>Total a pagar</b></td><td><b id="by-tot">${esc(p.price)} COP</b></td></tr></table>
@@ -77,7 +77,7 @@
   function refSaved() { try { return localStorage.getItem('mra_ref') || ''; } catch (e) { return ''; } }
   async function extra(cycleEnd, n0) {
     if (minorNow()) return askParent('extra', Math.max(1, +n0 || 1)); // v811: un menor no compra clases: se las pide a su acudiente
-    await cat(); const unit = PLS().extra ? PLS().extra() : 32900;
+    await cat(); const unit = PLS().extra ? PLS().extra() : 35900;
     const m = M.modal(`<h3 class="by-h">${MRI('plus')} Clases individuales adicionales</h3>
       <p class="muted">Cada clase dura 50 minutos y se reserva igual que las de tu plan.</p>
       <div class="by-qty"><span>Cantidad de clases</span><div class="by-step"><button type="button" id="bq-m" aria-label="Quitar una">${MRI('minus')}</button><b id="bq-n">1</b><button type="button" id="bq-p" aria-label="Agregar una">${MRI('plus')}</button></div></div>
