@@ -4,16 +4,16 @@
 (function () {
   const V = {
     profe: [
-      ['tut-p1.mp4', 'Entrar a tu portal', 'Con tu clave personal', '0:28', 'h'],
-      ['tut-p2.mp4', 'Tu disponibilidad', 'Cargar y cambiar tus horarios', '0:33', 'h'],
-      ['tut-p3.mp4', 'Cómo reserva el estudiante', 'Lo que él ve en su celular', '0:37', 'h'],
-      ['tut-p4.mp4', 'Ver tus reservas', 'Tus clases y la ficha del estudiante', '0:27', 'h'],
-      ['tut-p5.mp4', 'Dar la clase', 'Entrar a la clase y marcarla', '0:46', 'h'],
-      ['tut-p6.mp4', 'Tu volante de pago', 'Verlo y descargarlo en PDF', '0:21', 'h']
+      ['tut-p1.mp4', 'Entrar a tu portal', 'Con tu clave personal', '0:33', 'h'],
+      ['tut-p2.mp4', 'Tu disponibilidad', 'Cargar y cambiar tus horarios', '0:36', 'h'],
+      ['tut-p3.mp4', 'Cómo reserva el estudiante', 'Lo que él ve en su celular', '1:03', 'h'],
+      ['tut-p4.mp4', 'Ver tus reservas', 'Tus clases y la ficha del estudiante', '0:30', 'h'],
+      ['tut-p5.mp4', 'Dar la clase', 'Entrar a la clase y marcarla', '0:52', 'h'],
+      ['tut-p6.mp4', 'Tu volante de pago', 'Verlo y descargarlo en PDF', '0:23', 'h']
     ],
     est: [
-      ['tut-e1.mp4', 'Cómo reservar tu clase', 'Escoge profe, día y hora', '0:34', 'v'],
-      ['tut-e2.mp4', 'Cómo entrar a tu clase en vivo', 'Cámara, micrófono y ¡a hablar!', '0:27', 'v']
+      ['tut-e1.mp4', 'Cómo reservar tu clase', 'Escoge profe, día y hora', '0:58', 'v'],
+      ['tut-e2.mp4', 'Cómo entrar a tu clase en vivo', 'Cámara, micrófono y ¡a hablar!', '0:31', 'v']
     ]
   };
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
@@ -47,7 +47,7 @@
       b.innerHTML = `<div class="tut-h"><h3>Videos tutoriales</h3><p>${kind === 'profe' ? 'Aprende a usar tu portal de profesor' : 'Aprende a usar la plataforma'} · menos de 1 minuto cada uno</p></div><div class="tut-l">${L.map((x, i) => `<button class="tut-i" data-i="${i}"><i class="tut-pl">${PLAY}</i><span><b>${i + 1}. ${x[1]}</b><small>${x[2]}</small></span><em class="tut-d">${x[3]}</em></button>`).join('')}</div>`;
       b.querySelectorAll('[data-i]').forEach((x) => x.onclick = () => play(+x.dataset.i)); };
     const play = (i) => { const x = L[i]; c.classList.toggle('wide', x[4] === 'h');
-      b.innerHTML = `<div class="tut-h"><h3>${i + 1}. ${x[1]}</h3><p>${x[2]}</p></div><div class="tut-v"><video class="${x[4]}" src="${x[0]}?v=904" controls autoplay playsinline preload="metadata"></video>
+      b.innerHTML = `<div class="tut-h"><h3>${i + 1}. ${x[1]}</h3><p>${x[2]}</p></div><div class="tut-v"><video class="${x[4]}" src="${x[0]}?v=905" controls autoplay playsinline preload="metadata"></video>
         <div class="tut-n"><button data-n="list">← Todos los videos</button>${L.length > 1 ? `<button data-n="prev"${i ? '' : ' disabled'}>Anterior</button><button class="k" data-n="next"${i < L.length - 1 ? '' : ' disabled'}>Siguiente →</button>` : ''}</div></div>`;
       const v = b.querySelector('video'); const p = v.play && v.play(); if (p && p.catch) p.catch(() => { });
       b.querySelector('[data-n=list]').onclick = () => { v.pause(); list(); };
