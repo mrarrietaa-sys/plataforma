@@ -12491,3 +12491,13 @@ html body .g9-t .g9-50{border-color:#E84040!important;color:#E84040!important}
 
 /* v904 · botón rojo «Reenviar acceso» / «Enviar acceso a N» */
 .btn.k.ad-acc{background:#E84040;border-color:#E84040;color:#fff}.btn.k.ad-acc:hover{background:#d63434}
+
+/* v906 · contraste: mensaje «Correcto», sello ¡BIEN!/NO ERA y resumen (todas las edades) */
+html body .stage .as-fbk.ok{background:#ECFDF3!important;border:1px solid #86EFAC!important;color:#15803D!important}
+html body .stage .as-fbk.ok span{color:#15803D!important;font-weight:600}
+html body .stage .as-fbk.ok b{color:#0D2461!important}
+html body .stage .as-stamp.ok{background:#16A34A!important;border:2px solid #fff!important;color:#fff!important;box-shadow:0 6px 16px rgba(6,14,40,.28)}
+html body .stage .as-stamp.no{background:#E84040!important;border:2px solid #fff!important;color:#fff!important;box-shadow:0 6px 16px rgba(6,14,40,.28)}
+html body .stage .as-kpi div{background:#F8FAFD!important;border:1px solid #E3E9F3!important}
+html body .stage .as-kpi b{color:#0D2461!important}
+html body .stage .as-kpi small{color:#64748B!important}
