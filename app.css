@@ -12501,3 +12501,14 @@ html body .stage .as-stamp.no{background:#E84040!important;border:2px solid #fff
 html body .stage .as-kpi div{background:#F8FAFD!important;border:1px solid #E3E9F3!important}
 html body .stage .as-kpi b{color:#0D2461!important}
 html body .stage .as-kpi small{color:#64748B!important}
+/* v907 · «Primer día tranquilo»: lista de 3 pasos del profe nuevo */
+.tp-ob{text-align:center}.tp-ob h2{font:800 21px var(--fh,Poppins),sans-serif;color:#0D2461;margin:4px 0 6px}.tp-ob h3{font:800 17px var(--fh,Poppins),sans-serif;color:#0D2461;margin:0 0 8px;text-align:center}
+.tp-ob>p{color:#475569;font-size:14.5px;line-height:1.5;margin:0 0 12px}
+.tp-ob-l{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;text-align:left}
+.tp-ob-r{display:flex;align-items:center;gap:12px;border:1px solid #E3E9F3;border-radius:14px;padding:11px 12px;background:#fff}
+.tp-ob-r.ok{background:#ECFDF3;border-color:#BBF7D0}
+.tp-ob-n{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #CBD5E1;display:grid;place-items:center;font:800 15px var(--fh,Poppins),sans-serif;color:#64748B}
+.tp-ob-r.ok .tp-ob-n{background:#16A34A;border-color:#16A34A;color:#fff}.tp-ob-n svg{width:17px;height:17px}
+.tp-ob-t{flex:1;min-width:0}.tp-ob-t b{display:block;color:#0D2461;font-size:15px}.tp-ob-r.ok .tp-ob-t b{color:#15803D}.tp-ob-t small{display:block;color:#64748B;font-size:12.5px;line-height:1.35}
+.tp-ob-r .btn{flex:none}
+.tp-ob-card{margin-bottom:14px}.tp-ob-card .tp-ob-l{margin:0}

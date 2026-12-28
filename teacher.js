@@ -99,7 +99,7 @@
       b.disabled = false; b.textContent = 'Entrar';
       if (!r.ok) { er.textContent = r.err === 'auth' ? 'Código o PIN incorrecto.' : errText(r.err); er.hidden = false; return; }
       try { localStorage.setItem('mra_last_role', JSON.stringify({ role: 'teacher', first: (r.teacher && (r.teacher.hello || String(r.teacher.name || '').split(' ')[0])) || '' })); } catch (e) { } // 🔑 la entrada le muestra "Entrar"
-      S = { tcode, pin }; ss.set(SKEY, S); ss.del('mra_tp_wel'); /* v794: al ingresar, el saludo de disponibilidad sale una vez */ D = r; tab = 'home'; ss.set(TABKEY, tab); shell(); try { window.MRANN && MRANN.sync(); } catch (e) { } contractCheck().then((blk) => { if (blk) { const iv = setInterval(() => { if (!document.querySelector('.tp-ct')) { clearInterval(iv); firstTour() ? tour() : welcome(); } }, 600); } else { firstTour() ? tour() : (welcome(), setTimeout(popNew, 1500)); } });
+      S = { tcode, pin }; ss.set(SKEY, S); ss.del('mra_tp_wel'); /* v794: al ingresar, el saludo de disponibilidad sale una vez */ D = r; tab = 'home'; ss.set(TABKEY, tab); shell(); try { window.MRANN && MRANN.sync(); } catch (e) { } entryFlow(true); // v907
     };
   }
   // 🧭 tour de Mr. Arrieta: la primera vez que el profe entra (por código, en este dispositivo y en la nube)
@@ -139,7 +139,7 @@
     if (!c.needs && !c.accepted) { const m0 = document.createElement('div'); m0.className = 'tp-modal'; m0.innerHTML = `<div class="tp-modal-card card" style="max-width:460px;text-align:center"><button class="tp-x" data-x aria-label="Cerrar">✕</button><h3>Mi contrato</h3><p class="muted">Aún no tienes un contrato por aceptar. Cuando la administración te lo envíe, te llegará un aviso aquí y a tu correo.</p><p class="muted" style="margin:0">Mientras tanto puedes conocer tu portal y practicar las clases en vivo. Los estudiantes podrán reservar contigo cuando aceptes tu contrato.</p></div>`; document.body.appendChild(m0); m0.addEventListener('click', (e) => { if (e.target === m0 || e.target.closest('[data-x]')) m0.remove(); }); return; } // v571
     const must = c.needs; const m = document.createElement('div'); m.className = 'tp-modal'; m.setAttribute('role', 'dialog');
     m.innerHTML = `<div class="tp-modal-card card tp-ct">${must ? '' : '<button class="tp-x" data-x aria-label="Cerrar">✕</button>'}<h3>${must ? 'Tu contrato: léelo y acéptalo' : 'Mi contrato'}</h3>
-      ${must ? '<p class="muted" style="margin:0 0 8px">La administración te envió tu contrato. Léelo con calma: al aceptarlo se descarga una copia en PDF y te llega otra a tu correo. Mientras no lo aceptes, los estudiantes no podrán reservar clases contigo.</p>' : `<p class="tp-ct-ok">✔ Leído y aceptado el ${fmtAcc(c.accepted.date)} · versión ${esc(c.version)}</p>`}
+      ${must ? '<p class="muted" style="margin:0 0 8px">La administración te envió tu contrato. Léelo con calma: al aceptarlo se descarga una copia en PDF y siempre la tendrás en Mi contrato. Mientras no lo aceptes, los estudiantes no podrán reservar clases contigo.</p>' : `<p class="tp-ct-ok">✔ Leído y aceptado el ${fmtAcc(c.accepted.date)} · versión ${esc(c.version)}</p>`}
       <div class="tp-ct-doc">${mdHtml(c.text)}</div>
       ${must && c.missingDoc ? `<div class="tp-ct-id"><label>Cédula de ciudadanía<input class="inp" id="ct-doc" inputmode="numeric" placeholder="Ej: 1.127.573.975"></label><label>Lugar de expedición<input class="inp" id="ct-city" placeholder="Ej: Cartagena, Bolívar"></label></div>` : ''}
       <div class="row" style="justify-content:center;gap:8px;margin-top:12px">${must ? '<button class="btn k" id="ct-ok">Leí y acepto</button>' : '<button class="btn w" id="ct-dl">Descargar copia (PDF)</button>'}</div></div>`;
@@ -149,11 +149,11 @@
       if ($('#ct-doc', m) && (doc.replace(/\D/g, '').length < 5 || city.length < 3)) { toast('Escribe tu cédula y el lugar de expedición', true); return; }
       const b = $('#ct-ok', m); b.disabled = true; b.textContent = 'Guardando…';
       const x = await api('tContractAccept', { version: c.version, doc, docCity: city });
-      if (x && x.ok) { CT = x; m.remove(); toast('✅ Contrato aceptado · se descargó tu copia y te llegó otra a tu correo'); contractPdf(x); ctBar(); }
+      if (x && x.ok) { CT = x; m.remove(); toast('✅ Contrato aceptado · se descargó tu copia en PDF'); contractPdf(x); ctBar(); if (tab === 'home') shell(); if (!obState().done) setTimeout(obOpen, 900); }
       else { b.disabled = false; b.textContent = 'Leí y acepto'; toast(x && x.err === 'version' ? 'El contrato se actualizó: recarga la página.' : errText((x && x.err) || 'network'), true); } };
   }
   function ctBar() { const el = $('#tp-ctbar'); const it = $('#tp-ct small'); if (it && CT) it.textContent = CT.accepted ? 'Leído y aceptado · descargar copia' : CT.needs ? 'Pendiente por aceptar' : 'Aún no te lo han enviado';
-    if (!el) return; el.innerHTML = CT && !CT.accepted ? `<div class="tp-ctbar"><span class="tp-ctbar-ic">${TI('file')}</span><div><b>${CT.needs ? 'Tienes un contrato pendiente por aceptar' : 'Aún no recibes clases'}</b><small>${CT.needs ? 'Acéptalo para que los estudiantes puedan reservar contigo.' : 'Los estudiantes podrán reservar contigo cuando la administración te envíe tu contrato y lo aceptes.'}</small></div>${CT.needs ? '<button class="btn k sm" id="tp-ctgo">Leer y aceptar</button>' : ''}</div>` : '';
+    if (!el) return; if (tab === 'home' && D && !obState().done) { el.innerHTML = ''; return; } /* v907: el paso 1 de «Tus primeros pasos» ya lo avisa */ el.innerHTML = CT && !CT.accepted ? `<div class="tp-ctbar"><span class="tp-ctbar-ic">${TI('file')}</span><div><b>${CT.needs ? 'Tienes un contrato pendiente por aceptar' : 'Aún no recibes clases'}</b><small>${CT.needs ? 'Acéptalo para que los estudiantes puedan reservar contigo.' : 'Los estudiantes podrán reservar contigo cuando la administración te envíe tu contrato y lo aceptes.'}</small></div>${CT.needs ? '<button class="btn k sm" id="tp-ctgo">Leer y aceptar</button>' : ''}</div>` : '';
     const g = $('#tp-ctgo'); if (g) g.onclick = () => contractModal(CT); }
   async function contractCheck() { const r = await api('tContract').catch(() => null); if (!r || !r.ok) return false; CT = r; ctBar(); if (r.needs) { contractModal(r); return true; } return false; }
   function firstTour() { if (D && D.teacher && D.teacher.tour) return false; try { return !localStorage.getItem(TKEY()); } catch (e) { return true; } }
@@ -310,8 +310,31 @@
     if (tab === 'home' || tab === 'avail') weekBanner($('#tp-body')); // v672: cada pestaña muestra solo lo suyo
     if (tab === 'avail') try { blockCard($('#tp-body')); } catch (e) { } // v790: botón «Bloquear mi disponibilidad»
     if (tab === 'home') tprCard($('#tp-body'));
+    if (tab === 'home') try { obCard($('#tp-body')); } catch (e) { } // v907
   }
   /* 🎓 v596 · Prueba del profe: 30 días para vivir las lecciones como un estudiante real (desaparece sola al terminar) */
+  /* 🧭 v907 · «Primer día tranquilo»: una sola lista de 3 pasos en vez de varias ventanas (se va sola cuando el profe completa los 3) */
+  const OBK = () => 'mra_tob_tut_' + String((D && D.teacher && D.teacher.code) || '').toUpperCase();
+  function obState() { const t = (D && D.teacher) || {}, w = t.weekly || {}; let tu = false; try { tu = !!localStorage.getItem(OBK()); } catch (e) { }
+    const ct = !!(CT && CT.accepted), av = Object.keys(w).some((d) => (w[d] || []).length); return { ct, av, tu, needs: !!(CT && CT.needs), done: ct && av && tu }; }
+  function obTut() { try { localStorage.setItem(OBK(), '1'); } catch (e) { } if (window.MRTUT) return MRTUT.open('profe'); const sc = document.createElement('script'); sc.src = 'tutoriales.js?v=904'; sc.onload = () => MRTUT.open('profe'); document.head.appendChild(sc); }
+  function obList(st) { const OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    const row = (n, ok, t, sub, act, lbl) => `<div class="tp-ob-r${ok ? ' ok' : ''}"><span class="tp-ob-n">${ok ? OK : n}</span><span class="tp-ob-t"><b>${t}</b><small>${sub}</small></span>${!ok && act ? `<button class="btn k sm" data-ob="${act}">${lbl}</button>` : ''}</div>`;
+    return row(1, st.ct, 'Acepta tu contrato', st.ct ? 'Listo' : st.needs ? 'Léelo y acéptalo para recibir clases' : 'Te llegará por correo cuando la administración lo envíe', st.needs ? 'ct' : '', 'Leer')
+      + row(2, st.av, 'Publica tu disponibilidad', st.av ? 'Listo' : 'Marca los días y horas en que puedes dar clases', 'av', 'Publicar')
+      + row(3, st.tu, 'Mira los tutoriales', st.tu ? 'Listo' : '6 videos cortos sobre cómo usar tu portal', 'tu', 'Ver'); }
+  function obWire(root, close) { $$('[data-ob]', root).forEach((b) => b.onclick = () => { const a = b.dataset.ob; if (close) close();
+    if (a === 'ct') contractModal(CT); else if (a === 'av') { tab = 'avail'; ss.set(TABKEY, tab); shell(); } else { obTut(); if (tab === 'home') shell(); } }); }
+  function obOpen() { const st = obState(), t = (D && D.teacher) || {}; const nm = esc(t.hello || String(t.name || '').split(/\s+/)[0]);
+    const m = modal(`<div class="tp-ob"><h2>👋 ¡Bienvenido(a), ${nm}!</h2><p>Para empezar a recibir clases solo te faltan estos pasos:</p><div class="tp-ob-l">${obList(st)}</div><button class="btn w block" id="ob-x">Lo haré después</button></div>`);
+    $('#ob-x', m).onclick = () => m.remove(); obWire(m, () => m.remove()); }
+  function obCard(el) { if (!el || !D) return; const st = obState(); if (st.done) return; const c = document.createElement('section'); c.className = 'card tp-ob tp-ob-card';
+    c.innerHTML = `<h3>Tus primeros pasos</h3><div class="tp-ob-l">${obList(st)}</div>`; el.prepend(c); obWire(c, null); const cb = $('#tp-ctbar'); if (cb) cb.innerHTML = ''; } // el paso 1 ya avisa del contrato
+  function entryFlow(fromLogin) { /* v907: un solo camino de entrada (login o recarga) */
+    api('tContract').catch(() => null).then((r) => { if (r && r.ok) { CT = r; ctBar(); } if (tab === 'home') shell();
+      if (!obState().done) { obOpen(); return; }
+      if (CT && CT.needs) { contractModal(CT); const iv = setInterval(() => { if (!document.querySelector('.tp-ct')) { clearInterval(iv); welcome(); } }, 600); return; }
+      if (fromLogin && firstTour()) return tour(); welcome(); setTimeout(popNew, 1500); }); }
   function tprCard(el) {
     const x = D && D.tpr; if (!el || !x || !x.on) return;
     const ids = ['A1', 'A2', 'B2', 'B2+'], mid = ids[(+x.module || 1) - 1] || 'A1', m = (x.mods || {})[mid] || {}, tot = +m.total || 0, dn = +m.done || 0;
@@ -757,7 +780,7 @@
     app.innerHTML = '<div class="tp-loading">Cargando tu portal…</div>';
     let r = await MR.call('tLogin', { tcode: S.tcode, pin: S.pin }, { timeout: 45000 });
     if (!r.ok && r.err === 'network') { app.innerHTML = '<div class="tp-loading">Conectando con la escuela…</div>'; r = await MR.call('tLogin', { tcode: S.tcode, pin: S.pin }, { timeout: 60000 }); } // v600: la nube a veces tarda: se reintenta solo
-    if (r.ok) { D = r; shell(); contractCheck().then((blk) => { if (!blk) { welcome(); setTimeout(popNew, 1500); } else { const iv = setInterval(() => { if (!document.querySelector('.tp-ct')) { clearInterval(iv); welcome(); } }, 600); } }); return; } // v792: el saludo de disponibilidad sale cada vez que entra
+    if (r.ok) { D = r; shell(); entryFlow(false); return; } // v907: «Primer día tranquilo» // v792: el saludo de disponibilidad sale cada vez que entra
     if (r.err === 'auth') { ss.del(SKEY); loginView(''); return; }
     retryView(errText(r.err)); // v600: nunca la pantalla vieja de código y PIN: un aviso con «Reintentar»
   }
