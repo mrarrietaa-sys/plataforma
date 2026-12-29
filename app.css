@@ -12512,3 +12512,5 @@ html body .stage .as-kpi small{color:#64748B!important}
 .tp-ob-t{flex:1;min-width:0}.tp-ob-t b{display:block;color:#0D2461;font-size:15px}.tp-ob-r.ok .tp-ob-t b{color:#15803D}.tp-ob-t small{display:block;color:#64748B;font-size:12.5px;line-height:1.35}
 .tp-ob-r .btn{flex:none}
 .tp-ob-card{margin-bottom:14px}.tp-ob-card .tp-ob-l{margin:0}
+/* v908 · aviso en «Cancelar clase»: para varios días, «Bloquear mi disponibilidad» */
+.tc2-hint{margin:10px 0 4px;padding:10px 14px;border:1px solid #DCE3F0;border-radius:12px;background:#F4F7FC;color:#0D2461;font-size:14px;text-align:center}

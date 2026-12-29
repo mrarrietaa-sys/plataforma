@@ -453,17 +453,17 @@
     const fmt = (d) => dLabel(d, true);
     const paint = () => {
       m.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
-      const just = kind && kind !== 'otro'; const dv = $('.tc2-days', m); dv.hidden = !just;
+      const just = kind && kind !== 'otro'; const dv = $('.tc2-days', m); dv.hidden = !(just && blockOnly); { let hn = $('#tc-hint', m); if (!blockOnly && !hn) { hn = document.createElement('div'); hn.id = 'tc-hint'; hn.className = 'tc2-hint'; hn.innerHTML = '¿Vas a faltar <b>varios días</b>? Usa <b>«Bloquear mi disponibilidad»</b> en Mi disponibilidad.'; dv.after(hn); } if (hn) hn.hidden = !just; }
       $('#tc-dn', m).textContent = days; $('#tc-dl', m).textContent = days === 1 ? 'día' : 'días';
       const until = addD(days - 1), back = addD(days);
-      const fut = (x) => new Date(x.date + 'T' + x.time + ':00-05:00').getTime() > Date.now(); const L = D.classes.filter((x) => x.type === 'vip' && x.status === 'scheduled' && fut(x) && ((x.date >= t0 && x.date <= until) || x.id === c.id)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-      if (just) $('#tc-list', m).innerHTML = `<b>${IC.clock}Los ${days === 1 ? '' : days + ' '}día${days === 1 ? ' empieza' : 's empiezan'} a contar desde ya mismo</b><span>${days === 1 ? 'Hoy ' + fmt(t0) : 'Desde hoy ' + fmt(t0) + ' hasta el ' + fmt(until)}.</span><span>Se cancelan y se bloquean de inmediato:</span>${L.length ? L.map((x) => `<span>• ${fmt(x.date)} · ${h12(x.time)} · ${esc(studentName(x.students[0] || ''))}</span>`).join('') : '<span>• No tienes clases reservadas en esos días.</span>'}<span>El <b>${fmt(back)}</b> te avisamos para que, cuando estés listo(a), tú mismo(a) habilites tu disponibilidad.</span>`;
+      const fut = (x) => new Date(x.date + 'T' + x.time + ':00-05:00').getTime() > Date.now(); const L = D.classes.filter((x) => x.type === 'vip' && x.status === 'scheduled' && fut(x) && (blockOnly ? (x.date >= t0 && x.date <= until) : x.id === c.id)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      if (just && blockOnly) $('#tc-list', m).innerHTML = `<b>${IC.clock}Los ${days === 1 ? '' : days + ' '}día${days === 1 ? ' empieza' : 's empiezan'} a contar desde ya mismo</b><span>${days === 1 ? 'Hoy ' + fmt(t0) : 'Desde hoy ' + fmt(t0) + ' hasta el ' + fmt(until)}.</span><span>Se cancelan y se bloquean de inmediato:</span>${L.length ? L.map((x) => `<span>• ${fmt(x.date)} · ${h12(x.time)} · ${esc(studentName(x.students[0] || ''))}</span>`).join('') : '<span>• No tienes clases reservadas en esos días.</span>'}<span>El <b>${fmt(back)}</b> te avisamos para que, cuando estés listo(a), tú mismo(a) habilites tu disponibilidad.</span>`;
       const needMsg = !blockOnly || L.length > 0; m._need = needMsg; $('#tc-ml', m).hidden = $('#tc-why', m).hidden = !needMsg;
       $('#tc-ml', m).innerHTML = (just && L.length > 1 ? 'Mensaje para tus estudiantes' : 'Mensaje para tu estudiante') + ' <span class="req">*</span>';
       const res = $('#tc-res', m); res.hidden = !kind;
       if (kind === 'otro') { res.className = 'tc2-res bad'; res.innerHTML = late ? `${IC.alert}<b>Se aplica la multa de $${Number(pen).toLocaleString('es-CO')}</b> (faltan menos de 12 h).<br>La clase vuelve al saldo de tu estudiante y puede dejarte una opinión.` : `${IC.alert}<b>Sin multa</b> (faltan más de 12 h), pero esta clase no se paga.<br>La clase vuelve al saldo de tu estudiante y puede dejarte una opinión.`; }
-      else if (just) { res.className = 'tc2-res good'; res.innerHTML = `${IC.ok}<b>Sin multa</b> por ser un permiso especial. Administración lo revisa.<br>${L.length > 1 ? 'Las clases vuelven al saldo de cada estudiante.' : 'La clase vuelve al saldo de tu estudiante.'}`; }
-      $('#tc-ok', m).textContent = blockOnly ? 'Sí, bloquear mi disponibilidad' : just ? 'Sí, cancelar' + (days > 1 || L.length > 1 ? ' y bloquear' : '') : 'Sí, cancelar clase';
+      else if (just) { res.className = 'tc2-res good'; res.innerHTML = `${IC.ok}<b>Sin multa</b> por ser un motivo justificado. Administración lo revisa.<br>${L.length > 1 ? 'Las clases vuelven al saldo de cada estudiante.' : 'La clase vuelve al saldo de tu estudiante.'}`; }
+      $('#tc-ok', m).textContent = blockOnly ? 'Sí, bloquear mi disponibilidad' : 'Sí, cancelar clase';
       if (blockOnly && !L.length) res.innerHTML = `${IC.ok}<b>Sin multa</b>. No tienes clases en esos días: solo se ocultan tus horarios.`;
     };
     m.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { kind = b.dataset.k; $('#tc-err', m).hidden = true; paint(); });
@@ -473,7 +473,7 @@
       if (!kind) { err.textContent = 'Elige por qué cancelas.'; err.hidden = false; return; }
       if (m._need && why.length < 10) { err.textContent = 'Escribe el mensaje para tu estudiante (mínimo 10 caracteres).'; err.hidden = false; $('#tc-why', m).classList.add('wrong'); $('#tc-why', m).focus(); return; }
       const b = $('#tc-ok', m); b.disabled = true; b.textContent = 'Cancelando…'; const just = kind !== 'otro';
-      const x = blockOnly ? await api('tOffSet', { kind, days, reason: why }) : await api('tCancel', Object.assign({ classId: id, reason: why }, just ? { kind, days } : {}));
+      const x = blockOnly ? await api('tOffSet', { kind, days, reason: why }) : await api('tCancel', Object.assign({ classId: id, reason: why }, just ? { kind } : {})) /* v908: cancelar = solo esta clase (los días van en «Bloquear mi disponibilidad») */;
       if (x && x.ok) { m.remove(); if (just) { toast('✅ Listo · ' + (x.cancelled != null ? x.cancelled + ' clase(s) cancelada(s) · ' : '') + 'sin multa'); try { await reload(); } catch (e) { } return; } toast(x.late ? '⚠️ Clase cancelada · con multa por ser tarde' : '✅ Clase cancelada · el estudiante ya fue avisado'); c.status = x.late ? 'tlate' : 'cancelled'; try { shell(); } catch (e) { } }
       else { b.disabled = false; paint(); toast(errText((x && x.err) || 'network'), true); } };
   }
@@ -790,3 +790,4 @@
   }
   start();
 })();
+
