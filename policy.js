@@ -33,14 +33,14 @@
     <li>Los estudiantes reservan desde <b>mañana</b> y durante los <b>próximos 6 días de clase</b> (sin domingos ni festivos). Nunca se reservan clases para el mismo día.</li>
     <li><b>Las horas que publicas son tu compromiso:</b> cualquier estudiante puede reservarlas y, si lo hace, debes dictar la clase (o cancelarla según estas reglas). Cada vez que entras a tu portal ves tu disponibilidad para mantenerla al día. <b>Si pasas 3 días hábiles sin entrar a tu portal, tus horas libres se bloquean solas</b> hasta que vuelvas a entrar y las confirmes. Tus clases ya reservadas no se tocan.</li>
     <li>Los estudiantes no tienen profe fijo: cualquier estudiante Premium puede reservar contigo.</li>
-    <li><b>Antes de cada clase prepárate:</b> en <b>Resumen</b> o <b>Mis clases</b>, toca <b>"📝 Tablero"</b> en la clase. Ahí verás el <b>nivel y avance</b> del estudiante, el tema que quiere reforzar y, en <b>"Clases anteriores"</b>, lo que trabajaron otros profes con él.</li></ul></section>
+    <li><b>Antes de cada clase prepárate:</b> en <b>Mis clases</b>, toca <b>"👤 Ficha"</b> en la clase. Ahí verás el <b>nivel</b> del estudiante, el tema que quiere reforzar y el resultado de su última clase.</li></ul></section>
   <section><h3>2. Duración y puntualidad</h3><ul>
     <li>Cada clase dura <b>50 minutos</b>, contados desde la hora reservada. Conéctate puntual.</li>
     <li><b>Si el estudiante llega tarde, la clase no se extiende.</b> Ejemplo: clase a las 9:00 a. m., el estudiante entra a las 9:10 a. m., la clase termina a las 9:50 a. m. Así no se afectan tus siguientes clases.</li>
     <li><b>Si a los 15 minutos el estudiante no se ha conectado,</b> puedes retirarte. Espera los 15 minutos completos y marca la clase como <b>"No asistió"</b>.</li></ul></section>
   <section><h3>3. Después de cada clase</h3><ul>
     <li>Marca la clase como <b>"Dictada"</b> o <b>"No asistió"</b> el mismo día.</li>
-    <li>Escribe en el <b>tablero de la clase</b> lo que trabajaste (vocabulario, correcciones, tarea). El estudiante lo verá en su historial y el próximo profe sabrá qué se vio.</li></ul></section>
+    <li>Durante la clase sigue la <b>guía del tema</b> en la clase en vivo y <b>califica cada paso</b>. Al terminar, el resumen (pasos calificados «Bien» y frases para reforzar) se guarda solo en la <b>Ficha del estudiante</b>: él lo ve en su perfil y el próximo profe sabrá qué se vio.</li></ul></section>
   <section><h3>4. Si no te conectas o cancelas</h3><ul>
     <li>El estudiante puede reportarlo con el botón <b>"Mi profe no se conectó"</b>. Si se confirma, la clase vuelve a su saldo y se te descuentan <b>{PEN}</b> de tu pago del mes por esa clase.</li>
     <li>Si tienes un imprevisto, cancela desde <b>Mis clases → Cancelar clase</b>. Con <b>12 horas o más</b> de anticipación no hay multa (esa clase no se paga). Con <b>menos de 12 horas</b> se descuentan <b>{PEN}</b> de tu pago del mes. En ambos casos la clase vuelve al saldo del estudiante.</li>
@@ -51,8 +51,7 @@
     <li>Las clases canceladas (a tiempo o tarde) y las no dictadas no se pagan. Consulta tu detalle en <b>Mis pagos</b>.</li></ul></section>
   <section><h3>6. Bonos</h3><ul>
     <li><b>Bono por inscripción: {CONV}</b> por cada estudiante que tome contigo su <b>clase de prueba gratis</b> y se inscriba en un plan <b>Premium</b> dentro de los 30 días siguientes. Se suma solo a tu pago del mes y lo ves en <b>Mis pagos</b>.</li>
-    <li><b>Prioridad por calificación:</b> los profes con mejor calificación promedio aparecen <b>primero</b> en la lista cuando el estudiante reserva. Consulta tu calificación y tu puesto en tu portal.</li>
-    <li>Los bonos son un beneficio adicional al valor por clase. La escuela puede ajustarlos avisando con 15 días de anticipación, sin afectar los bonos ya ganados.</li></ul></section>
+    <li>El bono es un beneficio adicional al valor por clase. La escuela puede ajustarlo avisando con 15 días de anticipación, sin afectar los bonos ya ganados.</li></ul></section>
   <section><h3>7. Horario de la escuela</h3><p><b>Lunes a viernes:</b> 7:00 a. m. a 9:00 p. m. · <b>Sábados:</b> 7:00 a. m. a 5:00 p. m. · <b>Domingos y festivos de Colombia:</b> no hay clases. (Hora Colombia)</p></section>
 </div>`;
   function showTeacher(R) { R = R || {}; const cop = (n) => '$' + Number(n).toLocaleString('es-CO') + ' COP';
