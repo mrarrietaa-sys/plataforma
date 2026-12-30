@@ -12537,15 +12537,18 @@ html body .tp-pasth.open .tp-acc-ch{transform:rotate(180deg)!important}
 .cw-d.pas{opacity:.75}
 html body .tp-acc-l .cw-acc .tp-acc-h{padding:11px 54px!important}
 html body .tp-acc-l .cw-acc .cw-t{display:block;margin:0 0 2px}
-html body .tp-acc-l .cw-acc .tp-acc-w{display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .tp-acc-l .cw-acc .tp-acc-w{display:block!important;white-space:normal}
+html body .tp-acc-l .cw-acc .tp-acc-w>b,html body .tp-acc-l .cw-acc .cw-ag{white-space:normal!important}
 html body .tp-acc-l .cw-acc .cw-ag{font-size:13px;opacity:.85}
-/* v909 · cuadros del calendario: sin texto dentro (puntos = clases) */
+/* v909 · cuadros del calendario: día + número de clases */
 html body .cw-ds{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 html body .cw-d{min-width:0;padding:8px 2px 9px!important;display:flex!important;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
 html body .cw-d>span{font-size:11px;letter-spacing:.3px;line-height:1}
 html body .cw-d>b{font-size:20px;line-height:1.05}
-.cw-d.on .cw-d.hoy:not(.on) @media(min-width:700px){html body .cw-ds{gap:10px}html body .cw-d{padding:12px 4px!important}html body .cw-d>b{font-size:24px}.cw-n{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0D2461;color:#fff;font:800 11px/1 Poppins,sans-serif;font-style:normal;box-sizing:border-box}
+.cw-n{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0D2461;color:#fff;font:800 11px/1 Poppins,sans-serif;font-style:normal;box-sizing:border-box}
 .cw-n.no{background:transparent}
 .cw-d.on .cw-n{background:#fff;color:#0D2461}.cw-d.on .cw-n.no{background:transparent}
 .cw-d.hoy:not(.on) .cw-n:not(.no){background:#E84040}
 @media(min-width:700px){.cw-n{min-width:24px;height:24px;border-radius:12px;font-size:12px}}
+
+@media(min-width:700px){html body .cw-ds{gap:10px}html body .cw-d{padding:12px 4px!important}html body .cw-d>b{font-size:24px}}
