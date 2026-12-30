@@ -548,7 +548,7 @@
     if (!fl.length && !ans.length) return '<p class="muted">Sin grabaciones.</p>';
     const rows = fl.length ? fl : ans;
     return `<div class="ad-audios">${rows.sort((a, b) => (+a.i || 0) - (+b.i || 0)).map(f => { const a = ans.find(x => +x.i === +f.i) || {}; return `<div class="ad-au"><div class="ad-au-h"><b>🎤 Pregunta ${esc(f.i || '')}</b><small>${esc(f.label || a.task || '')}</small></div>
-      ${(f.transcript || a.transcript) ? `<p class="ad-tr">“${esc(f.transcript || a.transcript)}”</p>` : ''}${f.fileId ? `<div class="ad-au-p" data-f="${esc(f.fileId)}"><button class="btn w sm">▶ Escuchar</button><a class="ad-drive" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(f.fileId)}/view">Abrir en Drive</a></div>` : '<small class="muted">(audio no subido)</small>'}</div>`; }).join('')}</div>`;
+      ${a.score !== undefined && a.score !== '' ? `<span class="ad-sc">Nota: ${esc(String(a.score).replace('.', ','))} / 10</span>` : ''}${(f.transcript || a.transcript) ? `<p class="ad-tr">“${esc(f.transcript || a.transcript)}”</p>` : ''}${f.fileId ? `<div class="ad-au-p" data-f="${esc(f.fileId)}"><button class="btn w sm">▶ Escuchar</button><a class="ad-drive" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(f.fileId)}/view">Abrir en Drive</a></div>` : '<small class="muted">(audio no subido)</small>'}</div>`; }).join('')}</div>`;
   }
   function wireAudios(root) {
     $$('.ad-au-p', root).forEach(p => { const b = $('button', p); b.onclick = async () => { b.disabled = true; b.textContent = '⏳ Cargando…'; const f = await fileBlobUrl(p.dataset.f);

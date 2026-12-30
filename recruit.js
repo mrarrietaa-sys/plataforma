@@ -13,7 +13,7 @@
 (function () {
   const M = window.M1, C = window.M1CONFIG || {}, EX = window.M1EXAM, CLOUD = window.MRAC || { on: false };
   const { $, $$, esc } = M;
-  const KEY = 'mra_recruit_v1', LIMIT = 60 * 60 * 1000, PASS_FINAL = 7.0, PASS_SKILL = 6.0, CV_MAX = 5 * 1024 * 1024;
+  const KEY = 'mra_recruit_v1', LIMIT = 60 * 60 * 1000, PASS_FINAL = 7.0, PASS_SKILL = 6.0, PASS_SPK = 5.0, SPK_MAX = 60000, CV_MAX = 5 * 1024 * 1024;
   const ADMIN_EMAIL = 'mrarrietaa@gmail.com';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const NAMES = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
@@ -54,6 +54,29 @@
     if (w.length < (item.minWords || 3)) return false;
     if (!item.keywordGroups || !item.keywordGroups.length) return true;
     const t = norm(text); return item.keywordGroups.every(g => g.some(k => t.includes(' ' + k + ' ') || t.includes(k)));
+  }
+  /* v916 · Speaking calificado con Azure: lo que dijo (contenido) + pronunciación y fluidez → nota de 0 a 10 */
+  const SPL = (n) => n >= 9 ? 'Excelente' : n >= 8 ? 'Muy bien' : n >= 7 ? 'Bien' : n >= 6 ? 'Aceptable' : n >= 5 ? 'Regular' : 'Por mejorar';
+  async function wavOf(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const ctx = new AC();
+    try { const ab = await blob.arrayBuffer(); const au = await new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); });
+      const src = au.getChannelData(0), ratio = au.sampleRate / 16000, m = Math.min(Math.floor(src.length / ratio), 16000 * 60), x = new Float32Array(m);
+      for (let i = 0; i < m; i++) { const a = Math.floor(i * ratio), b = Math.min(src.length, Math.floor((i + 1) * ratio)); let q = 0; for (let j = a; j < b; j++) q += src[j]; x[i] = q / Math.max(1, b - a); }
+      let pk = 0; for (let i = 0; i < m; i++) { const v = Math.abs(x[i]); if (v > pk) pk = v; } const g = pk > 0 ? Math.min(8, 0.9 / pk) : 1;
+      const buf = new ArrayBuffer(44 + m * 2), v = new DataView(buf), ws = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + m * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, m * 2, true);
+      for (let i = 0; i < m; i++) { const q = Math.max(-1, Math.min(1, x[i] * (g > 1.05 ? g : 1))); v.setInt16(44 + i * 2, q < 0 ? q * 0x8000 : q * 0x7FFF, true); }
+      const u = new Uint8Array(buf); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin);
+    } catch (e) { return null; } finally { try { ctx.close(); } catch (e) { } }
+  }
+  async function azGrade(it, blob) { /* → { score, text } · { silent } · null (Azure no respondió: queda pendiente y no baja la nota) */
+    if (!CLOUD.on || !CLOUD.call) return null; const b64 = await wavOf(blob); if (!b64) return null;
+    let r = null; try { r = await CLOUD.call('azRecruit', { audio: b64 }, { timeout: 45000 }); } catch (e) { r = null; } if (!r || !r.ok) return null;
+    const tx = String(r.text || '').trim(); if (!tx) return { silent: true };
+    const w = tx.split(/\s+/).filter(Boolean).length, need = it.minWords || 3;
+    const kw = !(it.keywordGroups && it.keywordGroups.length) || (() => { const t = norm(tx); return it.keywordGroups.every(g => g.some(k => t.includes(' ' + k + ' ') || t.includes(k))); })();
+    const content = Math.min(1, w / need) * (kw ? 1 : 0.6) * 10, pron = Math.max(0, Math.min(100, +r.pron || 0)) / 10;
+    return { score: Math.round((content + pron) / 2 * 10) / 10, text: tx };
   }
   const img = (src) => src ? `<div class="fx-photo"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('err')"></div>` : '';
   const answered = (i) => !!(ST.answers[i] && ST.answers[i].answered);
@@ -245,7 +268,7 @@
   function pickMime() { if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return ''; return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || ''; }
   async function renderS(body, it, a, i) {
     commitText = () => { };
-    body.innerHTML = `${img(it.img)}<div class="fx-task"><small>Task</small><div class="fx-q" style="margin:4px 0">${esc(it.task)}</div><div class="muted">${esc(it.es)}</div>${it.minWords ? `<div class="rc-min">Habla al menos ${it.minWords} palabras.</div>` : ''}<button class="btn w sm" id="tl" style="margin-top:8px">🔊 Escuchar la instrucción</button></div>
+    body.innerHTML = `${img(it.img)}<div class="fx-task"><small>Task</small><div class="fx-q" style="margin:4px 0">${esc(it.task)}</div><div class="muted">${esc(it.es)}</div><div class="rc-min">${it.minWords ? `Habla al menos ${it.minWords} palabras · ` : ''}Máximo 1 minuto.</div><button class="btn w sm" id="tl" style="margin-top:8px">🔊 Escuchar la instrucción</button></div>
       <div class="center"><button class="mic" id="mc" aria-label="Grabar">🎤</button><p class="fx-st" id="st">Toca el micrófono, habla en inglés y toca otra vez para detener.</p></div><div id="vr"></div>`;
     $('#tl', body).onclick = () => M.play(it.au);
     const mc = $('#mc', body), st = $('#st', body), vr = $('#vr', body);
@@ -253,8 +276,9 @@
     const result = async () => {
       if (!a.answered) { vr.innerHTML = ''; return; }
       const has = a.hasAudio && await blobOf();
-      vr.innerHTML = `<div class="vres self rc-saved"><div class="vres-t">${a.skipped ? '⏭ Pregunta omitida (sin grabación).' : '✔ Respuesta grabada.'}</div>
-        ${a.value ? `<small class="muted">Transcripción: “${esc(a.value)}”</small>` : ''}<div class="row vres-b">${has ? '<button class="btn w sm" id="me">▶ Escuchar mi grabación</button>' : ''}<button class="btn w sm" id="ag">🔁 ${a.skipped ? 'Intentar grabar' : 'Grabar de nuevo'}</button></div></div>`;
+      vr.innerHTML = `<div class="vres self rc-saved"><div class="vres-t">${a.skipped ? '⏭ Pregunta omitida (sin grabación).' : a.score != null ? '✔ Respuesta calificada' : '✔ Respuesta grabada.'}</div>
+        ${a.score != null ? `<div class="rc-sc"><span><b>${String(a.score).replace('.', ',')}</b> / 10 · ${SPL(a.score)}</span></div>` : a.pend ? '<small class="muted">La revisará nuestro equipo. No baja tu nota.</small>' : ''}
+        ${a.value ? `<small class="muted rc-said">Lo que dijiste: “${esc(a.value)}”</small>` : ''}<div class="row vres-b">${has ? '<button class="btn w sm" id="me">▶ Escuchar mi grabación</button>' : ''}<button class="btn w sm" id="ag">🔁 ${a.skipped ? 'Intentar grabar' : 'Grabar de nuevo'}</button></div></div>`;
       if (has) $('#me', vr).onclick = async () => { const b = await blobOf(); if (!b) return; const u = URL.createObjectURL(b); const x = new Audio(u); x.onended = () => URL.revokeObjectURL(u); x.play().catch(() => { }); };
       $('#ag', vr).onclick = () => { vr.innerHTML = ''; mc.click(); };
     };
@@ -276,7 +300,7 @@
       if (SR) { try { sr = (window.M1 && M1.srSession) ? M1.srSession(t => { transcript = ' ' + t; }, () => { srOk = false; }) : null; if (!sr) srOk = false; /* motor de voz robusto */ } catch (e) { srOk = false; } }
       M.stop(); mc.classList.add('rec'); vr.innerHTML = '';
       const t0 = Date.now(); const upd = () => { st.textContent = `🔴 Grabando… ${fmt(Date.now() - t0)} · toca 🎤 para detener`; }; upd(); const iv = setInterval(upd, 500);
-      const auto = setTimeout(() => rec && rec.stop(), 120000);
+      const auto = setTimeout(() => rec && rec.stop(), SPK_MAX);
       rec = {
         cancel() { cancelled = true; clearTimeout(auto); clearInterval(iv); try { sr && sr.abort(); } catch (e) { } try { mr && mr.state !== 'inactive' && mr.stop(); } catch (e) { } stream && stream.getTracks().forEach(t => t.stop()); },
         async stop() {
@@ -288,11 +312,12 @@
           const blob = chunks.length ? new Blob(chunks, { type }) : null;
           if (!blob || blob.size < 500) { st.textContent = 'Toca el micrófono para grabar.'; return micFail('La grabación quedó vacía.'); }
           await putFile('a' + i, { blob, type, size: blob.size });
-          const tr = transcript.trim();
-          Object.assign(a, { answered: true, skipped: false, hasAudio: true, value: tr, mime: type });
-          if (!tr && !srOk) { a.correct = true; a.neutral = true; } // sin reconocimiento de voz: pendiente de revisión, no penaliza
-          else { a.neutral = false; a.correct = rubric(it, tr); }
-          st.textContent = 'Si quieres, puedes grabar de nuevo. Luego toca “Siguiente”.'; persist(); refreshPills(); result();
+          st.textContent = '⏳ Calificando tu respuesta…'; mc.disabled = true;
+          const g = await azGrade(it, blob); mc.disabled = false;
+          if (g && g.silent) { Object.assign(a, { answered: false, hasAudio: false }); delFile('a' + i); persist(); refreshPills(); st.textContent = 'Toca el micrófono para grabar.'; return micFail('No escuchamos tu voz en la grabación. Acércate al micrófono y graba de nuevo.'); }
+          const tr = g ? g.text : transcript.trim();
+          Object.assign(a, { answered: true, skipped: false, hasAudio: true, value: tr, mime: type, score: g ? g.score : null, pend: !g, neutral: !g, correct: g ? g.score >= PASS_SPK : true }); /* sin Azure: pendiente de revisión, no baja la nota */
+          st.textContent = 'Puedes grabar de nuevo si quieres. Luego toca “Siguiente”.'; persist(); refreshPills(); result();
         },
       };
     };
@@ -322,10 +347,12 @@
   function computeResult(timedOut) {
     const per = {}; let pending = 0;
     EX.sections.forEach(s => { const idx = ITEMS.map((it, i) => i).filter(i => ITEMS[i].section === s.key); const c = idx.filter(i => ST.answers[i] && ST.answers[i].answered && ST.answers[i].correct === true).length; per[s.key] = Math.round(c / idx.length * 100) / 10; });
-    SPK.forEach(i => { const a = ST.answers[i]; if (a && a.neutral) pending++; });
-    const fin = Math.round((per.listening + per.reading + per.writing + per.speaking) / 4 * 10) / 10;
-    const passed = fin >= PASS_FINAL && Object.keys(per).every(k => per[k] >= PASS_SKILL);
-    return { per, fin, passed, pending, timedOut: !!timedOut, date: new Date().toISOString() };
+    const SC = []; SPK.forEach(i => { const a = ST.answers[i]; if (a && a.answered && !a.skipped && a.score == null && a.hasAudio) { pending++; return; } SC.push(a && a.answered && !a.skipped && a.score != null ? +a.score : a && a.answered && !a.skipped ? (a.correct ? 10 : 0) : 0); });
+    const spPend = !SC.length && pending > 0; per.speaking = SC.length ? Math.round(SC.reduce((x, y) => x + y, 0) / SC.length * 10) / 10 : 0; /* v916: promedio de las notas de cada respuesta · las pendientes no bajan la nota */
+    const ks = Object.keys(per).filter(k => !(k === 'speaking' && spPend));
+    const fin = Math.round(ks.reduce((x, k) => x + per[k], 0) / ks.length * 10) / 10;
+    const passed = fin >= PASS_FINAL && ks.every(k => per[k] >= (k === 'speaking' ? PASS_SPK : PASS_SKILL));
+    return { per, fin, passed, pending, spPend, timedOut: !!timedOut, date: new Date().toISOString() };
   }
   function submit(timedOut) {
     if (ST.stage !== 'test') return;
@@ -337,8 +364,8 @@
   function payload() {
     const f = ST.form, r = ST.result;
     return { name: f.name, email: f.email, whatsapp: f.whatsapp, city: f.city, experience: f.experience, levels: (f.levels || []).join(', '), availability: (f.availability || []).join(', '), weekly: JSON.stringify(f.weekly || {}), about: f.about,
-      listening: r.per.listening, reading: r.per.reading, writing: r.per.writing, speaking: r.per.speaking, final: r.fin, passed: r.passed,
-      speakingAnswers: SPK.map((i, k) => { const a = ST.answers[i] || {}; return { i: k + 1, task: ITEMS[i].task, transcript: a.skipped ? '(omitida — sin grabación)' : !a.answered ? '(sin responder)' : a.value || (a.neutral ? '(sin transcripción — escuchar audio · pendiente de revisión)' : '(sin transcripción)') }; }) };
+      listening: r.per.listening, reading: r.per.reading, writing: r.per.writing, speaking: r.spPend ? '' : r.per.speaking, final: r.fin, passed: r.passed,
+      speakingAnswers: SPK.map((i, k) => { const a = ST.answers[i] || {}; return { i: k + 1, task: ITEMS[i].task, transcript: a.skipped ? '(omitida — sin grabación)' : !a.answered ? '(sin responder)' : a.value || (a.neutral ? '(sin transcripción — escuchar audio · pendiente de revisión)' : '(sin transcripción)'), score: a.score != null ? a.score : '' }; }) };
   }
   async function withRetry(fn) { let r = await fn(); if (!r || !r.ok) { await new Promise(res => setTimeout(res, 1500)); r = await fn(); } return r || { ok: false }; }
   async function sendAll() {
@@ -395,7 +422,7 @@
   const statusTxt = (r) => r.passed ? 'APROBADO' : 'NO APROBADO';
   function summaryText() {
     const f = ST.form, r = ST.result;
-    return `👩‍🏫 Proceso de selección de profesores — mrarrieta.com\n👤 ${f.name}\n📧 ${f.email}\n📱 ${f.whatsapp}\n📍 ${f.city}\n🧑‍🏫 Experiencia: ${f.experience}\n🕒 Disponibilidad: ${(f.availability || []).join(', ')}\n📅 ${new Date(r.date).toLocaleString('es-CO')}\n\n🎧 Listening: ${r.per.listening.toFixed(1)}\n👀 Reading: ${r.per.reading.toFixed(1)}\n✍️ Writing: ${r.per.writing.toFixed(1)}\n🎤 Speaking: ${r.per.speaking.toFixed(1)}${r.pending ? ' (pendiente de revisión)' : ''}\n\n✅ Resultado: ${statusTxt(r)}`;
+    return `👩‍🏫 Proceso de selección de profesores — mrarrieta.com\n👤 ${f.name}\n📧 ${f.email}\n📱 ${f.whatsapp}\n📍 ${f.city}\n🧑‍🏫 Experiencia: ${f.experience}\n🕒 Disponibilidad: ${(f.availability || []).join(', ')}\n📅 ${new Date(r.date).toLocaleString('es-CO')}\n\n🎧 Listening: ${r.per.listening.toFixed(1)}\n👀 Reading: ${r.per.reading.toFixed(1)}\n✍️ Writing: ${r.per.writing.toFixed(1)}\n🎤 Speaking: ${r.spPend ? 'pendiente de revisión' : r.per.speaking.toFixed(1) + (r.pending ? ' (' + r.pending + ' por revisar)' : '')}\n\n✅ Resultado: ${statusTxt(r)}`;
   }
   async function results() {
     const r = ST.result, f = ST.form, S = ST.send || {};
@@ -411,8 +438,8 @@
       <div class="rc-res-top">${M.mascot('rc-mascot', r.passed ? 'celebrate' : 'smile')}<div><span class="lbl">Resultados</span><h2 class="rc-h2">${esc(f.name || '')}</h2>
         <div class="rc-badge ${r.passed ? 'ok' : 'no'}">${r.passed ? 'APROBADO ✅' : 'NO APROBADO'}</div></div></div>
       <p class="rc-msg">${msg}</p>
-      <div class="fx-bars rc-bars">${Object.keys(NAMES).map(k => `<div><span>${ICONS[k]} ${NAMES[k]}</span><div class="bar"><i style="width:${r.per[k] * 10}%"></i></div><b>${r.per[k].toFixed(1)}</b></div>`).join('')}</div>
-      <p class="muted rc-small">Puntajes de 0 a 10.${r.pending ? ' Tus grabaciones de Speaking serán escuchadas por nuestro equipo (pendientes de revisión).' : ''}${r.timedOut ? ' ⏱ Se acabó el tiempo y la prueba se envió automáticamente.' : ''}</p>
+      <div class="fx-bars rc-bars">${Object.keys(NAMES).map(k => `<div><span>${ICONS[k]} ${NAMES[k]}</span><div class="bar"><i style="width:${r.per[k] * 10}%"></i></div><b>${k === 'speaking' && r.spPend ? 'Pendiente' : r.per[k].toFixed(1)}</b></div>`).join('')}</div>
+      <p class="muted rc-small">Puntajes de 0 a 10. Tu Speaking lo calificó la plataforma (mínimo 5 para aprobar).${r.pending ? ' Algunas grabaciones las revisará nuestro equipo y no bajan tu nota.' : ''}${r.timedOut ? ' ⏱ Se acabó el tiempo y la prueba se envió automáticamente.' : ''}</p>
       <div class="rc-st">
         ${offline ? `<div class="err">⚠️ No pudimos conectarnos con nuestro sistema. Envíanos tu resumen por WhatsApp y tu <b>hoja de vida</b> por WhatsApp o al correo <b>${ADMIN_EMAIL}</b>.</div>` : `
           <div class="ok">✓ Datos y resultados recibidos.</div>
@@ -449,7 +476,7 @@
     const dt = new Date(r.date);
     [`Correo: ${f.email || ''}`, `WhatsApp: ${f.whatsapp || ''}`, `Ciudad: ${f.city || ''}`, `Fecha: ${dt.toLocaleDateString('es-CO')}   Hora: ${dt.toLocaleTimeString('es-CO')}`].forEach(t => { d.text(t, 40, y); y += 18; }); y += 14;
     d.setFont('helvetica', 'bold'); d.setFontSize(13); d.text('Resultados por habilidad (0 a 10)', 40, y); y += 22; d.setFont('helvetica', 'normal'); d.setFontSize(12);
-    Object.keys(NAMES).forEach(k => { d.text(`${NAMES[k]}:`, 50, y); d.text(r.per[k].toFixed(1) + ' / 10' + (k === 'speaking' && r.pending ? '  (pendiente de revisión)' : ''), 160, y);
+    Object.keys(NAMES).forEach(k => { d.text(`${NAMES[k]}:`, 50, y); d.text(k === 'speaking' && r.spPend ? 'Pendiente de revisión' : r.per[k].toFixed(1) + ' / 10' + (k === 'speaking' && r.pending ? '  (' + r.pending + ' por revisar)' : ''), 160, y);
       d.setDrawColor(11, 42, 91); d.rect(330, y - 9, 200, 10); d.setFillColor(227, 36, 43); d.rect(330, y - 9, 2 * r.per[k] * 10, 10, 'F'); y += 22; }); y += 10;
     d.setFont('helvetica', 'bold'); d.setFontSize(16); if (r.passed) d.setTextColor(21, 128, 61); else d.setTextColor(185, 28, 28);
     d.text('Estado: ' + statusTxt(r), 40, y); y += 24; d.setTextColor(17, 17, 17); d.setFont('helvetica', 'normal'); d.setFontSize(11);
