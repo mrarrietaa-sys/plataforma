@@ -25,8 +25,9 @@
     if (top && top.parentNode) top.parentNode.insertBefore(el, top.nextSibling); else document.body.prepend(el);
     el.querySelector('#tpr-back').onclick = async () => { const b = el.querySelector('#tpr-back'); b.disabled = true; b.textContent = 'Volviendo…';
       try { if (window.MRAC && MRAC.sync) await Promise.race([MRAC.sync(true), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { }
-      try { localStorage.setItem('mra_last_role', JSON.stringify({ role: 'teacher' })); sessionStorage.removeItem('mra_tpr'); } catch (e) { }
-      location.href = 'profesores.html'; };
+      window.__mraWiped = true; /* v911: nada más puede recargar esta página */
+      try { localStorage.setItem('mra_last_role', JSON.stringify({ role: 'teacher' })); sessionStorage.removeItem('mra_tpr'); localStorage.removeItem('mra_profile_v1'); sessionStorage.removeItem('mra_me_cache'); } catch (e) { } /* v911: sale de la cuenta de práctica: nunca vuelve a caer aquí */
+      location.replace('profesores.html'); };
     el.querySelectorAll('[data-tag]').forEach((b) => b.onclick = async () => {
       if (busy || b.classList.contains('on')) return; busy = true; el.querySelectorAll('[data-tag]').forEach((x) => x.classList.toggle('on', x === b)); b.textContent = 'Cambiando…';
       try { const q = prof(); if (window.MRAC && MRAC.saveProfile) { await MRAC.saveProfile({ birth: birthFor(b.dataset.tag) }); await MRAC.login(q.code); } } catch (e) { }
