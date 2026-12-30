@@ -303,19 +303,35 @@
     if (!c) return { k: 'new' }; const o = b && window.MRTH && MRTH.res ? MRTH.res(b.text, { m, t: n }) : null, p = o ? MRTH.pct(o) : null;
     return { k: p != null && p < 80 ? 'ref' : 'vis', c, o, p };
   }
-  async function topics(r, k) {
-    const wait = M.modal(`<div class="center"><h3>Clases de ${esc(k.first || '')} por tema</h3><p class="muted">Cargando…</p></div>`, { x: true });
+  async function topics(r, k, quiet) { /* v918: el papá ve «Temas del Módulo» como su hijo (página completa), solo con «Reservar» */
+    const wait = quiet ? null : M.modal(`<div class="center"><h3>Temas de ${esc(k.first || '')}</h3><p class="muted">Cargando…</p></div>`, { x: true });
     const tp = await MRAC.call('famTopics', { fcode: r.fcode || (r.family && r.family.fcode) || '', code: k.code }).catch(() => null); /* una sola llamada: no cuenta como si el hijo hubiera entrado */
-    if (!document.body.contains(wait)) return; wait.remove();
+    if (wait) { if (!document.body.contains(wait)) return; wait.remove(); }
     const m = (tp && tp.ok && tp.module) || +k.module || 1, PT = (tp && tp.ok && tp.parts) || {}, D = { me: tp && tp.ok ? { premium: tp.premium } : null, boards: (tp && tp.ok && tp.boards) || [] }, TT = TOPICS[m] || TOPICS[1];
     const info = TT.map((t, i) => { const n = i + 1, N = NPARTS(m, n), ks = Array.from({ length: N }, (_, j) => PT['t' + n + 'p' + (j + 1)]).filter(Boolean), dn = ks.filter((x) => x.d).length, st = ks.filter((x) => x.s); return { n, name: t[0], N, dn, any: ks.length > 0, stars: st.length ? Math.round(st.reduce((a, x) => a + x.s, 0) / st.length) : 0, st: tState(D, m, n) }; });
     const nxt = info.find((x) => x.dn < x.N) || info[info.length - 1];
     const nw = info.find((x) => !x.any && x.n > Math.max(0, ...info.filter((y) => y.any).map((y) => y.n))) || nxt; /* su siguiente tema (aún sin empezar) */
-    let L = info.filter((x) => x.n === nxt.n || x.n === nw.n || x.st.k === 'res' || x.any || x.st.k !== 'new');
-    if (L.length > 5) { const keep = L.filter((x) => x.n === nxt.n || x.n === nw.n || x.st.k === 'res'); const rest = L.filter((x) => keep.indexOf(x) < 0).slice(-(5 - Math.min(5, keep.length))); L = keep.concat(rest).sort((a, b) => a.n - b.n).slice(-5); }
-    const row = (x) => `<div class="fr-r"><span class="fr-n">${x.n}</span><span class="fr-t"><b>${esc(x.name)}</b><small>${x.dn} de ${x.N} ${x.N === 1 ? 'lección' : 'lecciones'}${x.stars ? ` <i>${'★'.repeat(x.stars)}<em>${'★'.repeat(3 - x.stars)}</em></i>` : ''}</small></span><button type="button" class="fr-b" data-ft="${x.n}"><span>${TIC[x.st.k]}</span><b>${TLB[x.st.k]}</b></button></div>`;
-    const w = M.modal(`<div class="fr-m"><h3>Clases de ${esc(k.first || '')} por tema</h3><p class="fr-s">Lo que ya practicó y su siguiente tema</p>${L.map(row).join('')}<p class="fr-nt">Toca el botón azul para reservar, ver o reforzar la clase de cada tema.</p></div>`, { x: true }); w.classList.add('fr-mo');
-    const book = (n) => { w.remove(); FK = { code: k.code, ag: k.ag, name: k.first || 'tu hijo(a)', fcode: r.fcode || (r.family && r.family.fcode) || '', module: m, fx: { m, t: n }, done: doneFor() }; rules(); };
+    const lim = Math.max(nxt.n, nw.n), ag = k.ag === 'teens' ? 'teens' : k.ag === 'adult' ? 'adult' : 'kids';
+    const G = ['#7fa6d6,#2f5d99', '#F3A8AB,#E3242B', '#C4D0E3,#4f9152', '#F1A0A2,#E3242B', '#CDDBEF,#1D4A9A', '#f2c4cf,#bb5571'];
+    const cov = (n) => { try { const v = window.MRAGEIMG && MRAGEIMG[ag] && MRAGEIMG[ag].topics && MRAGEIMG[ag].topics[m + '-' + n]; return v ? `url('https://images.unsplash.com/photo-${v}?w=240&h=240&fit=crop&crop=faces,entropy&q=80&auto=format'),` : ''; } catch (e) { return ''; } };
+    const can = (n, t) => { try { const x = window.MRTH && MRTH.get && MRTH.get(m, n, ag); return x && x.s ? 'Vas a poder: ' + x.s.charAt(0).toLowerCase() + x.s.slice(1) : (t[1] || ''); } catch (e) { return t[1] || ''; } };
+    const SVL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const SVB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    const LV = ['', 'Elemental (A1)', 'Básico (A2)', 'Intermedio (B1)', 'Avanzado (B2)'];
+    const tot = info.reduce((a, x) => a + x.N, 0), dnT = info.reduce((a, x) => a + x.dn, 0);
+    const card = (x) => { const un = x.any || x.st.k !== 'new' || x.n <= lim, all = x.dn === x.N;
+      const segs = Array.from({ length: x.N }, (_, j) => `<i class="${j < x.dn ? 'f' : ''}"></i>`).join('');
+      const stH = x.stars ? `<span class="t2r-stars">${[1, 2, 3].map(i => `<i class="${i <= x.stars ? 'on' : ''}">★</i>`).join('')}</span>` : '';
+      return `<div class="t2c t2r${un ? '' : ' lk'}"><span class="t2r-ph" style="background-image:${cov(x.n)}linear-gradient(135deg,${G[(x.n - 1) % G.length]})"><b>${x.n}</b></span><span class="t2r-tx"><h3>${esc(x.name)}</h3><p>${esc(can(x.n, TT[x.n - 1]))}</p><span class="t2-ls"><span class="t2r-st">${!un ? `${SVL}<b>Bloqueado</b>` : `<b>${x.dn} de ${x.N}</b>&nbsp;${x.N === 1 ? 'lección' : 'lecciones'}`}</span><span class="t2-bar">${segs}</span>${stH}</span></span>${un ? `<button type="button" class="t2-gb t2r-go ct-b${x.st.k !== 'new' ? ' ct-on' : ''}" data-ft="${x.n}" data-l="${TLB[x.st.k]}" title="${TLB[x.st.k]}" aria-label="${TLB[x.st.k]}">${TIC[x.st.k]}</button>` : ''}</div>`; };
+    const old = document.querySelector('.fr-pg'); if (old) old.remove();
+    const w = document.createElement('div'); w.className = 'fr-pg';
+    w.innerHTML = `<div class="wrap t2 fr-pw"><button type="button" class="fr-bk">${SVB}Portal familiar</button><span class="fr-k">${esc(String(k.first || '').toUpperCase())} · MÓDULO ${m} · ${esc(LV[m] || '').toUpperCase()}</span><p class="fr-sum">Lleva ${dnT} de ${tot} lecciones · ${tot ? Math.round(dnT / tot * 100) : 0}%</p><div class="t2-sec fr-sec"><h2>Temas del Módulo ${m}</h2></div><p class="fr-hint">Toca «Reservar» en el tema que quieres que practique con su profe.</p><div class="t2-grid">${info.map(card).join('')}</div></div>`;
+    const top = () => { const hd = document.querySelector('.topbar, header'); return hd ? Math.max(0, Math.round(hd.getBoundingClientRect().bottom)) : 0; };
+    w.style.top = top() + 'px'; document.body.appendChild(w); document.documentElement.classList.add('fr-on'); w.scrollTop = 0;
+    const close = () => { w.remove(); document.documentElement.classList.remove('fr-on'); };
+    w.querySelector('.fr-bk').onclick = close;
+    const again = () => { close(); topics(r, k, 1); };
+    const book = (n) => { const dn = doneFor(); FK = { code: k.code, ag: k.ag, name: k.first || 'tu hijo(a)', fcode: r.fcode || (r.family && r.family.fcode) || '', module: m, fx: { m, t: n }, done: (res, T, S) => { dn(res, T, S); again(); } }; rules(); };
     $$('[data-ft]', w).forEach((bt) => bt.onclick = () => { const x = info.find((y) => y.n === +bt.dataset.ft); const s0 = x.st, c = s0.c;
       if (s0.k === 'new') return book(x.n);
       let body = '';
@@ -329,7 +345,7 @@
         const q = M.modal(`<div class="ct-m"><h3>¿Cancelar la clase de ${esc(k.first || '')}?</h3>${late ? '<p class="ct-sub">⚠️ Faltan <b>menos de 12 horas</b>. Si cancelas ahora, esta clase <b>se descuenta de su plan y no será repuesta</b>.</p>' : '<p class="ct-sub">Estás a tiempo: se cancela <b>sin penalización</b> y la clase vuelve a su saldo.</p>'}<p class="ct-sub">Su profe recibe el aviso.</p><div class="ct-two"><button type="button" class="btn k" id="fx-y">Sí, cancelar</button><button type="button" class="btn w" id="fx-n">No</button></div></div>`, { x: true }); q.classList.add('ct-mo');
         q.querySelector('#fx-n').onclick = () => q.remove();
         q.querySelector('#fx-y').onclick = async (e) => { e.currentTarget.disabled = true; const rr = await MRAC.call('vipCancel', { code: k.code, classId: c.id }).catch(() => ({ ok: false })); q.remove();
-          if (rr && rr.ok) { d.remove(); w.remove(); M.toast(rr.late ? 'Clase cancelada. Se descontó de su plan (menos de 12 horas).' : 'Clase cancelada sin penalidad. La clase volvió a su saldo ✅'); try { window.__famReload && window.__famReload(); } catch (er) { } }
+          if (rr && rr.ok) { d.remove(); again(); M.toast(rr.late ? 'Clase cancelada. Se descontó de su plan (menos de 12 horas).' : 'Clase cancelada sin penalidad. La clase volvió a su saldo ✅'); try { window.__famReload && window.__famReload(); } catch (er) { } }
           else M.toast(rr && rr.err === 'started' ? 'La clase ya empezó: no se puede cancelar.' : 'No se pudo cancelar.'); }; }; });
   }
   function doneFor() { return (res, T, S) => {

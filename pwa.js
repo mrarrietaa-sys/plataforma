@@ -433,7 +433,7 @@
   }
   /* 👨‍👩‍👧 FAMILIAS: fila «Avisos en este celular» encima de «Alerta de 7 días» */
   async function famRow() {
-    if (ROLE !== 'family') return; const al = document.querySelector('.fm-al'); if (!al || al.querySelector('.av-fam')) return;
+    if (ROLE === 'family') return; /* v917: los papás ya no tienen avisos en el celular (les basta la alerta de 7 días y el reporte de los lunes) */ const al = document.querySelector('.fm-al'); if (!al || al.querySelector('.av-fam')) return;
     const r0 = al.querySelector('.fm-alr'); if (!r0) return;
     const row = document.createElement('div'); row.className = 'fm-alr av-fam';
     const paint = () => { row.innerHTML = '<span class="fm-ali">' + SV(IC.bell, 20) + '</span><span><b>Avisos en este ' + dev + '</b><br>' + (needInstall() ? 'En iPhone: instala la app (Compartir → Agregar a inicio) y actívalos desde ella.' : 'Clase de mañana, 3 días sin practicar y el plan por vencer.') + '</span><button class="fm-sw' + (AVON ? ' on' : '') + '" role="switch" aria-checked="' + !!AVON + '" aria-label="Avisos en este ' + dev + '"' + (needInstall() ? ' disabled' : '') + '></button>';

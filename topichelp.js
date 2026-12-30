@@ -22,6 +22,6 @@ function res(text,mt){const L=String(text||'').split(/\n+/).map(x=>x.trim()).fil
  if(o.mt&&!o.ttl)o.ttl=name(o.mt.m,o.mt.t);return o;}
 function pct(o){return o&&o.N?Math.round(o.ok/o.N*100):null;}
 function resHTML(o,opt){opt=opt||{};if(!o)return '';const tt=o.mt?'Módulo '+o.mt.m+' · Tema: '+(name(o.mt.m,o.mt.t)||o.ttl):o.ttl;
- return `<div class="rs-b">${tt?`<b class="rs-t">${esc(tt)}</b>`:''}${o.N?`<p class="rs-p">Pasos calificados «Bien»: <b>${o.ok} de ${o.N}</b></p>`:o.raw?`<p class="rs-p">${esc(o.raw)}</p>`:''}${o.sk.length?`<div class="rs-sk">${o.sk.map(x=>`<span>${esc(x[1]==null?x[0]:x[0]+' '+x[1]+' de '+x[2])}</span>`).join('')}</div>`:''}${o.rf.length&&opt.rf!==false?`<div class="rs-rf"><b>Para reforzar</b>${o.rf.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.ex.length&&opt.ex!==false?`<div class="rs-ex">${o.ex.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>`;}
+ return `<div class="rs-b">${tt?`<b class="rs-t">${esc(tt)}</b>`:''}${o.N?`<p class="rs-p">Pasos calificados «Bien»: <b>${o.ok} de ${o.N}</b></p>`:o.raw?`<p class="rs-p">${esc(o.raw)}</p>`:''}${o.rf.length&&opt.rf!==false?`<div class="rs-rf"><b>Para reforzar</b>${o.rf.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.ex.length&&opt.ex!==false?`<div class="rs-ex">${o.ex.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div>`;}
 function ttl(o){return o?(o.mt?'Módulo '+o.mt.m+' · Tema: '+(name(o.mt.m,o.mt.t)||o.ttl):o.ttl):'';}
 return {get,parse,html,low,name,find,lbl,res,pct,resHTML,ttl};})();

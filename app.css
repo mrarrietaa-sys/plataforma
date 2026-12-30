@@ -12632,3 +12632,17 @@ html body #pt-nc.nb .nb-s .pt-nc-c{display:block;margin-top:2px}
 .sg-tabs button{padding:8px 6px;font-size:13px;gap:5px}
 @media(max-width:420px){.sg-tabs button{font-size:12px;gap:4px;padding:8px 5px}.sg-tabs i{min-width:18px;padding:1px 5px;font-size:11px}}
 .sg-more{display:block;margin:10px auto 2px}
+/* v918 · Portal familiar: «Temas del Módulo» del hijo (página completa, solo «Reservar») */
+html.fr-on,html.fr-on body{overflow:hidden}
+.fr-pg{position:fixed;left:0;right:0;bottom:0;top:0;z-index:80;background:#F4F7FC;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fr-pw{max-width:1100px;margin:0 auto;padding:16px 16px 48px!important}
+.fr-bk{display:inline-flex;align-items:center;gap:6px;border:1px solid #D6DDEB;background:#fff;border-radius:12px;padding:8px 14px;font:700 15px Poppins,sans-serif;color:#0D2461;cursor:pointer;box-shadow:none}
+.fr-bk svg{width:18px;height:18px}
+.fr-k{display:block;margin:16px 0 4px;font:800 12px Inter,sans-serif;letter-spacing:.08em;color:#5A6785}
+.fr-sum{margin:0 0 8px;font:700 15px Inter,sans-serif;color:#0D2461}
+.fr-sec{margin-top:10px}
+.fr-hint{text-align:center;color:#5A6785;font-size:14px;margin:2px 0 14px}
+.fr-pw .t2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:620px){.fr-pw .t2-grid{grid-template-columns:1fr}}
+html body .fr-pg .wrap.t2 .t2-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:620px){html body .fr-pg .wrap.t2 .t2-grid{grid-template-columns:1fr!important}}
