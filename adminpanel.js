@@ -19,6 +19,36 @@
   const money = (n) => '$' + Math.round(+n || 0).toLocaleString('es-CO');
   const moneyB = (b) => b && b.cur === 'USD' ? 'US$' + (Math.round((+b.amount || 0) * 100) / 100).toLocaleString('es-CO') : money(b && b.amount); // 💵 v901: pagos en dólares (PayPal)
   const fD = (iso, o) => { if (!iso) return '—'; try { return new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', o || { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; } };
+  /* v917 · «Seguimiento» en Hoy: vencidos, sin practicar e interesados. Los mensajes automáticos ya salen solos; aquí ves en qué va cada uno, por si quieres escribirle tú */
+  let SGT = 'venc', SGA = 0;
+  async function segBox(td) {
+    const el = document.getElementById('sg-box'); if (!el) return; const r = await api('aSeg').catch(() => null); if (!r || !r.ok || !document.body.contains(el)) return;
+    const F = (n) => String(n || '').split(' ')[0], pl = (x) => String(x || '').replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '').toLowerCase().replace(/^./, c => c.toUpperCase()).replace(/ · (\d)/, ' · $1');
+    const dL = (iso) => fD(iso, { day: 'numeric', month: 'short' }), dW = (iso) => fD(iso, { weekday: 'long', day: 'numeric', month: 'short' });
+    const n = (v, a, b) => v + ' ' + (v === 1 ? a : b);
+    const T = { venc: ['Vencidos', r.venc], idle: ['Sin practicar', r.idle], lead: ['Interesados', r.lead] }; const tot = r.venc.length + r.idle.length + r.lead.length;
+    if (!tot) { el.innerHTML = ''; return; }
+    const MSG = {
+      venc: (x) => `Hola ${F(x.parent || x.name)}, te escribo de mrarrieta.com. ${x.parent ? 'El plan de ' + F(x.name) : 'Tu plan'} venció el ${dL(x.end)}. ¿Te ayudo a renovarlo para seguir justo donde ${x.parent ? 'iba' : 'ibas'}?`,
+      idle: (x) => x.kid ? `Hola ${F(x.parent || x.name)}, te escribo de mrarrieta.com. ${F(x.name)} lleva ${x.days} días sin practicar. Con 15 minutos al día mantiene su ritmo. ¿Lo animas hoy?` : `Hola ${F(x.name)}, te escribo de mrarrieta.com. Llevas ${x.days} días sin practicar. Con 15 minutos hoy retomas tu ritmo. ¿Te puedo ayudar en algo?`,
+      lead: (x) => `Hola ${F(x.parent || x.name)}, te escribo de mrarrieta.com. ¿Qué te pareció la plataforma? Si quieres, te ayudo a elegir el plan que más te sirve.`
+    };
+    const line = (k, x) => {
+      if (k === 'venc') return [pl(x.plan) + ' · venció ' + (x.end === td ? 'hoy, ' : 'el ') + dL(x.end), 'Día ' + x.day + ' de 30 · ' + n(x.was, 'WhatsApp', 'WhatsApp') + ' · ' + n(x.mails, 'correo', 'correos') + (x.next ? ' · próximo: ' + dW(x.next) : '')];
+      if (k === 'idle') return [pl(x.plan) + ' · activo hasta el ' + dL(x.end), x.days + ' días sin practicar · ' + (x.kid ? (x.fam ? 'alerta enviada a su papá o mamá el ' + dL(x.fam) : 'su papá o mamá recibe la alerta a los 7 días') : x.step ? 'último mensaje: ' + (x.step === 3 ? 'aviso del día 3' : 'correo del día ' + x.step) : 'su primer mensaje sale en el próximo día hábil')];
+      if (x.code) return [x.tl > 0 ? 'Acceso gratis · ' + n(x.tl, 'día', 'días') + ' por usar' : 'Acceso gratis · terminó el ' + dL(x.end), n(x.was, 'WhatsApp', 'WhatsApp') + ' · ' + n(x.mails, 'correo', 'correos')];
+      return ['Interesado desde el ' + dL(x.since) + (x.src ? ' · ' + ({ trial: 'acceso gratis', winback: 'plan vencido', web: 'página web' }[x.src] || x.src) : ''), n(x.mails, 'correo', 'correos') + ' · ' + (x.email || '')];
+    };
+    const row = (k, x, i) => { const L = line(k, x); return `<div class="td-row"><div class="td-tx"><b>${esc(x.name)}${x.parent ? ' (papá o mamá: ' + esc(x.parent) + ')' : ''}</b><span>${esc(L[0])}</span><span class="sg-l2">${esc(L[1])}</span></div><div class="td-ac">${x.wa ? `<a class="btn sm ad-wa" target="_blank" rel="noopener" href="${waLink(x.wa, MSG[k](x))}">📲 WhatsApp</a>` : '<span class="muted" style="font-size:12.5px">Sin WhatsApp</span>'}${x.code ? `<button class="btn w sm" data-sgf="${esc(x.code)}">Ver ficha</button>` : ''}</div></div>`; };
+    const paint = () => { const L = T[SGT][1];
+      el.innerHTML = `<div class="card td-g sg"><h3>🔁 Seguimiento <span class="td-n">${tot}</span></h3><p class="muted sg-s">Los mensajes automáticos ya salen solos. Aquí ves en qué va cada uno, por si quieres escribirle tú.</p>
+        <div class="sg-tabs">${Object.keys(T).map(k => `<button type="button" class="${k === SGT ? 'on' : ''}" data-sgt="${k}">${T[k][0]} <i>${T[k][1].length}</i></button>`).join('')}</div>
+        ${L.length ? (SGA ? L : L.slice(0, 5)).map((x, i) => row(SGT, x, i)).join('') + (!SGA && L.length > 5 ? `<button type="button" class="btn w sm sg-more" data-sgm>Ver todos (${L.length})</button>` : '') : '<p class="muted sg-e">No hay nadie aquí por ahora.</p>'}</div>`;
+      const mo = el.querySelector('[data-sgm]'); if (mo) mo.onclick = () => { SGA = 1; paint(); };
+      el.querySelectorAll('[data-sgt]').forEach(b => b.onclick = () => { SGT = b.dataset.sgt; SGA = 0; paint(); });
+      el.querySelectorAll('[data-sgf]').forEach(b => b.onclick = () => studentDetail(b.dataset.sgf)); };
+    paint();
+  }
   const fDT = (iso) => iso ? fD(iso) + (String(iso).length > 10 ? ' · ' + String(iso).slice(11, 16) : '') : '—';
   const fT = (t) => { if (!t) return ''; const [hh, mm] = String(t).split(':').map(Number); return `${((hh + 11) % 12) + 1}:${String(mm || 0).padStart(2, '0')} ${hh >= 12 ? 'p. m.' : 'a. m.'}`; };
   const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -127,9 +157,11 @@
     };
     const card = (x) => `<div class="td-row${DONE[x.uid] ? ' done' : ''}" data-u="${esc(x.uid)}"><div class="td-tx"><b>${esc(x.name || '')}</b><span>${esc(x.txt || '')}</span>${x.note ? `<em>“${esc(x.note)}”</em>` : ''}</div><div class="td-ac">${DONE[x.uid] ? '<span class="td-ok">✓ Hecho</span>' : act(x)}</div></div>`;
     view().innerHTML = `<div class="ad-head"><h1>✅ Tareas de hoy</h1><p class="muted">${fD(r.today, { weekday: 'long', day: 'numeric', month: 'long' })} · ${pend.length ? `<b>${pend.length}</b> pendiente${pend.length > 1 ? 's' : ''}` : '¡Todo al día! 🎉'}</p></div>
+      <div id="sg-box"></div>
       ${pend.length ? '' : '<div class="card td-empty">🎉 No tienes tareas pendientes hoy. ¡Buen trabajo!</div>'}
       ${G.map(([k, t]) => { const L = T.filter(x => x.k === k); return L.length ? `<div class="card td-g"><h3>${t} <span class="td-n">${L.filter(x => !DONE[x.uid]).length}</span></h3>${L.map(card).join('')}</div>` : ''; }).join('')}
       <div class="card td-g"><h3>🎥 Clases de hoy <span class="td-n">${r.classes.length}</span></h3>${r.classes.length ? r.classes.map(c => `<div class="td-row"><div class="td-tx"><b>${esc(fT(c.time))} · ${esc(c.teacher)}</b><span>${esc(c.students.join(', '))}${c.topic ? ' · ' + esc(c.topic) : ''}</span></div></div>`).join('') : '<p class="muted">No hay clases individuales hoy.</p>'}</div>`;
+    segBox(r.today);
     const find = (el) => T.find(x => x.uid === el.closest('.td-row').dataset.u);
     const doneUI = (el) => { const row = el.closest('.td-row'); row.classList.add('done'); row.querySelector('.td-ac').innerHTML = '<span class="td-ok">✓ Hecho</span>'; };
     $$('[data-a]', view()).forEach(b => b.addEventListener('click', async (e) => { const x = find(b), a = b.dataset.a; if (!x) return;

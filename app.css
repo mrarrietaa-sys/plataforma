@@ -12603,3 +12603,32 @@ html body .wrap.t2 #tgrid.t2-grid{grid-template-columns:minmax(0,1fr)!important}
 .rc-sc{text-align:center;margin:8px 0 4px}.rc-sc span{display:inline-flex;align-items:baseline;gap:6px;border:1px solid #D6DDEB;border-radius:12px;padding:6px 16px;background:#fff;color:#5A6785;font-weight:700}.rc-sc b{font:800 26px Poppins,sans-serif;color:#0D2461}
 .rc-said{display:block;text-align:center;margin-top:4px}
 .ad-sc{display:inline-block;margin:4px 0;border:1px solid #D6DDEB;border-radius:10px;padding:2px 10px;font-weight:800;color:#0D2461;background:#fff}
+/* v917 · reservar dentro de «Temas del Módulo» (la ventana se abre encima, sin salir del módulo) */
+html.bk-on,html.bk-on body{overflow:hidden}
+.bk-emb{position:fixed;inset:0;z-index:9999;background:rgba(13,36,97,.35)}
+.bk-emb.rd{background:transparent}
+.bk-emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;color-scheme:normal}
+.bk-emb.rd iframe{opacity:1}
+.bk-ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:1px solid #D6DDEB;border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:12px;color:#0D2461;box-shadow:0 10px 30px rgba(13,36,97,.18);white-space:nowrap}
+.bk-emb.rd .bk-ld{display:none}
+.bk-sp{width:20px;height:20px;border:3px solid #D6DDEB;border-top-color:#0D2461;border-radius:50%;animation:bkSp .8s linear infinite}
+@keyframes bkSp{to{transform:rotate(360deg)}}
+html.mr-emb,html.mr-emb body{background:transparent!important;color-scheme:normal}
+html.mr-emb body>*:not(.modal.emb-ok):not(#toast){display:none!important}
+/* v917 · al llegar desde «+ Reservar otra»: el tema que sigue se marca un momento */
+.t2c.t2-hl{box-shadow:0 0 0 2px #0D2461;transition:box-shadow .4s}
+/* v917 · «Hoy tienes clase»: el tiempo que falta va en su propia línea (sin punto suelto al final del tema) */
+html body #pt-nc.nb .nb-s .pt-nc-c{display:block;margin-top:2px}
+.t2-sec{scroll-margin-top:96px}
+/* v917 · Administración → Hoy → Seguimiento */
+.sg .sg-s{margin:0 0 10px;font-size:13.5px}
+.sg-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}
+.sg-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #D6DDEB;background:#fff;color:#0D2461;border-radius:12px;padding:8px 4px;font:700 13.5px Inter,sans-serif;cursor:pointer;white-space:nowrap;min-width:0}
+.sg-tabs button.on{background:#0D2461;border-color:#0D2461;color:#fff}
+.sg-tabs i{font-style:normal;background:#E84040;color:#fff;border-radius:20px;min-width:20px;padding:1px 6px;font:800 11.5px Inter,sans-serif}
+.td-tx .sg-l2{color:#0D2461;font-weight:600}
+.sg-e{text-align:center;margin:12px 0 4px}
+@media(max-width:380px){.sg-tabs button{font-size:12.5px;gap:4px}}
+.sg-tabs button{padding:8px 6px;font-size:13px;gap:5px}
+@media(max-width:420px){.sg-tabs button{font-size:12px;gap:4px;padding:8px 5px}.sg-tabs i{min-width:18px;padding:1px 5px;font-size:11px}}
+.sg-more{display:block;margin:10px auto 2px}

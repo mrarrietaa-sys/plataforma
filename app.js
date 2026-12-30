@@ -299,6 +299,10 @@
     });
     const emp = $('.t2-empty', app);
     if (CT.on()) CT.load(g);
+    if (location.hash === '#temas') { /* v917: «+ Reservar otra» llega directo a la lista de temas, con el tema que sigue marcado */
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+      const ix = cp ? D.topics.findIndex(t => t.parts.some(p => p.id === cp.id)) : -1, cd = ix >= 0 ? $$('.t2c', g)[ix] : null, sec = $('.t2-sec', app);
+      setTimeout(() => { try { (sec || g).scrollIntoView({ block: 'start' });  if (cd) { const r = cd.getBoundingClientRect(); if (r.bottom > innerHeight - 70) cd.scrollIntoView({ block: 'center' }); cd.classList.add('t2-hl'); setTimeout(() => cd.classList.remove('t2-hl'), 3000); } } catch (e) { } }, 300); }
     $$('.t2-tabs button', app).forEach(bt => bt.onclick = () => { $$('.t2-tabs button', app).forEach(x => x.classList.toggle('on', x === bt)); const f = bt.dataset.f; let n = 0; $$('.t2c', g).forEach(cd => { const sh = f === 'all' || cd.dataset.st === f; cd.style.display = sh ? '' : 'none'; if (sh) n++; }); emp.textContent = f === 'done' ? 'Todavía no has completado un tema. ¡Vas por buen camino!' : 'No tienes temas en curso ahora.'; emp.classList.toggle('hidden', !!n); sfx('tap'); });
     if ($('#cont')) $('#cont').onclick = () => route('class', nu.id);
     if ($('#rev-go')) $('#rev-go').onclick = () => route('class', revNext.id);
@@ -471,6 +475,20 @@
       try { const x = await MRAC.call('myBoards', { code: MRAC.code() }); if (x && x.ok) { B0 = x.boards || []; try { sessionStorage.setItem('mra_ct_b', JSON.stringify(B0.slice(-40))); } catch (e) { } paint(); } } catch (e) { }
     }
     const go = (k, extra) => { try { if (extra) sessionStorage.setItem('mra_bk_tp', JSON.stringify(extra)); sessionStorage.setItem('mra_go', k); sessionStorage.setItem('mra_pg', 'learn'); } catch (e) { } location.href = 'index.html'; };
+    function emb(m0, t0) { /* v917: la ventana de reservar del portal se abre encima de esta página (transparente), sin salir del módulo */
+      if (document.getElementById('bk-emb')) return;
+      const back = () => go('bookt', { m: m0, t: t0, back: (location.pathname.split('/').pop() || 'index.html') });
+      try { sessionStorage.setItem('mra_bk_tp', JSON.stringify({ m: m0, t: t0 })); } catch (e) { return back(); }
+      const w = document.createElement('div'); w.id = 'bk-emb'; w.className = 'bk-emb';
+      w.innerHTML = '<div class="bk-ld"><span class="bk-sp"></span><b>Abriendo la reserva…</b></div><iframe title="Reservar clase" src="index.html?bk=1"></iframe>';
+      document.body.appendChild(w); document.documentElement.classList.add('bk-on'); const fr = w.querySelector('iframe');
+      const end = () => { removeEventListener('message', on); clearTimeout(to); w.remove(); document.documentElement.classList.remove('bk-on'); };
+      const on = async (e) => { if (e.source !== fr.contentWindow || !e.data || !e.data.mrbk) return;
+        if (e.data.mrbk === 'ready') { clearTimeout(to); w.classList.add('rd'); }
+        if (e.data.mrbk === 'close') { end(); if (e.data.ok) { try { const r = await MRAC.me(true); if (r && r.ok !== false) R0 = r; } catch (er) { } paint(); } } };
+      addEventListener('message', on);
+      const to = setTimeout(() => { if (!w.classList.contains('rd')) { end(); back(); } }, 25000); /* si no abre (conexión muy lenta), se reserva como antes */
+    }
     function bookBox(t, again) { /* reservar este tema (o reforzarlo) según el saldo de clases */
       if (TPR()) return `<button type="button" class="btn ${again === 'w' ? 'w' : 'k'} ct-bx" data-ctx="demo">${ic.cal} ${again === 'w' ? 'Reservar otra clase' : again ? 'Reforzar con otra clase' : 'Reservar clase de este tema'}</button>`;
       const cr = (R0 && R0.premium && R0.premium.credits) || null, free = !!(cr && cr.free);
@@ -497,7 +515,7 @@
       }
       const m = M.modal(`<div class="ct-m"><p class="ct-tt">${esc(t.title)}</p><p class="ct-vp">Clase con profe · 50 minutos</p>${body}</div>`, { x: true }); m.classList.add('ct-mo');
       m.querySelectorAll('[data-ctx]').forEach((b) => b.onclick = () => { const k = b.dataset.ctx;
-        if (k === 'book') { m.remove(); return go('bookt', { m: mn(), t: n, back: (location.pathname.split('/').pop() || 'index.html') }); }
+        if (k === 'book') { m.remove(); return emb(mn(), n); } /* v917: la reserva se abre aquí mismo, con «Temas del Módulo» de fondo */
         if (k === 'demo') return M.toast('Así lo ve tu estudiante. En modo estudiante no se reservan clases.');
         if (k === 'extra' || k === 'next') { m.remove(); return go(k); }
         if (k === 'cancel') return cancel(c, m);
