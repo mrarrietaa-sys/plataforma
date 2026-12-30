@@ -330,7 +330,7 @@
   function obOpen() { const st = obState(), t = (D && D.teacher) || {}; const nm = esc(t.hello || String(t.name || '').split(/\s+/)[0]);
     const m = modal(`<div class="tp-ob"><h2>👋 ¡Bienvenido(a), ${nm}!</h2><p>Para empezar a recibir clases solo te faltan estos pasos:</p><div class="tp-ob-l">${obList(st)}</div><button class="btn w block" id="ob-x">Lo haré después</button></div>`);
     $('#ob-x', m).onclick = () => m.remove(); obWire(m, () => m.remove()); }
-  function obCard(el) { if (!el || !D) return; const st = obState(); if (st.done) return; const c = document.createElement('section'); c.className = 'card tp-ob tp-ob-card';
+  function obCard(el) { if (!el || !D || !CT) return; /* v910: espera a saber si aceptó el contrato (no parpadea) */ const st = obState(); if (st.done) return; const c = document.createElement('section'); c.className = 'card tp-ob tp-ob-card';
     c.innerHTML = `<h3>Tus primeros pasos</h3><div class="tp-ob-l">${obList(st)}</div>`; el.prepend(c); obWire(c, null); const cb = $('#tp-ctbar'); if (cb) cb.innerHTML = ''; } // el paso 1 ya avisa del contrato
   function entryFlow(fromLogin) { /* v907: un solo camino de entrada (login o recarga) */
     api('tContract').catch(() => null).then((r) => { if (r && r.ok) { CT = r; ctBar(); } if (tab === 'home') shell();

@@ -1148,7 +1148,7 @@
     setPg(PG, true);
     $$('.pt-polb').forEach(x => x.onclick = () => window.MRPOLICY && MRPOLICY.show());
     { const q0 = P.get(); if (q0 && q0.type !== 'staff' && !window.__mrWelDone) window.__mrWel = true; } setTimeout(welcomeFlow, 400); /* v714: bienvenida en pasos (antes: ventanas sueltas) */
-    const npAsk = window.MRNP = (after) => { try { if (document.getElementById('np-m')) return; // v668: menor ya inscrito sin correo de los papás
+    const npAsk = window.MRNP = (after) => { try { if (document.getElementById('np-m') || (P.get() || {}).tpr) return; // v668: menor ya inscrito sin correo de los papás
       const m = M.modal(`<div class="center" id="np-m"><div class="to-ic">${MRI('users')}</div><h3>Un dato de tu papá o mamá</h3><p>Como eres menor de edad, necesitamos el correo de tu papá o mamá. Les avisaremos de tu avance y de tus pagos. Solo lo pedimos una vez.</p></div><div class="tf-pm np-f"><input class="inp" id="np-g" placeholder="Nombre y apellido (papá o mamá)" autocomplete="off"><input class="inp" id="np-e" type="email" placeholder="Correo de tu papá o mamá" autocomplete="off"></div><button class="btn k block lg" id="np-go">Guardar</button><p class="muted center" id="np-msg" style="font-size:13.5px;margin:6px 0 0"></p>`, { x: false });
       const msg = (t) => { m.querySelector('#np-msg').textContent = t; };
       m.querySelector('#np-go').onclick = async (e) => { const g = m.querySelector('#np-g').value.trim(), pe = m.querySelector('#np-e').value.trim();
@@ -1257,7 +1257,7 @@
   async function welcomeFlow() {
     const done = () => { window.__mrWel = false; window.__mrWelDone = true; if (window.__mrWelShown && !window.__mrWelTour) { window.__mrWelTour = true; setTimeout(() => portalTour(), 700); } }; /* v838: después de los avisos de bienvenida, el tour una sola vez */
     try {
-      const p = P.get(); if (!p || p.type === 'staff' || P.isExpired()) return done();
+      const p = P.get(); if (!p || p.type === 'staff' || p.tpr || P.isExpired()) return done(); /* v910: el profe en la plataforma del estudiante no llena datos de papás, metas ni acuerdos */
       if (!cloudReady() && (welcomeFlow.n = (welcomeFlow.n || 0) + 1) < 6) return setTimeout(welcomeFlow, 900);
       const ag = document.body.classList.contains('ag-kids') ? 'kids' : document.body.classList.contains('ag-teens') ? 'teens' : 'adult';
       const needGoal = !!(window.MRGOAL && MRGOAL.must());
