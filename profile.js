@@ -86,7 +86,7 @@
   // al aprobar la clasificación: guarda el módulo recomendado (1-4)
   function setPlacement(n, extra) { const p = get() || {}; p.assignedBy = null; p.module = Math.min(4, Math.max(1, n || 1)); p.moduleSet = Date.now(); p.placement = Object.assign({ module: p.module, date: new Date().toISOString() }, extra || {}); return save(p); }
   // personalización: foto / avatar / iniciales, apodo, color del encabezado, guía personalizada
-  const look = () => { const p = get(); return (p && p.look) || {}; };
+  const look = () => { const p = get(), l = (p && p.look) || {}; let hi = ''; try { hi = p && p.tpr ? localStorage.getItem('mra_tpr_hi') || '' : ''; } catch (e) { } return hi ? Object.assign({}, l, { nick: hi }) : l; }; // v911: el profe en modo estudiante se ve como «Mr./Mrs. Nombre»
   const pic = () => { const l = look(); return l.pic === 'photo' && l.photo ? l.photo : l.pic === 'avatar' && l.head ? l.head : ''; };
   const initials = () => { const p = get() || {}; return (((p.first || '?')[0] || '') + ((p.last || '')[0] || '')).toUpperCase(); };
   const avHTML = (cls) => { const u = pic(), l = look(); return `<span class="${cls || 'pt-av'}${u ? ' has' : ''}">${u ? `<img src="${u}" alt="">` : initials()}${l.av && l.av.sticker && l.pic === 'avatar' ? `<i class="stk">${l.av.sticker}</i>` : ''}</span>`; };

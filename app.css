@@ -12552,3 +12552,6 @@ html body .cw-d>b{font-size:20px;line-height:1.05}
 @media(min-width:700px){.cw-n{min-width:24px;height:24px;border-radius:12px;font-size:12px}}
 
 @media(min-width:700px){html body .cw-ds{gap:10px}html body .cw-d{padding:12px 4px!important}html body .cw-d>b{font-size:24px}}
+
+/* v911 · PC: el cuadro blanco de las lecciones se ajusta al contenido (celular sin cambios) */
+@media (min-width:1000px){.player{max-width:min(720px,100%)}.player:has(.stage .vk2){max-width:min(540px,100%)}}

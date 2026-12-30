@@ -246,7 +246,7 @@
           <div class="tp-dd"><button class="tp-ddb" data-dd="tools">${TI('tools')} Herramientas <span class="car">▾</span></button><div class="tp-ddm">
             <button class="tp-mi" id="tp-live"><i class="ib2">${TI('video')}</i><span><b>Clases en vivo</b><small>Practica las clases de los 4 módulos</small></span></button>
             <button class="tp-mi" id="tp-tuts"><i class="ib">${TI('video')}</i><span><b>Videos tutoriales</b><small>Aprende a usar tu portal · 6 videos cortos</small></span></button>
-            ${D && D.tpr ? `<button class="tp-mi" id="tp-stu"><i class="ib4">${TI('grad')}</i><span><b>Ver la plataforma del estudiante</b><small>Entra como estudiante cuando quieras</small></span></button>` : ''}
+            ${D && D.tpr ? `<button class="tp-mi" id="tp-stu"><i class="ib4">${TI('grad')}</i><span><b>Entrar como estudiante</b><small>Mira y practica la plataforma igual que tus estudiantes</small></span></button>` : ''}
 </div></div>
           <div class="tp-dd"><button class="tp-ddb" data-dd="cls">${({ home: TI('grad') + ' Mis clases', avail: TI('cal') + ' <span class="tp-lg">Mi disponibilidad</span><span class="tp-sh">Disponibilidad</span>', classes: TI('grad') + ' Mis clases', pay: TI('pay') + ' Mis pagos' })[tab] || TI('grad') + ' Mis clases'} <span class="car">▾</span></button><div class="tp-ddm">
             <button class="tp-mi tp-tab" data-tab="home"><i class="ib">${TI('grad')}</i><span><b>Mis clases</b><small>Tu inicio · calendario y clases pasadas</small></span></button>
@@ -338,7 +338,7 @@
       if (CT && CT.needs) { contractModal(CT); const iv = setInterval(() => { if (!document.querySelector('.tp-ct')) { clearInterval(iv); welcome(); } }, 600); return; }
       if (fromLogin && firstTour()) return tour(); welcome(); setTimeout(popNew, 1500); }); }
   function tprGo() { const x = D && D.tpr; if (!x) return; try { const p = JSON.parse(localStorage.getItem('mra_profile_v1') || 'null'); if (p && String(p.code || '').toUpperCase() !== String(x.code).toUpperCase()) localStorage.removeItem('mra_profile_v1');
-      sessionStorage.setItem('mra_autocode', x.code); sessionStorage.setItem('mra_tpr', '1'); } catch (e) { } location.href = 'index.html'; }
+      sessionStorage.setItem('mra_autocode', x.code); sessionStorage.setItem('mra_tpr', '1'); localStorage.setItem('mra_tpr_hi', (D.teacher && D.teacher.hello) || ''); /* v911: saludo Mr./Mrs. */ } catch (e) { } location.href = 'index.html'; }
   function tprCard(el) {
     const x = D && D.tpr; if (!el || !x || !x.on) return;
     const ids = ['A1', 'A2', 'B2', 'B2+'], mid = ids[(+x.module || 1) - 1] || 'A1', m = (x.mods || {})[mid] || {}, tot = +m.total || 0, dn = +m.done || 0;
@@ -350,7 +350,7 @@
     el.prepend(box);
     $('#tpr-go').onclick = () => { const b = $('#tpr-go'); b.disabled = true; b.textContent = 'Entrando…';
       try { const p = JSON.parse(localStorage.getItem('mra_profile_v1') || 'null'); if (p && String(p.code || '').toUpperCase() !== String(x.code).toUpperCase()) localStorage.removeItem('mra_profile_v1');
-        sessionStorage.setItem('mra_autocode', x.code); sessionStorage.setItem('mra_tpr', '1'); } catch (e) { }
+        sessionStorage.setItem('mra_autocode', x.code); sessionStorage.setItem('mra_tpr', '1'); localStorage.setItem('mra_tpr_hi', (D.teacher && D.teacher.hello) || ''); /* v911: saludo Mr./Mrs. */ } catch (e) { }
       location.href = 'index.html'; };
   }
 
@@ -528,7 +528,7 @@
     { const hd = $('.tp-head'), dd = hd && hd.querySelector('.tp-dds'); if (dd && !hd.querySelector('.tp-hs')) dd.insertAdjacentHTML('beforebegin', `<div class="tp-hs"><div><b>${+D.stats.taughtMonth || 0}</b><span>clases dictadas este mes</span></div><div><b>${up.length}</b><span>${up.length === 1 ? 'próxima clase' : 'próximas clases'}</span></div></div>`); } // v672: las cifras van en el saludo
     el.innerHTML = `
       ${'' /* v845: sin calificación ni puesto: los profes se muestran por disponibilidad, no por estrellas */}
-      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>📌 Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} sin marcar.</b><span>Márcalas como dictada o «No asistió».</span><button class="btn k sm" id="tp-pendb">Ver ${pend.length > 1 ? 'cuáles' : 'cuál'}</button></div><ul class="tp-acc-p tp-pendl" hidden>${pend.map((c) => accRow(c)).join('')}</ul>` : ''}
+      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>📌 Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} sin marcar.</b><span>Márcalas como dictada o «No asistió».</span><button class="btn k sm" id="tp-pendb">Ver ${pend.length > 1 ? 'cuáles' : 'cuál'}</button></div><ul class="tp-acc-p tp-pendl" hidden>${pend.map((c) => accRow(c, false, true)).join('')}</ul>` : ''}
       <div class="card tp-card"><div class="tp-card-h"><h2>Mis clases</h2><small class="muted">hora Colombia</small></div>
         ${D.classes.length ? wkHTML(D.classes) : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
       </div>
@@ -559,10 +559,10 @@
     const sel = (d) => { wkSel = d; const x = new Date(d + 'T12:00:00Z'); let k = 0; $$('.tp-acc-l>.tp-acc', el).forEach((li) => { const on = li.dataset.d === d; li.hidden = !on; if (on) k++; }); $$('.cw-d', el).forEach((b) => b.classList.toggle('on', b.dataset.wk === d)); const dl = $('.cw-dl', el); if (dl) dl.textContent = `${WKL[x.getUTCDay()]} ${x.getUTCDate()} de ${WKM[x.getUTCMonth()]} · ${k ? k + ' ' + (k === 1 ? 'clase' : 'clases') : 'sin clases'}`; const e = $('.cw-emp', el); if (e) e.hidden = k > 0; };
     $$('.cw-d', el).forEach((b) => b.onclick = () => sel(b.dataset.wk)); if (wkSel && $('.cw-d', el)) sel(wkSel);
   }
-  function accRow(c, past) {
+  function accRow(c, past, wd) { /* v911: wd = mostrar el día (clases sin marcar) */
     const on = rel(c.date) === 'Hoy', st = c.type === 'vip' && D.students[String(c.students[0] || '').toUpperCase()] || null, age = st && +st.age ? `${+st.age} años` : '';
     const chev = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-    return `<li class="tp-acc cw-acc${on ? ' today' : ''}" data-d="${esc(c.date)}"><button type="button" class="tp-acc-h" aria-expanded="false"><span class="cw-t">${h12(c.time)}${past ? ` · ${({ done: 'Dictada ✓', noshow: 'No asistió', cancelled: 'Cancelada', latecancel: 'Cancelada', tlate: 'Cancelada' })[c.status] || 'Por marcar'}` : ''}</span><span class="tp-acc-w"><b>${whoOf(c)}</b>${past ? '' : age ? `<span class="cw-ag">${age}</span>` : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}</span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b" hidden><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
+    return `<li class="tp-acc cw-acc${on ? ' today' : ''}" data-d="${esc(c.date)}"><button type="button" class="tp-acc-h" aria-expanded="false"><span class="cw-t">${wd ? dLabel(c.date, true) + ' · ' : ''}${h12(c.time)}${past ? ` · ${({ done: 'Dictada ✓', noshow: 'No asistió', cancelled: 'Cancelada', latecancel: 'Cancelada', tlate: 'Cancelada' })[c.status] || 'Por marcar'}` : ''}</span><span class="tp-acc-w"><b>${whoOf(c)}</b>${past ? '' : age ? `<span class="cw-ag">${age}</span>` : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}</span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b" hidden><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
   }
 
 

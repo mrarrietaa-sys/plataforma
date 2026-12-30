@@ -654,7 +654,7 @@
         <td><span class="tpa-mb"><i style="width:${pc}%"></i></span>Módulo ${+x.module || 1} · ${tot ? dn + ' de ' + tot + ' lecciones' : 'aún no empieza'}</td><td>${ago(x.lastSeen)}</td></tr>`; };
     const html = `<div class="card tpa" id="tpr-adm"><h3>Plataforma del estudiante</h3><p class="tpa-s">Avance de cada profe en la plataforma del estudiante</p>
       <div class="tpa-w"><table><thead><tr><th>PROFE</th><th>AVANCE</th><th>ÚLTIMA VEZ</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
-      <p class="tpa-n">Cada profe entra cuando quiera desde Herramientas → Ver la plataforma del estudiante. Siempre disponible.</p></div>`;
+      <p class="tpa-n">Cada profe entra cuando quiera desde Herramientas → Entrar como estudiante. Siempre disponible.</p></div>`;
     const inp = $$('input', v).find(i => /Buscar/.test(i.placeholder || '')); let anchor = inp; while (anchor && anchor.parentElement && anchor.parentElement !== v) anchor = anchor.parentElement;
     if (anchor && anchor.parentElement === v) anchor.insertAdjacentHTML('beforebegin', html); else v.insertAdjacentHTML('afterbegin', html);
   }
