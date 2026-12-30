@@ -218,7 +218,7 @@
       return `<div class="agr-tp">${th}<div class="agr-ls">${t.parts.map(p => { const d = rev || (S.parts[p.id] && S.parts[p.id].done), st = M.partStars(p.id), c = p.id === curId && !d;
         return `<button class="agr-l${d ? ' d' : ''}${c ? ' c' : ''}" data-p="${p.id}"><span class="agr-ic">${MRI(d ? 'check' : 'play')}</span><span class="agr-lx"><b>LECCIÓN ${p.part}</b><small>${esc(p.title)}</small></span>${st ? `<span class="agr-st">${[1, 2, 3].map(k => `<i class="${k <= st ? 'on' : ''}">★</i>`).join('')}</span>` : ''}</button>`; }).join('')}</div></div>`; }).join('');
     const pg = (k) => `href="index.html" data-pgo="${k}"`;
-    app.innerHTML = `<div class="agr ${AG}"><nav class="agr-side"><a ${pg('top')}>${MRI('compass')}<span>Inicio</span></a><a class="on" ${pg('learn')}>${MRI('book')}<span>Módulos</span></a>${MRAP.plan && MRAP.plan().cls ? `<a ${pg('cls')}>${MRI('video')}<span>Clases</span></a>` : ''}<a ${pg('me')}>${MRI('user')}<span>Cuenta</span></a></nav>
+    app.innerHTML = `<div class="agr ${AG}"><nav class="agr-side"><a ${pg('top')}>${MRI('compass')}<span>Inicio</span></a><a class="on" ${pg('learn')}>${MRI('book')}<span>Mis clases</span></a>${MRAP.plan && MRAP.plan().cls ? `<a ${pg('cls')}>${MRI('video')}<span>Mi plan</span></a>` : ''}<a ${pg('me')}>${MRI('user')}<span>Cuenta</span></a></nav>
       <div class="agr-main"><section class="agr-hero ${AG}"><div class="agr-hx"><a class="agr-bk" href="index.html">${SVB}Mi perfil</a><h1>${esc(M.MOD.es)} · ${kids ? 'Mi aventura' : esc(M.MOD.levelEs || M.MOD.id)}</h1><small>${rev ? 'Superado · modo repaso' : `${doneN} de ${totP} lecciones`}${!rev && cur ? ` · ${kids ? 'Estación' : 'Tema'}: ${esc(cur.es)}` : ''}</small>
         <div class="agr-sk">${SK.map(([k, ic, nm]) => `<div>${MRI(ic)}<span>${nm}</span><i style="--w:${M.skillPct(k)}%"></i></div>`).join('')}</div>
         ${nu && !rev ? `<button class="agr-go" id="cont">${MRI('play')}${S.parts[nu.id] && S.parts[nu.id].step ? 'Continuar' : 'Empezar'}: ${esc(nu.title)}</button>` : ''}${!nu && MRAP.isTrial() ? '<button class="agr-go" id="buy3">' + MRI('unlock') + 'Desbloquear toda mi ruta</button>' : ''}</div>
@@ -227,7 +227,7 @@
         <div class="agr-sec"><h2>${kids ? 'Estaciones' : 'Temas'} del ${esc(M.MOD.es)}</h2><button class="agr-pr" id="prog">${MRI('target')}Mi progreso</button></div>
         <div class="agr-grid">${tp}</div>
         <div class="agr-ft"><span class="agr-fti">${MRI('award')}</span><div><b>Final Test</b><small>${S.final && S.final.passed ? 'Aprobado · ' + (S.final.best / 10).toFixed(1) + ' / 10' : M.finalUnlocked() ? (M.MOD.course ? '16 preguntas · 20 minutos' : '12 preguntas · 15 minutos') + ' · intentos ilimitados' : `Se abre al terminar las ${totP} lecciones`}</small></div><button class="agr-ftb" id="final-b">${M.finalUnlocked() ? 'Presentar' : SVL + ' ' + M.doneCount() + '/' + totP}</button>${S.final && S.final.passed ? `<button class="agr-ftb" id="cert-b">${MRI('grad')}Certificado</button>` : ''}</div>
-      </div><nav class="agr-tab"><a ${pg('top')}>${MRI('compass')}<span>Inicio</span></a><a class="on" ${pg('learn')}>${MRI('book')}<span>Módulos</span></a>${MRAP.plan && MRAP.plan().cls ? `<a ${pg('cls')}>${MRI('video')}<span>Clases</span></a>` : ''}<a ${pg('me')}>${MRI('user')}<span>Cuenta</span></a></nav></div>`;
+      </div><nav class="agr-tab"><a ${pg('top')}>${MRI('compass')}<span>Inicio</span></a><a class="on" ${pg('learn')}>${MRI('book')}<span>Mis clases</span></a>${MRAP.plan && MRAP.plan().cls ? `<a ${pg('cls')}>${MRI('video')}<span>Mi plan</span></a>` : ''}<a ${pg('me')}>${MRI('user')}<span>Cuenta</span></a></nav></div>`;
     $$('[data-pgo]', app).forEach(a => a.onclick = () => { try { sessionStorage.setItem('mra_pg', a.dataset.pgo); } catch (e) { } });
     $$('.agr-l', app).forEach(b => b.onclick = () => route('class', b.dataset.p));
     $$('.agr-tp.lk', app).forEach(b => b.onclick = () => lockGate(+b.dataset.lk));
@@ -265,7 +265,7 @@
       <div id="hwfb"></div>
       <div class="t2-sec"><h2>Temas del ${esc(M.MOD.es)}</h2><div class="t2-tabs" role="tablist"><button class="on" data-f="all">Todos</button><button data-f="cur">En curso</button><button data-f="done">Completados</button></div><div class="t2-acts">${STD_ON() ? '' : `<button class="t2-pr" id="prog">${I('target')}Mi progreso</button>`}${M.hasProfile() ? '' : `<button class="t2-pr" id="code">${I('unlock')}Código de acceso</button>`}</div></div>
       <div class="t2-grid" id="tgrid"></div><p class="t2-empty hidden"></p>
-      ${STD_ON() ? `<nav class="db-tabbar sd-tab t2-tab"><button data-pgo2="top">${MRI('compass')}<span>Inicio</span></button><button class="on" data-pgo2="learn">${MRI('book')}<span>Módulos</span></button>${MRAP.plan && MRAP.plan().cls ? `<button data-pgo2="cls">${MRI('video')}<span>Clases</span></button>` : ''}<button data-pgo2="me">${MRI('user')}<span>Cuenta</span></button><button data-pgo2="rank">${MRI('trophy')}<span>Ranking</span></button></nav>` : ''}
+      ${STD_ON() ? `<nav class="db-tabbar sd-tab t2-tab"><button data-pgo2="top">${MRI('compass')}<span>Inicio</span></button><button class="on" data-pgo2="learn">${MRI('book')}<span>Mis clases</span></button>${MRAP.plan && MRAP.plan().cls ? `<button data-pgo2="cls">${MRI('video')}<span>Mi plan</span></button>` : ''}<button data-pgo2="me">${MRI('user')}<span>Cuenta</span></button></nav>` : ''}
       <div class="t2-ft"><span class="t2-fti">${I('award')}</span><div class="t2-ftx"><b>Final Test</b><small>${S.final && S.final.passed ? 'Aprobado · ' + (S.final.best / 10).toFixed(1) + ' / 10' : M.finalUnlocked() ? `${M.MOD.course ? '16 preguntas · 20 minutos' : '12 preguntas · 15 minutos'} · intentos ilimitados · apruebas con ${(C.PASS_SCORE / 10).toFixed(1)}` : `Se abre al terminar las ${totP} lecciones`}</small></div>${S.final && S.final.passed ? `<button class="t2-ftb w" id="cert-b">${I('grad')}Certificado</button>` : ''}<button class="t2-ftb" id="final-b">${M.finalUnlocked() ? 'Presentar' : SVL + ' ' + M.doneCount() + '/' + totP}</button></div>
       <p class="center fx-foot" style="margin-top:22px;font-size:13.5px;grid-column:1/-1;font-weight:600">¡Aprende inglés HABLANDO!<br><a class="foot-wa" href="https://wa.me/${esc(C.WHATSAPP)}?text=${encodeURIComponent((window.MRNE || String)('¡Hola, mrarrieta.com! Soy ' + (S.name || 'estudiante') + '. Tengo una pregunta.'))}" target="_blank" rel="noopener">WhatsApp ${esc(C.WHATSAPP.replace(/^57/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'))}</a></p>
     </div>`;
@@ -291,12 +291,14 @@
         const b = h(`<button class="t2-gb t2r-go ${cls}" title="${esc(lbl.replace(/<[^>]+>/g, ''))}" aria-label="${esc(lbl.replace(/<[^>]+>/g, ''))}">${!un ? SVL : all ? '<b>↻</b>' : arr}</button>`);
         b.onclick = (e) => { e.stopPropagation(); if (!un) return lockGate(t.n); if (all && N > 1) return pickRev(t); route('class', tgt.id); }; /* v829: en un tema completado, el estudiante elige qué lección repasar */
         const stH = stv ? `<span class="t2r-stars">${[1, 2, 3].map(i => `<i class="${i <= stv ? 'on' : ''}">★</i>`).join('')}</span>` : '';
-        $('.t2-ls', card).innerHTML = `<span class="t2r-st">${all ? `${ok}<b>${rev ? 'Repasado' : 'Completado'}</b>` : !un ? `${SVL}<b>Bloqueado</b>` : `<b>${nd} de ${N}</b>&nbsp;${N === 1 ? 'lección' : 'lecciones'}`}</span><span class="t2-bar">${segs}</span>${stH}`;
+        $('.t2-ls', card).innerHTML = `<span class="t2r-st">${all ? `${ok}<b>${rev ? 'Repasado' : nd + ' de ' + N}</b>` : !un ? `${SVL}<b>Bloqueado</b>` : `<b>${nd} de ${N}</b>&nbsp;${N === 1 ? 'lección' : 'lecciones'}`}</span><span class="t2-bar">${segs}</span>${stH}`;
         card.appendChild(b); card.onclick = () => b.click(); card.setAttribute('role', 'button');
+        if (un && CT.on()) { const cb = h(`<button class="t2-gb t2r-go ct-b" data-ct="${t.n}" data-l="Reservar" title="Reservar" aria-label="Reservar">${CT.ic.new}</button>`); cb.onclick = (e) => { e.stopPropagation(); CT.open(t); }; card.appendChild(cb); } /* v914: clase con profe de este tema */
       }
       g.appendChild(card);
     });
     const emp = $('.t2-empty', app);
+    if (CT.on()) CT.load(g);
     $$('.t2-tabs button', app).forEach(bt => bt.onclick = () => { $$('.t2-tabs button', app).forEach(x => x.classList.toggle('on', x === bt)); const f = bt.dataset.f; let n = 0; $$('.t2c', g).forEach(cd => { const sh = f === 'all' || cd.dataset.st === f; cd.style.display = sh ? '' : 'none'; if (sh) n++; }); emp.textContent = f === 'done' ? 'Todavía no has completado un tema. ¡Vas por buen camino!' : 'No tienes temas en curso ahora.'; emp.classList.toggle('hidden', !!n); sfx('tap'); });
     if ($('#cont')) $('#cont').onclick = () => route('class', nu.id);
     if ($('#rev-go')) $('#rev-go').onclick = () => route('class', revNext.id);
@@ -428,6 +430,95 @@
     $('#cl', m).onclick = () => m.remove();
     m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { m.remove(); route('class', b.dataset.p); });
   }
+
+  /* =====================================================================
+     v914 · «Mis clases»: cada tema tiene su clase con profe
+     Reservar → Reservada → Vista (o Reforzar si el profe calificó menos de 80 % «Bien»)
+     ===================================================================== */
+  const CT = (() => {
+    const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const CAL = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
+    const ic = { new: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'), res: SV(CAL + '<path d="m9 15 2 2 4-4"/>'), vis: SV('<path d="M20 6 9 17l-5-5"/>'), ref: SV(CAL + '<path d="M12 13v6M9 16h6"/>'), cal: SV(CAL), flag: SV('<path d="M4 22V4h13l-2 4 2 4H4"/>'), cam: SV('<path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/>') };
+    const LB = { new: 'Reservar', res: 'Reservada', vis: 'Vista', ref: 'Reforzar' };
+    let R0 = null, B0 = null, G = null;
+    const TPR = () => { try { return !!(MRAP.get() || {}).tpr; } catch (e) { return false; } }; /* el profe en modo estudiante ve lo mismo que sus estudiantes (sin reservar) */
+    const on = () => { try { return STD_ON() && (!!(MRAP.plan && MRAP.plan().cls) || TPR()) && !!(window.MRAC && MRAC.code && MRAC.code()); } catch (e) { return false; } };
+    const mn = () => +M.MOD.n || 1;
+    const ms = (c) => new Date(String(c.date).slice(0, 10) + 'T' + String(c.time).slice(0, 5) + ':00-05:00').getTime();
+    const same = (c, n) => { const q = window.MRTH && MRTH.parse(c.topic); return !!q && q.m === mn() && q.t === n; };
+    const CAP = (x) => x ? x[0].toUpperCase() + x.slice(1) : x;
+    const fD = (d) => CAP(new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(',', ''));
+    const fT = (t) => { const [a, b] = String(t).split(':').map(Number); return (a % 12 || 12) + ':' + String(b || 0).padStart(2, '0') + (a < 12 ? ' a. m.' : ' p. m.'); };
+    const who = (c) => c.th || c.teacher || 'tu profe';
+    function state(n) {
+      const pr = R0 && R0.premium; if (!pr) return { k: 'new' };
+      const up = (pr.upcoming || []).filter((c) => c.type === 'vip' && same(c, n)).sort((a, b) => ms(a) - ms(b));
+      if (up.length) return { k: 'res', c: up[0], cl: (pr.claimable || []).some((x) => x.id === up[0].id) };
+      const cl = (pr.claimable || []).filter((c) => c.status === 'scheduled' && same(c, n));
+      if (cl.length) return { k: 'res', c: cl[0], cl: true, end: 1 }; /* la clase ya pasó y aún no la marcan: todavía se puede reportar */
+      const H = (pr.history || []).filter((c) => c.type === 'vip' && c.status === 'done' && c.attended !== false && same(c, n));
+      const BD = (B0 || []).map((b) => ({ b, o: window.MRTH && MRTH.res ? MRTH.res(b.text) : null }));
+      let c = H[0] || null, b = c ? (B0 || []).find((x) => x.classId === c.id) : null;
+      if (!c) { const x = BD.filter((y) => y.o && y.o.mt && y.o.mt.m === mn() && y.o.mt.t === n).pop(); if (x && !(pr.history || []).some((h0) => h0.id === x.b.classId && h0.topic)) { b = x.b; c = { date: b.date, teacher: b.teacher, id: b.classId }; } }
+      if (!c) return { k: 'new' };
+      const o = b && window.MRTH && MRTH.res ? MRTH.res(b.text, { m: mn(), t: n }) : null, p = o ? MRTH.pct(o) : null;
+      return { k: p != null && p < 80 ? 'ref' : 'vis', c, o, p };
+    }
+    function paint() { if (!G) return; G.querySelectorAll('[data-ct]').forEach((bt) => { const k = state(+bt.dataset.ct).k; bt.dataset.l = LB[k]; bt.title = LB[k]; bt.setAttribute('aria-label', LB[k]); bt.innerHTML = ic[k]; bt.classList.toggle('ct-on', k !== 'new'); }); }
+    async function load(g) {
+      G = g; R0 = (MRAC.cachedMe && MRAC.cachedMe()) || (MRAC.meLast && MRAC.meLast()) || null; try { B0 = JSON.parse(sessionStorage.getItem('mra_ct_b') || 'null'); } catch (e) { } paint();
+      try { const r = await MRAC.me(); if (r && r.ok !== false) { R0 = r; paint(); } } catch (e) { }
+      try { const x = await MRAC.call('myBoards', { code: MRAC.code() }); if (x && x.ok) { B0 = x.boards || []; try { sessionStorage.setItem('mra_ct_b', JSON.stringify(B0.slice(-40))); } catch (e) { } paint(); } } catch (e) { }
+    }
+    const go = (k, extra) => { try { if (extra) sessionStorage.setItem('mra_bk_tp', JSON.stringify(extra)); sessionStorage.setItem('mra_go', k); sessionStorage.setItem('mra_pg', 'learn'); } catch (e) { } location.href = 'index.html'; };
+    function bookBox(t, again) { /* reservar este tema (o reforzarlo) según el saldo de clases */
+      if (TPR()) return `<button type="button" class="btn ${again === 'w' ? 'w' : 'k'} ct-bx" data-ctx="demo">${ic.cal} ${again === 'w' ? 'Reservar otra clase' : again ? 'Reforzar con otra clase' : 'Reservar clase de este tema'}</button>`;
+      const cr = (R0 && R0.premium && R0.premium.credits) || null, free = !!(cr && cr.free);
+      if (cr && free && !cr.canBook) return `<p class="ct-sub">Ya pasó el tiempo para reservar tu clase gratis.</p>`;
+      if (cr && +cr.vipLeft <= 0) return free ? `<p class="ct-sub">Ya reservaste tu clase gratis.</p>` : `<p class="ct-sub">Ya usaste las clases de tu plan de este mes.</p><button type="button" class="btn w ct-bx" data-ctx="extra">${ic.new.replace('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', '<path d="M12 5v14M5 12h14"/>')} Comprar más clases</button>`;
+      return again === 'w' ? `<button type="button" class="btn w ct-bx" data-ctx="book">${ic.cal} Reservar otra clase</button>` : `<button type="button" class="btn k ct-bx" data-ctx="book">${ic.cal} ${again ? 'Reforzar con otra clase' : 'Reservar clase de este tema'}</button>`;
+    }
+    function open(t) {
+      const n = t.n, x = state(n), c = x.c, now = Date.now();
+      let body = '';
+      if (x.k === 'new') body = `<div class="ct-sc"><div class="ct-sh">${ic.new} Aún no tienes clase de este tema</div><p class="ct-sub">Practica este tema con un profe, en vivo.</p>${bookBox(t)}</div>`;
+      else if (x.k === 'res') {
+        const st = ms(c), end = st + 50 * 60000, today = String(c.date).slice(0, 10) === (MRAP.todayISO ? MRAP.todayISO() : ''), live = now >= st - 5 * 60000 && now < end, past = now >= end || x.end;
+        const enter = past ? '' : today ? `<a class="btn k ct-bx" href="clase-en-vivo.html?c=${encodeURIComponent(c.id)}">${ic.cam} ${live ? 'Entrar a la clase' : 'Entrar'}</a>` : `<button type="button" class="btn k ct-bx" disabled>${ic.cam} Entrar</button>`;
+        const enN = past ? '' : today ? (live ? '' : 'El botón «Entrar» se activa 5 minutos antes.') : 'Podrás entrar el día de la clase.';
+        const canX = !past && now < st && c.canCancel !== false && !c.free;
+        const fc = c.free && !c.fok && !past ? `<p class="ct-sub">Recuerda confirmar tu clase gratis cuando te lo pidamos.</p><button type="button" class="btn w ct-bx" data-ctx="next">Ver mi clase gratis</button>` : '';
+        body = `<div class="ct-sc"><div class="ct-sh">${ic.cal} ${live ? 'Tu clase es ahora' : past ? 'Tu clase de este tema' : 'Clase reservada'}</div><p class="ct-in"><b>${today ? 'Hoy' : fD(c.date)} · ${fT(c.time)}</b>con ${esc(who(c))}</p>${canX ? `<div class="ct-two">${enter.replace(' ct-bx', '')}<button type="button" class="btn w" data-ctx="cancel">Cancelar</button></div>` : enter}${enN || canX ? `<p class="ct-sub">${enN}${enN && canX ? '<br>' : ''}${canX ? 'Puedes cancelar gratis hasta 12 horas antes.' : ''}</p>` : ''}${fc}</div>`
+          + (x.cl && now >= st + 10 * 60000 ? `<div class="ct-sc"><div class="ct-sh">${ic.flag} ¿Tu profe no llegó?</div><p class="ct-sub">Si ya pasaron 10 minutos y tu profe no se ha conectado, repórtalo.</p><button type="button" class="btn w ct-bx" data-ctx="claim">${ic.flag} Reportarlo</button><p class="ct-sub">Revisamos tu caso y, si se confirma, la clase vuelve a tu saldo.</p></div>` : '');
+      } else {
+        const o = x.o, good = x.k === 'vis';
+        body = `<div class="ct-sc"><div class="ct-sh">${ic.vis} Clase vista</div><p class="ct-in"><b>${fD(c.date)}</b>con ${esc(who(c))}</p>`
+          + (o && (o.N || o.sk.length || o.rf.length) ? `<p class="ct-rl">Resumen de tu clase</p>${MRTH.resHTML(Object.assign({}, o, { mt: null, ttl: '' }), { ex: false })}<p class="ct-msg">${good ? '¡Muy bien! Dominas este tema.' : 'Te recomendamos reforzar este tema.'}</p>${good ? bookBox(t, 'w') : bookBox(t, 1)}` : `<p class="ct-sub">¿No quedaste a gusto? Refuérzalo con otra clase.</p>${bookBox(t, 1)}`) + '</div>';
+      }
+      const m = M.modal(`<div class="ct-m"><p class="ct-tt">${esc(t.title)}</p><p class="ct-vp">Clase con profe · 50 minutos</p>${body}</div>`, { x: true }); m.classList.add('ct-mo');
+      m.querySelectorAll('[data-ctx]').forEach((b) => b.onclick = () => { const k = b.dataset.ctx;
+        if (k === 'book') { m.remove(); return go('bookt', { m: mn(), t: n, back: (location.pathname.split('/').pop() || 'index.html') }); }
+        if (k === 'demo') return M.toast('Así lo ve tu estudiante. En modo estudiante no se reservan clases.');
+        if (k === 'extra' || k === 'next') { m.remove(); return go(k); }
+        if (k === 'cancel') return cancel(c, m);
+        if (k === 'claim') return claim(c, m); });
+    }
+    function cancel(c, m0) {
+      const late = !!c.lateCancel || (ms(c) - Date.now() < 12 * 3600e3);
+      const m = M.modal(`<div class="ct-m"><h3>¿Cancelar tu clase?</h3>${late ? '<p class="ct-sub">⚠️ Faltan <b>menos de 12 horas</b>. Si cancelas ahora, esta clase <b>se descuenta de tu plan y no será repuesta</b>.</p>' : '<p class="ct-sub">Estás a tiempo: cancelas <b>sin penalización</b> y la clase vuelve a tu saldo.</p>'}<p class="ct-sub">Tu profe recibe el aviso.</p><div class="ct-two"><button type="button" class="btn k" id="ctx-y">Sí, cancelar</button><button type="button" class="btn w" id="ctx-n">No</button></div></div>`, { x: true }); m.classList.add('ct-mo');
+      m.querySelector('#ctx-n').onclick = () => m.remove();
+      m.querySelector('#ctx-y').onclick = async (e) => { e.currentTarget.disabled = true; const r = await MRAC.call('vipCancel', { code: MRAC.code(), classId: c.id }).catch(() => ({ ok: false })); m.remove();
+        if (r && r.ok) { if (m0) m0.remove(); M.toast(r.late ? 'Clase cancelada. Se descontó de tu plan (menos de 12 horas).' : 'Clase cancelada sin penalidad. La clase volvió a tu plan ✅'); try { const x = await MRAC.me(true); if (x && x.ok !== false) { R0 = x; paint(); } } catch (er) { } }
+        else M.toast(r && r.err === 'started' ? 'La clase ya empezó: no se puede cancelar.' : 'No se pudo cancelar.'); };
+    }
+    function claim(c, m0) {
+      const m = M.modal(`<div class="ct-m"><h3>¿Tu profe no llegó?</h3><p class="ct-sub">Cuéntanos qué pasó (opcional). Administración lo revisa y, si se confirma, la clase vuelve a tu saldo.</p><textarea class="inp ct-ta" id="ctx-t" rows="3" maxlength="400" placeholder="Ej.: esperé 10 minutos y nadie se conectó"></textarea><button type="button" class="btn k ct-bx" id="ctx-go">Enviar reporte</button></div>`, { x: true }); m.classList.add('ct-mo');
+      m.querySelector('#ctx-go').onclick = async (e) => { e.currentTarget.disabled = true; const r = await MRAC.call('claim', { code: MRAC.code(), classId: c.id, note: m.querySelector('#ctx-t').value }).catch(() => ({ ok: false })); m.remove();
+        if (r && r.ok) { if (m0) m0.remove(); M.toast(r.status === 'aprobado' ? '✅ Listo: la clase volvió a tu saldo' : '📩 Recibimos tu reporte. Te avisamos en máximo 24 horas'); try { const x = await MRAC.me(true); if (x && x.ok !== false) { R0 = x; paint(); } } catch (er) { } }
+        else M.toast({ window: 'Ese reporte ya no se puede enviar (solo hasta 24 horas después de la clase).', exists: 'Ya enviaste un reporte de esta clase.' }[r && r.err] || 'No se pudo enviar. Inténtalo de nuevo.'); };
+    }
+    return { on, load, open, ic };
+  })();
   function lockGate(n) { const r = M.lockReason(n); if (r === 'pace') paceModal(n); else if (r === 'mastery') masteryModal(n); else if (r === 'progress') progressModal(n); else if (r === 'trial') trialModal(); else if (r === 'access') unlockModal(); else if (r === 'module') location.href = 'index.html'; }
   function trialModal() {
     if (window.MRPLANS) return MRPLANS.modal(M);

@@ -12555,3 +12555,38 @@ html body .cw-d>b{font-size:20px;line-height:1.05}
 
 /* v911 · PC: el cuadro blanco de las lecciones se ajusta al contenido (celular sin cambios) */
 @media (min-width:1000px){.player{max-width:min(720px,100%)}.player:has(.stage .vk2){max-width:min(540px,100%)}}
+/* ===================== v914 · Mis clases / Mi plan / resumen de la clase ===================== */
+html body .wrap.t2 .t2r-go.t2r-go::after{content:'Practicar'}
+html body .wrap.t2 .t2r-go.rv::after{content:'Repasar'}html body .wrap.t2 .t2r-go.lk::after{content:'Bloqueado'}html body .wrap.t2 .t2r-go.go::after{content:'Continuar'}
+html body .wrap.t2 .t2r-go.t2r-go.ct-b::after{content:attr(data-l);color:#0D2461}
+html body .wrap.t2 .t2r-go.t2r-go.ct-b>svg{background:#0D2461;color:#fff;padding:10px}
+html body .wrap.t2 .t2r-go.t2r-go.ct-b{margin-left:4px!important}
+html body .wrap.t2 #tgrid.t2-grid{grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:900px){html body .wrap.t2 #tgrid.t2-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.wrap.t2 .t2c.t2r{min-width:0}
+.modal.ct-mo .card{max-width:420px;padding:18px 16px 16px!important;text-align:center}
+.ct-m{text-align:center}.ct-m h3{margin:2px 34px 8px;color:#0D2461;font-size:18px}
+.ct-tt{margin:2px 34px 2px;font:800 18px Poppins,sans-serif;color:#0D2461}.ct-vp{margin:0 0 10px;font-size:13.5px;color:#5A6785}
+.ct-sc{border:1px solid #E3E9F3;border-radius:16px;padding:12px;margin-top:10px;background:#fff}
+.ct-sh{display:flex;align-items:center;justify-content:center;gap:8px;font:800 15px Poppins,sans-serif;color:#0D2461;margin-bottom:6px}.ct-sh svg{width:18px;height:18px;flex:none}
+.ct-in{margin:2px 0 0;font-size:13.5px;color:#0D2461}.ct-in b{display:block;font-size:14.5px}
+.ct-sub{margin:6px 0 0;font-size:12.5px;color:#5A6785;line-height:1.4}
+.ct-msg{margin:10px 0 0;font:700 13.5px Inter,sans-serif;color:#0D2461}
+.ct-rl{margin:10px 0 6px;font:800 12px Poppins,sans-serif;letter-spacing:.4px;color:#0D2461;text-transform:uppercase}
+.ct-m .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-width:0}.ct-m .btn svg{width:16px!important;height:16px!important;flex:none}
+.ct-m .btn.k{background:#0D2461!important;color:#fff!important;border-color:#0D2461!important}
+.ct-bx{width:100%;margin-top:10px}.ct-two{display:flex;gap:8px;margin-top:10px}.ct-two .btn{flex:1 1 0;padding-left:8px;padding-right:8px}
+.ct-m .btn[disabled]{opacity:.55;cursor:default}
+.ct-ta{width:100%;margin-top:10px;box-sizing:border-box}
+.rs-b{border:1px solid #E3E9F3;border-radius:14px;padding:10px 12px;background:#fff;text-align:center}
+.rs-t{display:block;font:700 15px Poppins,sans-serif;color:#0D2461;line-height:1.3}
+.rs-p{margin:4px 0 0;font-size:13.5px;color:#334155}.rs-p b{color:#0D2461}
+.rs-sk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.rs-sk span{border:1px solid #D6DDEB;border-radius:9px;padding:3px 9px;background:#fff;color:#0D2461;font:700 12px Poppins,sans-serif;white-space:nowrap}
+.rs-rf{margin-top:10px;border:1px solid #E3E9F3;border-radius:12px;padding:8px 10px;text-align:center}.rs-rf b{display:block;color:#0D2461;font-size:13px;margin-bottom:2px}.rs-rf span{display:block;font-size:13px;color:#334155;line-height:1.4}
+.rs-ex span{display:block;font-size:13px;color:#334155;margin-top:6px}
+.fi2-last .rs-b{border:0;padding:0}
+.fi-sk,.fi-sk.s,.fi-sk.l,.fi-sk.r,.fi-sk.w{background:#fff!important;color:#0D2461!important;border:1px solid #D6DDEB}
+.modal.pa-mo .card{max-width:380px;text-align:center}.pa-m h3{margin:2px 34px 4px;color:#0D2461}.pa-s{margin:0 0 12px;font-size:13.5px;color:#5A6785}
+.pa-b{display:flex;flex-direction:column;align-items:center;gap:8px}.pa-b .btn{width:100%;max-width:300px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.pa-b .btn svg{width:16px;height:16px;flex:none}
+.vb-fx{border:1px solid #E3E9F3;border-radius:14px;padding:10px 12px;text-align:center;background:#fff}.vb-fx small{display:block;font:800 11px Poppins,sans-serif;letter-spacing:.6px;color:#E84040}.vb-fx>b{display:block;color:#0D2461;font-size:15px;margin:2px 0 4px}
+.vb-fx .vb-fxs{display:block;font-size:13px;color:#5A6785;line-height:1.35}

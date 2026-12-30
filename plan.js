@@ -264,7 +264,7 @@
       else if (lastMod && r.m !== lastMod && !r.rep && !(RC && i < RC)) rows += `<div class="pl-dv">Sigues con el Módulo ${r.m}</div>`;
       if (r.rep && !(st.rows[i - 1] || {}).rep) rows += `<div class="pl-dv">Repasos de lo que te costó</div>`;
       lastMod = r.m; const t = info(r.m, r.t, ag);
-      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<span class="pl-icn ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}" title="${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}">${SV(r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p')}</span>`}</div>`;
+      rows += `<div class="pl-r${r.st === 'v' ? ' ok' : ''}"><span class="pl-n">${i + 1}</span><span class="pl-t"><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema: ${esc(t.g)}</small>${t.ex ? `<i>Ej.: “${esc(t.ex)}”</i>` : ''}</span>${o.rm && r.st === 'p' ? `<button type="button" class="pl-q" data-i="${i}">Quitar</button>` : `<span class="pl-icn ${r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p'}" title="${r.st === 'v' ? 'Visto' : r.st === 's' ? 'Reservado' : 'Pendiente'}">${SV(r.st === 'v' ? 'v' : r.st === 's' ? 's' : 'p')}</span>`}</div>`;
     });
     const nm = esc(o.name || '');
     const ov = show(`<div class="pl-st">${par ? 'PLAN DE CLASES DE ' + nm.toUpperCase() : 'TU PLAN DE CLASES'} · PLAN ${plan.n || 1}</div>${bar(4)}<p class="pl-h">${o.rm ? 'Toca «Quitar» en el tema que ya ' + (par ? 'sabe' : 'sabes') : par ? 'Este es el plan de ' + nm : (o.isNew ? (nm ? nm + ', este es tu ' + ((plan.n || 1) > 1 ? 'nuevo ' : '') + 'plan' : 'Este es tu plan') : 'Tu plan de clases')}</p>
@@ -280,7 +280,7 @@
     ov.querySelectorAll('.pl-q').forEach((b) => b.onclick = () => { /* v850: se marca el tema y se pide confirmar */
       const i = +b.dataset.i, row = b.closest('.pl-r'); ov.querySelectorAll('.pl-r.sel').forEach((x) => x.classList.remove('sel')); row.classList.add('sel');
       const r0 = st.rows[i], t0 = info(r0.m, r0.t, ag); const cf = document.createElement('div'); cf.className = 'pl-cfm';
-      cf.innerHTML = `<div class="pl-cfc"><div class="pl-cfi">${ic('cut')}</div><p class="pl-h">¿Quitar este tema de ${par ? 'su' : 'tu'} plan?</p><p class="pl-cft"><b>${esc(t0.s)}</b><small>Módulo ${r0.m} · Tema ${r0.t}</small></p><p class="pl-p">${par ? 'Su' : 'Tu'} plan quedará con ${st.total - 1} temas.</p><div class="pl-2"><button type="button" class="a" data-c="no">Cancelar</button><button type="button" class="b pl-rmb" data-c="si">Sí, quitarlo</button></div></div>`;
+      cf.innerHTML = `<div class="pl-cfc"><div class="pl-cfi">${ic('cut')}</div><p class="pl-h">¿Quitar este tema de ${par ? 'su' : 'tu'} plan?</p><p class="pl-cft"><b>${esc(t0.s)}</b><small>Módulo ${r0.m} · Tema: ${esc(t0.g)}</small></p><p class="pl-p">${par ? 'Su' : 'Tu'} plan quedará con ${st.total - 1} temas.</p><div class="pl-2"><button type="button" class="a" data-c="no">Cancelar</button><button type="button" class="b pl-rmb" data-c="si">Sí, quitarlo</button></div></div>`;
       document.body.appendChild(cf); cf.querySelector('[data-c="no"]').onclick = () => { cf.remove(); row.classList.remove('sel'); }; cf.querySelector('[data-c="si"]').onclick = () => { cf.remove(); o.onRemove && o.onRemove(i); }; });
   }
 
@@ -366,7 +366,7 @@
     const st = status(plan, seen); if (!st || st.next < 0) return '';
     const r = st.rows[st.next], t = info(r.m, r.t, ag); const pc = Math.round(st.vis / Math.max(1, st.total) * 100);
     return `<div class="p8"><p class="p8-t">Según ${par ? 'su' : 'tu'} plan de clases</p><div class="p8-pg"><div class="p8-bar"><i style="width:${Math.max(4, pc)}%"></i></div><span>${st.vis} de ${st.total} temas vistos</span></div>
-      <div class="p8-c"><span class="p8-l">${svg('cal', 14)} Tema de ${par ? 'su' : 'tu'} próxima clase</span><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema ${r.t}</small>${t.ex ? `<span class="p8-el">Ejemplo</span><div class="p8-ex">“${esc(t.ex)}”</div>` : ''}</div>
+      <div class="p8-c"><span class="p8-l">${svg('cal', 14)} Tema de ${par ? 'su' : 'tu'} próxima clase</span><b>${esc(t.s)}</b><small>Módulo ${r.m} · Tema: ${esc(t.g)}</small>${t.ex ? `<span class="p8-el">Ejemplo</span><div class="p8-ex">“${esc(t.ex)}”</div>` : ''}</div>
       <button type="button" class="p8-lk" data-plan="ver">Ver o cambiar ${par ? 'su' : 'mi'} plan</button></div>`;
   }
   function nextTopic(plan, seen) { const st = status(plan, seen); if (!st || st.next < 0) return null; const r = st.rows[st.next]; return { m: r.m, t: r.t, pos: st.next + 1, total: st.total, str: topicStr(r.m, r.t), pl: (plan.n || 1) + '·' + (st.next + 1) + '/' + st.total, info: (ag) => info(r.m, r.t, ag) }; }
