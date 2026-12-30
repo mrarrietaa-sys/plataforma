@@ -82,8 +82,9 @@
     const WKF = (n) => ordFor(n).all.filter(x => x.pc != null && x.pc < 80 && !x.lk).sort((a, c) => a.pc - c.pc).slice(0, 3); // v666: temas por reforzar
     const modOpen = n => { if (n === MN) return true; const m = MODN(n); if (!m || !TOPICS[n]) return false; const r = P.role(m.id); return r === 'current' || r === 'review'; };
     let MS = MN, LK = 0, SHALL = false;
+    const FX = FK.fx || null; FK.fx = null; if (FX && TOPICS[FX.m] && TOPICS[FX.m][FX.t - 1]) { MS = FX.m; TP = FX.t - 1; } /* v915: reserva desde un tema */
     const step = () => {
-      try { if (M.ageGroup && M.ageGroup() === 'kids' && TP == null) TP = 'p'; m.classList.toggle('vb-nw', !!T); } catch (e) { } // v667: niños → el profe elige · ventana angosta solo con profe elegido
+      try { if (FX && MS === FX.m) TP = FX.t - 1; if (M.ageGroup && M.ageGroup() === 'kids' && TP == null) TP = 'p'; m.classList.toggle('vb-nw', !!T); } catch (e) { } // v667: niños → el profe elige · ventana angosta solo con profe elegido
       if (!T && ALL) { // 📅 todos los horarios de todos los profes, por día
         const sl = []; r.teachers.forEach(t => t.slots.forEach(x => sl.push(Object.assign({ t }, x)))); sl.sort((a, c) => (a.date + a.time).localeCompare(c.date + c.time));
         const days = [...new Set(sl.map(x => x.date))];
@@ -113,8 +114,8 @@
       b.innerHTML = `${SUM ? `<div class="vb-sum">${(() => { const u = T.photo || (window.MRPROFPIC && MRPROFPIC(T.name)); return `<span class="vb-sum-av">${u ? `<img src="${esc(u)}" alt="">` : esc((T.name || '?').split(' ').map(x => x[0]).slice(0, 2).join(''))}</span>`; })()}<div><b>${(s => s[0].toUpperCase() + s.slice(1))(fmtD(S.date, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''))} · ${fmtT(S.time)}</b><small>Con ${TN(T)}${STL(T) ? ' · ' + STL(T) : ''} · 50 min</small></div><button type="button" class="vb-sum-x" id="vb-back">Cambiar</button></div>` : `<button class="btn w sm" id="vb-back">← Profes</button><p class="vb-st"><i class="vb-n">2</i> ${esc(T.name)}: elige fecha y hora <small>(${HLB()})</small></p>
         <div class="vb-dates">${dates.map(d => `<button class="vb-d${d === D ? ' on' : ''}" data-d="${d}"><small>${fmtD(d, { weekday: 'short' })}</small><b>${fmtD(d, { day: 'numeric' })}</b><small>${fmtD(d, { month: 'short' })}</small></button>`).join('')}</div>
         <div class="vb-times">${times.map(s => `<button class="vb-h${S && S.id === s.id ? ' on' : ''}" data-s="${esc(s.id)}">${fmtT(s.time)}<small>50 min</small></button>`).join('')}</div>`}
-        <p class="vb-st"><i class="vb-n">3</i> ${(M.ageGroup && M.ageGroup() === 'kids') || (r.cplan && window.MRPLAN) ? 'La clase de ' + esc(FK.name) : '¿Qué quieres practicar?'}</p>
-        ${(() => { if (r.cplan && window.MRPLAN && MRPLAN.nextTopic(r.cplan, r.seen)) { TP = 'plan'; return MRPLAN.card(r.cplan, r.seen, FK.ag || 'kids', 1); } /* 🗺️ v844 */ const O = ordFor(MS), TT = TOPICS[MS] || tops, AG = M.ageGroup && M.ageGroup(); /* v592: lista compacta · título = lo que va a poder hacer */
+        <p class="vb-st"><i class="vb-n">3</i> ${(M.ageGroup && M.ageGroup() === 'kids') || (r.cplan && window.MRPLAN) || FX ? 'La clase de ' + esc(FK.name) : '¿Qué quieres practicar?'}</p>
+        ${(() => { if (FX && MS === FX.m) { const h0 = window.MRTH && MRTH.get ? MRTH.get(MS, TP + 1, FK.ag || 'kids') : null; return `<div class="vb-fx"><small>TEMA DE LA CLASE</small><b>Módulo ${MS} · Tema: ${esc((TOPICS[MS] || tops)[TP][0])}</b>${h0 && h0.s ? `<span class="vb-fxs">Va a poder: ${esc(MRTH.low(h0.t || h0.s))}</span>` : ''}</div>`; } if (r.cplan && window.MRPLAN && MRPLAN.nextTopic(r.cplan, r.seen)) { TP = 'plan'; return MRPLAN.card(r.cplan, r.seen, FK.ag || 'kids', 1); } /* 🗺️ v844 */ const O = ordFor(MS), TT = TOPICS[MS] || tops, AG = M.ageGroup && M.ageGroup(); /* v592: lista compacta · título = lo que va a poder hacer */
           const SNL = (() => { /* v833: temas que ya viste con un profe (no bloquea) */ const L = (r && r.seen) || [], WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], MO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], D0 = (x) => new Date(x + 'T12:00:00'), dd = (x) => D0(x).getDate() + ' ' + MO[D0(x).getMonth()], wd = (x) => WD[D0(x).getDay()] + ' ' + dd(x), tt = (x) => { const [a, b] = String(x).split(':').map(Number); return (a % 12 || 12) + ':' + String(b || 0).padStart(2, '0') + (a < 12 ? ' a. m.' : ' p. m.'); };
             const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
             return (i) => { const X = L.filter(x => +x.m === +MS && +x.t === i + 1), Dn = X.filter(x => x.st === 'd'), Sc = X.filter(x => x.st === 's'), o = [];
@@ -268,7 +269,7 @@
     const PLO = (mode) => ({ code: FK.code, mode, par: 1, ag: FK.ag || 'kids', name: FK.name, mod: FK.module, seen: r.seen || [], plan: r.cplan, score: () => null,
       save: (pl) => MRAC.call('planSave', { code: FK.code, plan: pl, by: 'p', fcode: FK.fcode }), onReady: (pl) => { r.cplan = pl; m.style.visibility = ''; step(); }, onCancel: () => { if (mode === 'view') { m.style.visibility = ''; step(); } else m.remove(); } });
     PLAN_OPEN = (mode) => { if (!window.MRPLAN) return; m.style.visibility = 'hidden'; MRPLAN.open(PLO(mode)); };
-    if (window.MRPLAN) PLAN_OPEN('first'); else step();
+    if (window.MRPLAN && !FX) PLAN_OPEN('first'); else step(); /* v915: el tema ya viene elegido */
   }
   let PLAN_OPEN = null;
 
@@ -283,7 +284,59 @@
   function pick(kids, after) { if (kids.length < 2) return after(kids[0]);
     const m = M.modal(`<div class="fb-pick"><h3>¿Para quién es la clase?</h3><p class="muted">Elige a quién le vas a reservar.</p>${kids.map((k, i) => `<button type="button" class="fb-k" data-k="${i}"><i>${esc((k.first || '?').charAt(0))}</i><span><b>${esc(k.first)} ${esc(k.lastName || '')}</b><small>${k.ag === 'kids' || k.ag === 'teens' ? `<span class="fb-tg">${k.ag === 'kids' ? 'KIDS' : 'TEENS'}${k.age != null ? ' · ' + k.age + ' AÑOS' : ''}</span>` : ''}${esc(k.planName || '')}${k.credits ? ' · ' + (k.credits.total - k.credits.used) + ' por reservar' : ''}</small></span><em>›</em></button>`).join('')}</div>`, { x: true });
     $$('[data-k]', m).forEach(b => b.onclick = () => { m.remove(); after(kids[+b.dataset.k]); }); }
-  window.MRFAMBOOK = { open(r, i) { const kids = (r.kids || []).filter(k => /^premium/.test(k.plan) && !k.expired); const first = r.kids[i]; const L = first ? [first].concat(kids.filter(k => k !== first)) : kids;
+  /* =====================================================================
+     v915 · «Clases de (hijo) por tema»: lo que ya practicó y su siguiente tema, con el botón azul de «Mis clases»
+     ===================================================================== */
+  const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CAL = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
+  const TIC = { new: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'), res: SV(CAL + '<path d="m9 15 2 2 4-4"/>'), vis: SV('<path d="M20 6 9 17l-5-5"/>'), ref: SV(CAL + '<path d="M12 13v6M9 16h6"/>'), cal: SV(CAL) };
+  const TLB = { new: 'Reservar', res: 'Reservada', vis: 'Vista', ref: 'Reforzar' };
+  const NPARTS = (m, t) => (+m === 4 && t >= 15) ? 1 : 2; /* el Módulo 4 tiene los temas 15 a 21 de una sola lección */
+  const msOf = (c) => new Date(String(c.date).slice(0, 10) + 'T' + String(c.time).slice(0, 5) + ':00-05:00').getTime();
+  const CAP2 = (x) => x ? x[0].toUpperCase() + x.slice(1) : x;
+  const fD2 = (d) => CAP2(new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(',', ''));
+  function tState(D, m, n) {
+    const same = (c) => { const q = window.MRTH && MRTH.parse(c.topic); return !!q && q.m === m && q.t === n; }; const pr = (D.me && D.me.premium) || {};
+    const up = (pr.upcoming || []).filter((c) => c.type === 'vip' && same(c)).sort((a, b) => msOf(a) - msOf(b)); if (up.length) return { k: 'res', c: up[0] };
+    const H = (pr.history || []).filter((c) => c.type === 'vip' && c.status === 'done' && c.attended !== false && same(c)); let c = H[0] || null, b = c ? (D.boards || []).find((x) => x.classId === c.id) : null;
+    if (!c) { const x = (D.boards || []).map((y) => ({ y, o: window.MRTH && MRTH.res ? MRTH.res(y.text) : null })).filter((z) => z.o && z.o.mt && z.o.mt.m === m && z.o.mt.t === n).pop(); if (x && !(pr.history || []).some((h0) => h0.id === x.y.classId && h0.topic)) { b = x.y; c = { date: b.date, teacher: b.teacher, id: b.classId }; } }
+    if (!c) return { k: 'new' }; const o = b && window.MRTH && MRTH.res ? MRTH.res(b.text, { m, t: n }) : null, p = o ? MRTH.pct(o) : null;
+    return { k: p != null && p < 80 ? 'ref' : 'vis', c, o, p };
+  }
+  async function topics(r, k) {
+    const wait = M.modal(`<div class="center"><h3>Clases de ${esc(k.first || '')} por tema</h3><p class="muted">Cargando…</p></div>`, { x: true });
+    const tp = await MRAC.call('famTopics', { fcode: r.fcode || (r.family && r.family.fcode) || '', code: k.code }).catch(() => null); /* una sola llamada: no cuenta como si el hijo hubiera entrado */
+    if (!document.body.contains(wait)) return; wait.remove();
+    const m = (tp && tp.ok && tp.module) || +k.module || 1, PT = (tp && tp.ok && tp.parts) || {}, D = { me: tp && tp.ok ? { premium: tp.premium } : null, boards: (tp && tp.ok && tp.boards) || [] }, TT = TOPICS[m] || TOPICS[1];
+    const info = TT.map((t, i) => { const n = i + 1, N = NPARTS(m, n), ks = Array.from({ length: N }, (_, j) => PT['t' + n + 'p' + (j + 1)]).filter(Boolean), dn = ks.filter((x) => x.d).length, st = ks.filter((x) => x.s); return { n, name: t[0], N, dn, any: ks.length > 0, stars: st.length ? Math.round(st.reduce((a, x) => a + x.s, 0) / st.length) : 0, st: tState(D, m, n) }; });
+    const nxt = info.find((x) => x.dn < x.N) || info[info.length - 1];
+    const nw = info.find((x) => !x.any && x.n > Math.max(0, ...info.filter((y) => y.any).map((y) => y.n))) || nxt; /* su siguiente tema (aún sin empezar) */
+    let L = info.filter((x) => x.n === nxt.n || x.n === nw.n || x.st.k === 'res' || x.any || x.st.k !== 'new');
+    if (L.length > 5) { const keep = L.filter((x) => x.n === nxt.n || x.n === nw.n || x.st.k === 'res'); const rest = L.filter((x) => keep.indexOf(x) < 0).slice(-(5 - Math.min(5, keep.length))); L = keep.concat(rest).sort((a, b) => a.n - b.n).slice(-5); }
+    const row = (x) => `<div class="fr-r"><span class="fr-n">${x.n}</span><span class="fr-t"><b>${esc(x.name)}</b><small>${x.dn} de ${x.N} ${x.N === 1 ? 'lección' : 'lecciones'}${x.stars ? ` <i>${'★'.repeat(x.stars)}<em>${'★'.repeat(3 - x.stars)}</em></i>` : ''}</small></span><button type="button" class="fr-b" data-ft="${x.n}"><span>${TIC[x.st.k]}</span><b>${TLB[x.st.k]}</b></button></div>`;
+    const w = M.modal(`<div class="fr-m"><h3>Clases de ${esc(k.first || '')} por tema</h3><p class="fr-s">Lo que ya practicó y su siguiente tema</p>${L.map(row).join('')}<p class="fr-nt">Toca el botón azul para reservar, ver o reforzar la clase de cada tema.</p></div>`, { x: true }); w.classList.add('fr-mo');
+    const book = (n) => { w.remove(); FK = { code: k.code, ag: k.ag, name: k.first || 'tu hijo(a)', fcode: r.fcode || (r.family && r.family.fcode) || '', module: m, fx: { m, t: n }, done: doneFor() }; rules(); };
+    $$('[data-ft]', w).forEach((bt) => bt.onclick = () => { const x = info.find((y) => y.n === +bt.dataset.ft); const s0 = x.st, c = s0.c;
+      if (s0.k === 'new') return book(x.n);
+      let body = '';
+      if (s0.k === 'res') { const st = msOf(c), canX = Date.now() < st && c.canCancel !== false && !c.free;
+        body = `<div class="ct-sc"><div class="ct-sh">${TIC.cal} Clase reservada</div><p class="ct-in"><b>${fD2(c.date)} · ${fmtT(c.time)}</b>con ${esc(c.th || c.teacher || 'su profe')}</p>${canX ? `<button type="button" class="btn w ct-bx" data-fx="cancel">Cancelar</button><p class="ct-sub">Se cancela gratis hasta 12 horas antes.</p>` : ''}</div>`; }
+      else { const o = s0.o, good = s0.k === 'vis';
+        body = `<div class="ct-sc"><div class="ct-sh">${TIC.vis} Clase vista</div><p class="ct-in"><b>${fD2(c.date)}</b>con ${esc(c.th || c.teacher || 'su profe')}</p>${o && (o.N || o.sk.length || o.rf.length) ? `<p class="ct-rl">Resumen de su clase</p>${MRTH.resHTML(Object.assign({}, o, { mt: null, ttl: '' }), { ex: false })}<p class="ct-msg">${good ? '¡Muy bien! Domina este tema.' : 'Le recomendamos reforzar este tema.'}</p>` : `<p class="ct-sub">¿No quedó a gusto? Refuércelo con otra clase.</p>`}<button type="button" class="btn ${good && o && o.N ? 'w' : 'k'} ct-bx" data-fx="book">${TIC.cal} Reservarle otra clase de este tema</button></div>`; }
+      const d = M.modal(`<div class="ct-m"><p class="ct-tt">${esc(x.name)}</p><p class="ct-vp">Clase con profe · 50 minutos</p>${body}</div>`, { x: true }); d.classList.add('ct-mo');
+      const bk = d.querySelector('[data-fx="book"]'); if (bk) bk.onclick = () => { d.remove(); book(x.n); };
+      const cx = d.querySelector('[data-fx="cancel"]'); if (cx) cx.onclick = () => { const late = msOf(c) - Date.now() < 12 * 3600e3;
+        const q = M.modal(`<div class="ct-m"><h3>¿Cancelar la clase de ${esc(k.first || '')}?</h3>${late ? '<p class="ct-sub">⚠️ Faltan <b>menos de 12 horas</b>. Si cancelas ahora, esta clase <b>se descuenta de su plan y no será repuesta</b>.</p>' : '<p class="ct-sub">Estás a tiempo: se cancela <b>sin penalización</b> y la clase vuelve a su saldo.</p>'}<p class="ct-sub">Su profe recibe el aviso.</p><div class="ct-two"><button type="button" class="btn k" id="fx-y">Sí, cancelar</button><button type="button" class="btn w" id="fx-n">No</button></div></div>`, { x: true }); q.classList.add('ct-mo');
+        q.querySelector('#fx-n').onclick = () => q.remove();
+        q.querySelector('#fx-y').onclick = async (e) => { e.currentTarget.disabled = true; const rr = await MRAC.call('vipCancel', { code: k.code, classId: c.id }).catch(() => ({ ok: false })); q.remove();
+          if (rr && rr.ok) { d.remove(); w.remove(); M.toast(rr.late ? 'Clase cancelada. Se descontó de su plan (menos de 12 horas).' : 'Clase cancelada sin penalidad. La clase volvió a su saldo ✅'); try { window.__famReload && window.__famReload(); } catch (er) { } }
+          else M.toast(rr && rr.err === 'started' ? 'La clase ya empezó: no se puede cancelar.' : 'No se pudo cancelar.'); }; }; });
+  }
+  function doneFor() { return (res, T, S) => {
+        const mm = M.modal(`<div class="center"><div class="fb-okic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></div><h3>¡Clase reservada para ${esc(FK.name)}!</h3><p style="font-size:16px"><b>${esc(T.name)}</b> · ${esc(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtT(S.time)} <small>(${HLB()})</small></p><p class="muted">Le avisamos a ${esc(FK.name)} en su portal y te enviamos la confirmación a tu correo. El profe ya la ve en su agenda.</p><button class="btn k block lg" id="fb-ok">Listo</button></div>`, { x: true });
+        const fin = () => { mm.remove(); try { window.__famReload && window.__famReload(); } catch (e) { } }; $('#fb-ok', mm).onclick = fin; mm.querySelector('.mx').onclick = fin; }; }
+  window.MRFAMBOOK = { topics(r, i) { const kids = (r.kids || []).filter(k => /^premium/.test(k.plan) && !k.expired); const first = r.kids[i]; const L = first && kids.indexOf(first) >= 0 ? [first].concat(kids.filter(k => k !== first)) : kids; if (!L.length) return; pick(L, (k) => topics(r, k)); },
+    open(r, i) { const kids = (r.kids || []).filter(k => /^premium/.test(k.plan) && !k.expired); const first = r.kids[i]; const L = first ? [first].concat(kids.filter(k => k !== first)) : kids;
       pick(L, (k) => { FK = { code: k.code, ag: k.ag, name: k.first || 'tu hijo(a)', fcode: r.fcode || (r.family && r.family.fcode) || '', module: +k.module || 1, done: (res, T, S) => {
         const mm = M.modal(`<div class="center"><div class="fb-okic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></div><h3>¡Clase reservada para ${esc(FK.name)}!</h3><p style="font-size:16px"><b>${esc(T.name)}</b> · ${esc(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtT(S.time)} <small>(${HLB()})</small></p><p class="muted">Le avisamos a ${esc(FK.name)} en su portal y te enviamos la confirmación a tu correo. El profe ya la ve en su agenda.</p><button class="btn k block lg" id="fb-ok">Listo</button></div>`, { x: true });
         const fin = () => { mm.remove(); try { window.__famReload && window.__famReload(); } catch (e) { } }; $('#fb-ok', mm).onclick = fin; mm.querySelector('.mx').onclick = fin; } }; rules(); }); } };
