@@ -234,8 +234,9 @@
 
   /* ---------- estructura principal ---------- */
   const TI = (n) => `<svg class="tpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIP[n] || ''}</svg>`; const TIP = {"tools": "<path d=\"M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5L13 2\"/><path d=\"m3 21 6-6\"/>", "video": "<path d=\"m22 8-6 4 6 4V8z\"/><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/>", "home": "<path d=\"m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/>", "grad": "<path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 3 9 3 12 0v-5\"/>", "cal": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "pay": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "chat": "<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6M16 13H8M16 17H8M10 9H8\"/>", "shield": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/><path d=\"m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z\"/>"}; // v568: íconos de línea (sin emojis)
-  const TABS = [['home', '🏠', 'Resumen'], ['avail', '🗓️', 'Mi disponibilidad'], ['classes', '🎓', 'Mis clases'], ['pay', '💰', 'Mis pagos']];
+  const TABS = [['home', '🎓', 'Mis clases'], ['avail', '🗓️', 'Mi disponibilidad'], ['classes', '🎓', 'Mis clases'], ['pay', '💰', 'Mis pagos']];
   function shell() {
+    if (tab === 'classes') tab = 'home'; /* v909: «Mis clases» es el inicio */
     bell();
     outBtn.classList.remove('hidden'); outBtn.onclick = () => { if (confirm('¿Cerrar sesión?')) logout(); };
     const t = D.teacher;
@@ -245,10 +246,10 @@
           <div class="tp-dd"><button class="tp-ddb" data-dd="tools">${TI('tools')} Herramientas <span class="car">▾</span></button><div class="tp-ddm">
             <button class="tp-mi" id="tp-live"><i class="ib2">${TI('video')}</i><span><b>Clases en vivo</b><small>Practica las clases de los 4 módulos</small></span></button>
             <button class="tp-mi" id="tp-tuts"><i class="ib">${TI('video')}</i><span><b>Videos tutoriales</b><small>Aprende a usar tu portal · 6 videos cortos</small></span></button>
+            ${D && D.tpr ? `<button class="tp-mi" id="tp-stu"><i class="ib4">${TI('grad')}</i><span><b>Ver la plataforma del estudiante</b><small>Entra como estudiante cuando quieras</small></span></button>` : ''}
 </div></div>
-          <div class="tp-dd"><button class="tp-ddb" data-dd="cls">${({ home: TI('home') + ' Resumen', avail: TI('cal') + ' <span class="tp-lg">Mi disponibilidad</span><span class="tp-sh">Disponibilidad</span>', classes: TI('grad') + ' Mis clases', pay: TI('pay') + ' Mis pagos' })[tab] || TI('grad') + ' Mis clases'} <span class="car">▾</span></button><div class="tp-ddm">
-            <button class="tp-mi tp-tab" data-tab="home"><i class="ib6">${TI('home')}</i><span><b>Resumen</b><small>Próximas clases y estadísticas</small></span></button>
-            <button class="tp-mi tp-tab" data-tab="classes"><i class="ib">${TI('grad')}</i><span><b>Mis clases</b><small>Próximas y pasadas · tablero</small></span></button>
+          <div class="tp-dd"><button class="tp-ddb" data-dd="cls">${({ home: TI('grad') + ' Mis clases', avail: TI('cal') + ' <span class="tp-lg">Mi disponibilidad</span><span class="tp-sh">Disponibilidad</span>', classes: TI('grad') + ' Mis clases', pay: TI('pay') + ' Mis pagos' })[tab] || TI('grad') + ' Mis clases'} <span class="car">▾</span></button><div class="tp-ddm">
+            <button class="tp-mi tp-tab" data-tab="home"><i class="ib">${TI('grad')}</i><span><b>Mis clases</b><small>Tu inicio · calendario y clases pasadas</small></span></button>
             <button class="tp-mi tp-tab" data-tab="avail"><i class="ib2">${TI('cal')}</i><span><b>Mi disponibilidad</b><small>Tus horarios para reservar</small></span></button>
             <button class="tp-mi tp-tab" data-tab="pay"><i class="ib4">${TI('pay')}</i><span><b>Mis pagos</b><small>Detalle del mes</small></span></button></div></div>
           <div class="tp-dd"><button class="tp-ddb" data-dd="me">${TI('user')} Mi cuenta <span class="car">▾</span><i class="tp-dot" id="tp-chatdot" hidden></i></button><div class="tp-ddm">
@@ -265,6 +266,7 @@
     if ($('#tp-tour')) $('#tp-tour').onclick = () => tour();
     if ($('#tp-mat')) $('#tp-mat').onclick = material;
     if ($('#tp-pz')) $('#tp-pz').onclick = () => pzPick();
+    if ($('#tp-stu')) $('#tp-stu').onclick = () => tprGo();
     if ($('#tp-tuts')) $('#tp-tuts').onclick = () => { if (window.MRTUT) return MRTUT.open('profe'); const sc = document.createElement('script'); sc.src = 'tutoriales.js?v=904'; sc.onload = () => MRTUT.open('profe'); document.head.appendChild(sc); }; // 🎬 v904
     if ($('#tp-live')) $('#tp-live').onclick = () => { // 🎥 práctica de las clases en vivo de los 4 módulos
       const AGF = { 1: ['age_a1.js', 'M1AGE'], 2: ['age_a2.js', 'M2AGE'], 3: ['age_b2.js', 'MYAGE3'], 4: ['age_b2p.js', 'MYAGE4'] };
@@ -309,14 +311,14 @@
     ({ home, avail, classes, groups, pay }[tab] || home)($('#tp-body'));
     if (tab === 'home' || tab === 'avail') weekBanner($('#tp-body')); // v672: cada pestaña muestra solo lo suyo
     if (tab === 'avail') try { blockCard($('#tp-body')); } catch (e) { } // v790: botón «Bloquear mi disponibilidad»
-    if (tab === 'home') tprCard($('#tp-body'));
+    /* v909: la plataforma del estudiante está en Herramientas (sin días) */
     if (tab === 'home') try { obCard($('#tp-body')); } catch (e) { } // v907
   }
   /* 🎓 v596 · Prueba del profe: 30 días para vivir las lecciones como un estudiante real (desaparece sola al terminar) */
   /* 🧭 v907 · «Primer día tranquilo»: una sola lista de 3 pasos en vez de varias ventanas (se va sola cuando el profe completa los 3) */
   const OBK = () => 'mra_tob_tut_' + String((D && D.teacher && D.teacher.code) || '').toUpperCase();
   function obState() { const t = (D && D.teacher) || {}, w = t.weekly || {}; let tu = false; try { tu = !!localStorage.getItem(OBK()); } catch (e) { }
-    const ct = !!(CT && CT.accepted), av = Object.keys(w).some((d) => (w[d] || []).length); return { ct, av, tu, needs: !!(CT && CT.needs), done: ct && av && tu }; }
+    const ct = !!(CT && CT.accepted), av = Object.keys(w).some((d) => (w[d] || []).length); return { ct, av, tu, needs: !!(CT && CT.needs), done: ct && av }; }
   function obTut() { try { localStorage.setItem(OBK(), '1'); } catch (e) { } if (window.MRTUT) return MRTUT.open('profe'); const sc = document.createElement('script'); sc.src = 'tutoriales.js?v=904'; sc.onload = () => MRTUT.open('profe'); document.head.appendChild(sc); }
   function obList(st) { const OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
     const row = (n, ok, t, sub, act, lbl) => `<div class="tp-ob-r${ok ? ' ok' : ''}"><span class="tp-ob-n">${ok ? OK : n}</span><span class="tp-ob-t"><b>${t}</b><small>${sub}</small></span>${!ok && act ? `<button class="btn k sm" data-ob="${act}">${lbl}</button>` : ''}</div>`;
@@ -335,6 +337,8 @@
       if (!obState().done) { obOpen(); return; }
       if (CT && CT.needs) { contractModal(CT); const iv = setInterval(() => { if (!document.querySelector('.tp-ct')) { clearInterval(iv); welcome(); } }, 600); return; }
       if (fromLogin && firstTour()) return tour(); welcome(); setTimeout(popNew, 1500); }); }
+  function tprGo() { const x = D && D.tpr; if (!x) return; try { const p = JSON.parse(localStorage.getItem('mra_profile_v1') || 'null'); if (p && String(p.code || '').toUpperCase() !== String(x.code).toUpperCase()) localStorage.removeItem('mra_profile_v1');
+      sessionStorage.setItem('mra_autocode', x.code); sessionStorage.setItem('mra_tpr', '1'); } catch (e) { } location.href = 'index.html'; }
   function tprCard(el) {
     const x = D && D.tpr; if (!el || !x || !x.on) return;
     const ids = ['A1', 'A2', 'B2', 'B2+'], mid = ids[(+x.module || 1) - 1] || 'A1', m = (x.mods || {})[mid] || {}, tot = +m.total || 0, dn = +m.done || 0;
@@ -524,12 +528,16 @@
     { const hd = $('.tp-head'), dd = hd && hd.querySelector('.tp-dds'); if (dd && !hd.querySelector('.tp-hs')) dd.insertAdjacentHTML('beforebegin', `<div class="tp-hs"><div><b>${+D.stats.taughtMonth || 0}</b><span>clases dictadas este mes</span></div><div><b>${up.length}</b><span>${up.length === 1 ? 'próxima clase' : 'próximas clases'}</span></div></div>`); } // v672: las cifras van en el saludo
     el.innerHTML = `
       ${'' /* v845: sin calificación ni puesto: los profes se muestran por disponibilidad, no por estrellas */}
-      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} por marcar.</b><span>Registra la asistencia para que el estudiante vea su progreso.</span><button class="btn k sm" data-go="classes">Ir a Mis clases</button></div>` : ''}
-      <div class="card tp-card"><div class="tp-card-h"><h2>Próximas clases</h2><small class="muted">hora Colombia</small></div>
-        ${up.length ? wkHTML(up) : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
+      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>📌 Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} sin marcar.</b><span>Márcalas como dictada o «No asistió».</span><button class="btn k sm" id="tp-pendb">Ver ${pend.length > 1 ? 'cuáles' : 'cuál'}</button></div><ul class="tp-acc-p tp-pendl" hidden>${pend.map((c) => accRow(c)).join('')}</ul>` : ''}
+      <div class="card tp-card"><div class="tp-card-h"><h2>Mis clases</h2><small class="muted">hora Colombia</small></div>
+        ${D.classes.length ? wkHTML(D.classes) : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
       </div>
       ${!free ? `<div class="tp-alert"><b>🗓️ No tienes espacios disponibles.</b> Los estudiantes Premium solo pueden reservar en los horarios que publiques. <button class="btn w sm" data-go="avail">Agregar disponibilidad</button></div>` : ''}`;
     $$('[data-go]', el).forEach((b) => b.onclick = () => { tab = b.dataset.go; ss.set(TABKEY, tab); shell(); });
+    { const pb = $('#tp-pendb', el); if (pb) pb.onclick = () => { const l = $('.tp-pendl', el); l.hidden = !l.hidden; if (!l.hidden) l.querySelectorAll('.tp-acc').forEach((li) => { li.classList.add('open'); li.querySelector('.tp-acc-b').hidden = false; }); }; }
+    { const ph = $('.tp-pasth', el); if (ph) ph.onclick = () => { const b = $('.tp-pastb', el), op = b.hidden; b.hidden = !op; ph.setAttribute('aria-expanded', op ? 'true' : 'false'); ph.classList.toggle('open', op); };
+      const pm = $('.tp-pastm', el); if (pm) pm.onclick = () => { const H = $$('.tp-acc-p [data-more]', el).filter((x) => x.hidden).slice(0, 10); H.forEach((x) => x.hidden = false); if (!$$('.tp-acc-p [data-more]', el).some((x) => x.hidden)) pm.remove(); }; }
+    $$('[data-wn]', el).forEach((b) => b.onclick = () => { wkOff = Math.min(0, Math.max(-10, wkOff + +b.dataset.wn)); wkSel = ''; home(el); });
     wkBind(el); $$('.tp-acc-h', el).forEach((h) => h.onclick = () => { const li = h.closest('.tp-acc'), op = !li.classList.contains('open'); li.classList.toggle('open', op); h.setAttribute('aria-expanded', op ? 'true' : 'false'); li.querySelector('.tp-acc-b').hidden = !op; });
     bindMarks(el);
   }
@@ -537,20 +545,24 @@
   /* v854: semana (6 días hábiles) + por día; cada clase: hora · nombre · edad, cerrada hasta tocarla */
   let wkSel = '';
   const WKD = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'], WKL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], WKM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  function wkDays() { const out = []; const b = new Date(today() + 'T12:00:00Z'); for (let k = 0; out.length < 6 && k < 14; k++) { const d = new Date(b.getTime() + 86400e3 * k); if (d.getUTCDay() === 0) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
-  function wkHTML(up) {
-    const days = wkDays(), n = (d) => up.filter((c) => c.date === d).length;
-    if (!wkSel || days.indexOf(wkSel) < 0) wkSel = n(days[0]) ? days[0] : (days.find((d) => n(d)) || days[0]);
-    return `<div class="cw-wk"><p class="cw-wt">Tus próximos 6 días hábiles</p><div class="cw-ds">${days.map((d, i) => { const x = new Date(d + 'T12:00:00Z'), k = n(d); return `<button type="button" class="cw-d${i ? '' : ' hoy'}${d === wkSel ? ' on' : ''}" data-wk="${d}"><span>${i ? WKD[x.getUTCDay()] : 'HOY'}</span><b>${x.getUTCDate()}</b><em>${k ? k + (k > 1 ? ' clases' : ' clase') : 'Sin clases'}</em></button>`; }).join('')}</div><p class="cw-dl"></p></div><ul class="tp-acc-l">${up.filter((c) => days.indexOf(c.date) >= 0).map((c) => accRow(c)).join('')}</ul><p class="cw-emp" hidden>No tienes clases este día.</p>`;
+  let wkOff = 0; /* v909: 0 = hoy y los 5 días hábiles siguientes; -1, -2… = semanas anteriores (hasta 60 días) */
+  function wkDays() { const out = []; const b = new Date(today() + 'T12:00:00Z'); if (wkOff >= 0) { for (let k = 0; out.length < 6 && k < 14; k++) { const d = new Date(b.getTime() + 86400e3 * k); if (d.getUTCDay() === 0) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
+    let k = 0, skip = -wkOff * 6; const L = []; while (L.length < skip && k < 120) { k++; const d = new Date(b.getTime() - 86400e3 * k); if (d.getUTCDay() === 0) continue; L.push(d.toISOString().slice(0, 10)); } return L.slice(-6).reverse(); }
+  function wkHTML(all) {
+    const t0 = today(), days = wkDays(), n = (d) => all.filter((c) => c.date === d).length;
+    if (!wkSel || days.indexOf(wkSel) < 0) wkSel = wkOff === 0 ? days[0] : days[days.length - 1];
+    const canBack = wkOff > -10, canFwd = wkOff < 0;
+    const arr = (dir, on) => `<button type="button" class="cw-nav" data-wn="${dir}"${on ? '' : ' disabled'} aria-label="${dir < 0 ? 'Días anteriores' : 'Días siguientes'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"/></svg></button>`;
+    return `<div class="cw-wk"><p class="cw-wt">${wkOff === 0 ? 'Hoy y tus próximos días' : 'Días anteriores'}</p><div class="cw-row">${arr(-1, canBack)}<div class="cw-ds">${days.map((d) => { const x = new Date(d + 'T12:00:00Z'), k = n(d); return `<button type="button" class="cw-d${d === t0 ? ' hoy' : ''}${d < t0 ? ' pas' : ''}${d === wkSel ? ' on' : ''}" data-wk="${d}"><span>${d === t0 ? 'HOY' : WKD[x.getUTCDay()]}</span><b>${x.getUTCDate()}</b><i class="cw-n${k ? '' : ' no'}" aria-label="${k ? k + (k > 1 ? ' clases' : ' clase') : 'Sin clases'}">${k || ''}</i></button>`; }).join('')}</div>${arr(1, canFwd)}</div><p class="cw-dl"></p></div><ul class="tp-acc-l">${all.filter((c) => days.indexOf(c.date) >= 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map((c) => accRow(c, c.date < t0 || c.status !== 'scheduled')).join('')}</ul><p class="cw-emp" hidden>No tienes clases este día.</p>`;
   }
   function wkBind(el) {
     const sel = (d) => { wkSel = d; const x = new Date(d + 'T12:00:00Z'); let k = 0; $$('.tp-acc-l>.tp-acc', el).forEach((li) => { const on = li.dataset.d === d; li.hidden = !on; if (on) k++; }); $$('.cw-d', el).forEach((b) => b.classList.toggle('on', b.dataset.wk === d)); const dl = $('.cw-dl', el); if (dl) dl.textContent = `${WKL[x.getUTCDay()]} ${x.getUTCDate()} de ${WKM[x.getUTCMonth()]} · ${k ? k + ' ' + (k === 1 ? 'clase' : 'clases') : 'sin clases'}`; const e = $('.cw-emp', el); if (e) e.hidden = k > 0; };
     $$('.cw-d', el).forEach((b) => b.onclick = () => sel(b.dataset.wk)); if (wkSel && $('.cw-d', el)) sel(wkSel);
   }
-  function accRow(c) {
+  function accRow(c, past) {
     const on = rel(c.date) === 'Hoy', st = c.type === 'vip' && D.students[String(c.students[0] || '').toUpperCase()] || null, age = st && +st.age ? `${+st.age} años` : '';
     const chev = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-    return `<li class="tp-acc cw-acc${on ? ' today' : ''}" data-d="${esc(c.date)}"><button type="button" class="tp-acc-h" aria-expanded="false"><span class="cw-t">${h12(c.time)}</span><span class="tp-acc-w"><b>${whoOf(c)}</b>${age ? `<span class="cw-ag">${age}</span>` : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}</span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b" hidden><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
+    return `<li class="tp-acc cw-acc${on ? ' today' : ''}" data-d="${esc(c.date)}"><button type="button" class="tp-acc-h" aria-expanded="false"><span class="cw-t">${h12(c.time)}${past ? ` · ${({ done: 'Dictada ✓', noshow: 'No asistió', cancelled: 'Cancelada', latecancel: 'Cancelada', tlate: 'Cancelada' })[c.status] || 'Por marcar'}` : ''}</span><span class="tp-acc-w"><b>${whoOf(c)}</b>${past ? '' : age ? `<span class="cw-ag">${age}</span>` : ''}${fcIs(c) ? '<span class="tp-fc">CLASE GRATIS</span>' : ''}</span><span class="tp-acc-ch">${chev}</span></button><div class="tp-acc-b" hidden><ul class="tp-list">${classRow(c, { acc: 1 })}</ul></div></li>`;
   }
 
 

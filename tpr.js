@@ -19,7 +19,7 @@
     if (document.getElementById('tpr-strip')) return;
     const d = daysLeft(p.planEnd), g = group(p);
     const el = document.createElement('div'); el.id = 'tpr-strip';
-    el.innerHTML = `<div class="tpr-s1"><span class="tpr-st">${CAP}<span><b>Modo prueba del profe</b> · ${d} ${d === 1 ? 'día' : 'días'}</span></span>
+    el.innerHTML = `<div class="tpr-s1"><span class="tpr-st">${CAP}<span><b>Modo profe</b> · plataforma del estudiante</span></span>
       <div class="tpr-ages">${[['adult', 'Adultos'], ['teens', 'Teens'], ['kids', 'Kids']].map(([k, l]) => `<button type="button" data-tag="${k}" class="${k === g ? 'on' : ''}">${l}</button>`).join('')}</div><button type="button" id="tpr-back">← Mi portal</button></div>`;
     const top = document.querySelector('header.topbar, .topbar, .fx-top');
     if (top && top.parentNode) top.parentNode.insertBefore(el, top.nextSibling); else document.body.prepend(el);
