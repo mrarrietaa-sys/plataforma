@@ -65,7 +65,7 @@ window.MRMOOD = function (c, t) { const r = t ? c / t : 1, pk = (a) => a[Math.fl
   function weakParts(n) { const t = D.topics.find(x => x.n === n - 1); if (!t) return []; return t.parts.filter(p => { const r = S.parts[p.id]; return r && r.done && r.best != null && r.best < PF.PACE_MIN; }); }
   function paceReason(n) {
     const paced = !!(PF.paceOn && PF.paceOn()), trial = PF.isTrial(); // gratuitos: sin fechas, pero también necesitan 80% para abrir el tema 2
-    if ((!paced && !trial) || topicStarted(n)) return null;
+    if (topicStarted(n)) return null; /* v919: sin fechas: cada tema se abre al sacar 80 % en el anterior (para todos los planes) */
     if (paced) { const d = paceDate(n); if (d && d > PF.todayISO()) return 'pace'; }
     if (n > 1 && weakParts(n).length) return 'mastery'; return null; }
   function isUnlocked(topicN) { return !lockReason(topicN); }

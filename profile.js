@@ -94,7 +94,7 @@
   // 📅 RITMO DEL CURSO (plan pago): los temas que le faltan se abren poco a poco durante 4 meses desde su primer plan pago
   const PACE_MONTHS = 4, PACE_MIN = 80;
   const isoD = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  function paceOn() { const p = get(); return !!(p && p.cloud && p.paceStart && !p.demo && p.type !== 'staff' && plan().paid); }
+  function paceOn() { return false; } /* v919: los temas ya no se abren por fechas: solo con 80 % en el tema anterior */
   function paceDate(modN, topicN) {
     if (!paceOn()) return null; const p = get(); const m0 = Math.max(1, +p.paceMod || 1); if (modN < m0) return null;
     let k = topicN - 1, N = 0; for (let n = m0; n < modN; n++) k += mod(n).topics; for (let n = m0; n <= 4; n++) N += mod(n).topics;
