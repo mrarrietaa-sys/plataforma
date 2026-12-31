@@ -12719,3 +12719,5 @@ body .wrap.t2 .t2-cx .t2-rb svg{width:17px;height:17px;flex:none}
 /* v928 · franja de días: hoy + los 6 días de clase en que se puede reservar (7 cuadritos) */
 .cw-ds{grid-template-columns:repeat(7,minmax(0,1fr))!important;max-width:720px}
 @media(max-width:600px){.cw-ds{gap:4px!important}.cw-d{padding:7px 0 7px!important;border-radius:11px}.cw-d>span{font-size:11px!important;letter-spacing:0!important}.cw-d>b{font-size:19px!important}}
+/* v929 · «Mis próximas clases» siempre visible en «Mi plan» */
+.wrap.db section[data-pgk="cls"] .lv-next{display:block!important}
