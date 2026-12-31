@@ -12745,3 +12745,5 @@ html body .cw-acc .tp-acc-b .tp-cls-act>[data-mark],html body .cw-acc .tp-acc-b 
 /* v932: «Tu clase está en curso · y 2 clases más reservadas» no se sale de la tarjeta: baja de línea entre las dos partes */
 html body #pt-nc.nb .nb-s .pt-nc-c{white-space:normal!important}
 html body .pt-nc-c .nc-w{white-space:nowrap;display:inline-block;max-width:100%}
+/* v934: en PC «Entrar a la clase» del mismo tamaño que «Ficha» */
+@media(min-width:601px){html body .cw-acc .tp-acc-b .tp-cls-act>a.btn.k{flex-basis:40%!important;max-width:260px!important}}
