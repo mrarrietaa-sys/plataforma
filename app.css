@@ -12747,3 +12747,7 @@ html body #pt-nc.nb .nb-s .pt-nc-c{white-space:normal!important}
 html body .pt-nc-c .nc-w{white-space:nowrap;display:inline-block;max-width:100%}
 /* v934: en PC «Entrar a la clase» del mismo tamaño que «Ficha» */
 @media(min-width:601px){html body .cw-acc .tp-acc-b .tp-cls-act>a.btn.k{flex-basis:40%!important;max-width:260px!important}}
+/* v935: clase por marcar: «Se dictó | No se dictó | Ficha» en una sola línea, mismo tamaño (PC y celular) */
+html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark])>.btn{flex:1 1 0!important;flex-basis:0!important;max-width:220px!important;min-width:0!important;white-space:nowrap!important;padding-left:8px!important;padding-right:8px!important}
+@media(max-width:600px){html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark]){gap:8px!important;flex-wrap:nowrap!important}html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark])>.btn{font-size:13px!important;padding-left:4px!important;padding-right:4px!important;max-width:none!important}}
+@media(max-width:380px){html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark]){gap:6px!important}html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark])>.btn{font-size:12px!important;padding-left:2px!important;padding-right:2px!important}html body .cw-acc .tp-acc-b .tp-cls-act:has([data-mark])>.btn svg{display:none!important}}
