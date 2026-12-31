@@ -528,7 +528,7 @@
   }
   // 🔑 cambiar el código de acceso desde el perfil
   if (!window.__passWired) { window.__passWired = 1; document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('#pt-pass')) return;
-    const m = M.modal(`<h3>🔑 Cambiar mi código de acceso</h3><p class="muted">Tu código es tu contraseña para entrar. Usa de 4 a 20 letras o números (puedes usar guion).</p>
+    const m = M.modal(`<h3 class="cc-h">🔑 Cambiar mi código de acceso</h3><p class="muted cc-s">Tu código es tu contraseña para entrar. Usa de 4 a 20 letras o números (puedes usar guion).</p>
       <input class="inp" id="cp-old" type="password" placeholder="Tu código actual" autocomplete="off" style="margin-bottom:8px"><input class="inp" id="cp-new" type="password" placeholder="Nuevo código" autocomplete="off" style="margin-bottom:8px"><input class="inp" id="cp-new2" type="password" placeholder="Repite el nuevo código" autocomplete="off">
       <p id="cp-msg" class="center" style="color:#b91c1c;font-weight:700;min-height:20px;margin:8px 0"></p><button class="btn k block lg" id="cp-go">Guardar nuevo código</button>`, { x: true });
     $('#cp-go', m).onclick = async () => { const o = $('#cp-old', m).value.trim().toUpperCase(), n = $('#cp-new', m).value.trim().toUpperCase(), n2 = $('#cp-new2', m).value.trim().toUpperCase(), msg = $('#cp-msg', m);
@@ -1991,7 +1991,7 @@
             <div class="rv2-b rv2-pf"><span class="rv2-av">${ph ? `<img src="${esc(ph)}" alt="">` : ini}</span><div><small class="rv2-k">TU PROFE</small><b>${TN(T)}</b>${STL(T) ? `<span class="rv2-st">${STL(T)}</span>` : ''}</div></div>
             <div class="rv2-2"><div class="rv2-b"><small class="rv2-k">${I('cal')} FECHA</small><b>${esc((s => s[0].toUpperCase() + s.slice(1))(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</b></div><div class="rv2-b"><small class="rv2-k">${I('clock')} HORA</small><b>${fmtT(S.time)} – ${fmtT(e2)}</b><span class="rv2-m">50 min · ${HLB()}</span></div></div>
             <div class="rv2-b rv2-tp"><small class="rv2-k">${I('book')} TEMA · SEGÚN TU PLAN</small><b>${esc(ti.s)}</b><span class="rv2-m">Módulo ${nt.m} · Tema: ${esc(((TOPICS[nt.m] || [])[nt.t - 1] || [''])[0])}</span>${ti.ex ? `<span class="rv2-el">Ejemplo</span><div class="rv2-ex">“${esc(ti.ex)}”</div>` : ''}</div></div>
-            <div class="rv2-ok">✓ Cancelas gratis hasta 12 horas antes</div>${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
+            ${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
             ${NOTE()}<div class="rv2-bt"><button type="button" class="vb-cf-no" id="cf-back">← Cambiar algo</button><button type="button" class="vb-cf-ok" id="cf-ok">Confirmar reserva</button></div></div>`, { x: true });
           cm.classList.add('vb-cf-m', 'rvm'); ntWire(cm); $('#cf-back', cm).onclick = () => cm.remove(); $('#cf-ok', cm).onclick = () => doBook($('#cf-ok', cm), cm); return; }
         const end = (() => { const p = S.time.split(':'); const mm = (+p[0]) * 60 + (+p[1] || 0) + 50; return String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); })();
@@ -2004,7 +2004,7 @@
           <div class="vb-cf-r"><small>FECHA</small><b>${esc((s => s[0].toUpperCase() + s.slice(1))(fmtD(S.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</b></div>
           <div class="vb-cf-r"><small>HORA</small><b>${fmtT(S.time)} – ${fmtT(end)}</b><span>50 minutos · ${HLB()}</span></div>
           <div class="vb-cf-r vb-cf-tp${tpPic ? ' vb-ph' : ''}">${tpPic ? `<div class="vb-tpi" style="background-image:url('${tpPic}')"><span>Módulo ${MS}</span></div>` : TP === 'p' ? '<img class="vb-fly" src="mra-x-hero.webp?v=7" alt="">' : ''}<small>TEMA</small>${tpH}</div>
-          <p class="vb-cf-n">Puedes cancelar gratis hasta 12 horas antes de la clase.</p>${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
+          ${r.credits && r.credits.free ? `<div class="fc-note"><b>Clase gratis</b><span>${(+String(S.time).slice(0, 2) < 11) ? 'La noche anterior (7:00 a 9:00 p. m.)' : '4 horas antes de la clase'} te pediremos confirmarla con un toque. Si no la confirmas a tiempo, se cancela sola.</span></div>` : ''}
           ${NOTE()}<div class="vb-cf-b"><button type="button" class="vb-cf-no" id="cf-back">← Cambiar algo</button><button type="button" class="vb-cf-ok" id="cf-ok">Confirmar reserva</button></div></div>`, { x: true });
         cm.classList.add('vb-cf-m'); ntWire(cm); $('#cf-back', cm).onclick = () => cm.remove(); $('#cf-ok', cm).onclick = () => doBook($('#cf-ok', cm), cm); };
       const doBook = async (ok, cm) => {
