@@ -12704,3 +12704,15 @@ body .wrap.t2 .t2-cx .t2-rb svg{width:17px;height:17px;flex:none}
 .cx-nt textarea{display:block;width:100%;box-sizing:border-box;height:62px;border:1px solid #c9d5ea;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:14px;color:#0D2461;resize:none;text-align:left}
 .cx-nt textarea:focus{outline:none;border-color:#0D2461}
 .cx-nt small{display:block;text-align:right;color:#6b7a99;font-size:11.5px;margin-top:2px}
+/* v926 · Mis clases del profe: hora · estudiante + estado; motivo de cancelación */
+.tp-acc-h .cw-t2{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;line-height:1.3;text-align:center}
+.tp-acc-h .cw-t2>b{font-size:17px;font-weight:700;color:#fff!important}
+.tp-acc-h .cw-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.tp-acc-h .cw-st{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;padding:2px 10px;border-radius:999px;background:#fff;color:#0D2461}
+.tp-acc-h .cw-st.x{background:#E84040;color:#fff}
+.tp-acc-h .cw-st.p{background:#FFE7A8;color:#6b4b00}
+.tp-acc-h .cw-st.n{background:#fde2e2;color:#b42318}
+.cx-box{list-style:none;margin:12px auto;max-width:520px;border:1px solid #f3c7c7;background:#fff6f6;border-radius:12px;padding:10px 14px;text-align:center}
+.cx-box b{display:block;color:#E84040;font-size:15px;margin-bottom:3px}
+.cx-box p{margin:2px 0 0;color:#0D2461;font-size:14.5px;overflow-wrap:anywhere}
+.cx-box .pg{margin-top:6px;font-weight:700}
