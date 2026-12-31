@@ -533,7 +533,7 @@
   let wkSel = '';
   const WKD = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'], WKL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], WKM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   let wkOff = 0; /* v909: 0 = hoy y los 5 días hábiles siguientes; -1, -2… = semanas anteriores (hasta 60 días) */
-  function wkDays() { const out = []; const b = new Date(today() + 'T12:00:00Z'); if (wkOff >= 0) { for (let k = 0; out.length < 6 && k < 14; k++) { const d = new Date(b.getTime() + 86400e3 * k); if (d.getUTCDay() === 0) continue; out.push(d.toISOString().slice(0, 10)); } return out; }
+  function wkDays() { const out = []; const b = new Date(today() + 'T12:00:00Z'); if (wkOff >= 0) { for (let k = 0; out.length < 7 && k < 21; k++) { const d = new Date(b.getTime() + 86400e3 * k), iso = d.toISOString().slice(0, 10); if (k > 0 && (d.getUTCDay() === 0 || (window.MRFEST && MRFEST.isOff(iso)))) continue; out.push(iso); } return out; } /* v928: hoy + los 6 días de clase en que se puede reservar (sin domingos ni festivos) */
     let k = 0, skip = -wkOff * 6; const L = []; while (L.length < skip && k < 120) { k++; const d = new Date(b.getTime() - 86400e3 * k); if (d.getUTCDay() === 0) continue; L.push(d.toISOString().slice(0, 10)); } return L.slice(-6).reverse(); }
   function wkHTML(all) {
     const t0 = today(), days = wkDays(), n = (d) => all.filter((c) => c.date === d && !/cancel|tlate/.test(c.status)).length; /* v927: el número no cuenta las canceladas */
