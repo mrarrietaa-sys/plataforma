@@ -17,18 +17,18 @@
     /* v809 · ya no hay pantalla de ingreso propia: el código FAM-… se escribe en «Ingresar» (el mismo de los estudiantes) y entra directo a su portal */
     let pcq = false; try { const q = new URLSearchParams(location.search); pcq = !!(q.get('pc') && q.get('t')); } catch (e) { }
     if (!pcq && !msg) { let fq = ''; try { fq = new URLSearchParams(location.search).get('f') || ''; } catch (e) { } /* v899 · el enlace «Renovar su plan» trae el código: se abre «Entra a tu Portal familiar» con el código ya escrito */
-      location.replace('index.html?ingresar=1' + (/^FAM-[A-Z0-9-]{2,30}$/i.test(fq) ? '&famin=' + encodeURIComponent(fq.toUpperCase()) : '')); return; }
+      location.replace('index.html?ingresar=1' + (/^[A-Z0-9-]{6,30}$/i.test(fq) ? '&famin=' + encodeURIComponent(fq.toUpperCase()) : '')); return; }
     if (!pcq) { app.innerHTML = `<section class="card fm-login fm-lmin"><div><p class="fm-err">${esc(msg)}</p><button class="btn k lg" id="fm-rt">Intentar de nuevo</button></div></section>`; $('#fm-rt').onclick = () => location.reload(); return; }
     app.innerHTML = `<section class="card fm-login fm-lmin"><div><a class="btn k lg" href="index.html?ingresar=1">Ingresar →</a></div></section><input id="fc" hidden><button id="go" hidden></button><p id="er" hidden></p>`;
      // v668: el enlace del correo trae el código de familia
-    const go = async () => { const v = $('#fc').value.trim().toUpperCase(); if (!/^FAM-/.test(v)) return ($('#er').textContent = 'El código de familia empieza por FAM-.'); $('#go').disabled = true;
+    const go = async () => { const v = $('#fc').value.trim().toUpperCase(); if (v.length < 6) return ($('#er').textContent = 'Escribe tu código de familia.'); $('#go').disabled = true;
       const r = await MRAC.call('famData', { fcode: v }).catch(() => null); $('#go').disabled = false;
       if (!r || !r.ok) return ($('#er').textContent = r && r.err === 'notfound' ? 'No encontramos ese código. Revísalo e inténtalo de nuevo.' : 'No hay conexión. Inténtalo de nuevo.');
       LS.set('mra_fam', v); LS.set('mra_last_role', JSON.stringify({ role: 'family' })); try { sessionStorage.setItem('mra_fam_hi', '1'); } catch (e) { } render(r); try { const m = sessionStorage.getItem('mra_pc_msg'); if (m) { sessionStorage.removeItem('mra_pc_msg'); app.insertAdjacentHTML('afterbegin', m); } } catch (e) { } };
     $('#go').onclick = go; $('#fc').onkeydown = (e) => { if (e.key === 'Enter') go(); };
     try { const q = new URLSearchParams(location.search), pc = q.get('pc'), t = q.get('t'); if (pc && t && !window.__pcDone) { window.__pcDone = 1; history.replaceState(null, '', location.pathname); // v674: el papá confirma la cuenta de su hijo(a) y entra a su portal
       MRAC.call('parentConfirm', { code: pc, t }).then((r) => { const ok = r && r.ok; const fam = (r && r.fam) || q.get('f') || '';
-        const box = document.createElement('div'); box.className = 'fm-pcok' + (ok ? '' : ' bad'); box.innerHTML = ok ? `${I('check')}<div><b>¡Gracias${r.guardian ? ', ' + esc(r.guardian) : ''}!</b><span>Confirmaste la cuenta de ${esc(r.first || 'tu estudiante')}. Toca «Ingresar» y escribe tu código de familia (FAM-…) para entrar a tu portal.</span></div>` : `${I('alert')}<div><b>No pudimos confirmar</b><span>El enlace no es válido o ya venció. Escríbenos por WhatsApp al 301 781 0841.</span></div>`;
+        const box = document.createElement('div'); box.className = 'fm-pcok' + (ok ? '' : ' bad'); box.innerHTML = ok ? `${I('check')}<div><b>¡Gracias${r.guardian ? ', ' + esc(r.guardian) : ''}!</b><span>Confirmaste la cuenta de ${esc(r.first || 'tu familiar')}. Toca «Ingresar» y escribe tu código de familia para entrar a tu portal.</span></div>` : `${I('alert')}<div><b>No pudimos confirmar</b><span>El enlace no es válido o ya venció. Escríbenos por WhatsApp al 301 781 0841.</span></div>`;
         try { sessionStorage.setItem('mra_pc_msg', box.outerHTML); } catch (e) { }
         try { sessionStorage.removeItem('mra_pc_msg'); } catch (e) { } if ($('#fc')) $('#fc').value = ''; const lg = app.querySelector('.fm-login'); (lg || app).insertAdjacentElement(lg ? 'beforebegin' : 'afterbegin', box); if (ok && $('#fc')) $('#fc').focus(); }).catch(() => { }); } } catch (e) { } // v674: confirma y pide su código de familia (no entra solo)
   }
@@ -60,22 +60,24 @@
     const first = String(f.guardian || '').split(' ')[0] || 'familia';
     const ini = String(f.guardian || 'F').split(' ').filter(Boolean).slice(0, 2).map(x => x.charAt(0)).join('').toUpperCase();
     app.innerHTML = `<div class="fm-grid"><aside class="fm-side">
-        <div class="card fm-pc"><span class="fm-pav">${esc(ini)}</span><h2>${esc(f.guardian || 'Mi familia')}</h2><p>Acudiente · ${kids.length} ${kids.length === 1 ? 'estudiante' : 'estudiantes'}</p>
-          <div class="fm-code"><div><small>Tu código de familia</small><b>${esc(f.fcode)}</b></div><button class="fm-cp" id="cp">${I('copy')} Copiar</button></div></div>
-        <div class="fm-al"><div class="fm-alr"><span class="fm-ali">${I('mail')}</span><span><b>Alerta de 7 días</b><br>Si un estudiante pasa una semana sin clases o sin practicar.</span><button class="fm-sw${f.alerts ? ' on' : ''}" id="sw" role="switch" aria-checked="${!!f.alerts}" aria-label="Alerta de 7 días"></button></div>
-          <div class="fm-alr"><span class="fm-ali b">${I('calendar')}</span><span><b>Reporte de los lunes</b><br>El resumen de la semana de tus estudiantes.</span><button class="fm-sw${f.reports ? ' on' : ''}" id="sw2" role="switch" aria-checked="${!!f.reports}" aria-label="Reporte de los lunes"></button></div>
+        <div class="card fm-pc"><span class="fm-pav">${esc(ini)}</span><h2>${esc(f.guardian || 'Mi familia')}</h2><p>Acudiente · ${kids.length} ${kids.length === 1 ? 'familiar' : 'familiares'}</p>
+          <div class="fm-code"><div><small>Tu código de familia</small><b>${esc(f.fcode)}</b></div><span class="fm-cpr"><button class="fm-cp" id="cp">${I('copy')} Copiar</button><button class="fm-cp" id="cc">${I('pen')} Cambiar</button></span></div></div>
+        <div class="fm-al"><div class="fm-alr"><span class="fm-ali">${I('mail')}</span><span><b>Alerta de 7 días</b><br>Si un familiar pasa una semana sin clases o sin practicar.</span><button class="fm-sw${f.alerts ? ' on' : ''}" id="sw" role="switch" aria-checked="${!!f.alerts}" aria-label="Alerta de 7 días"></button></div>
+          <div class="fm-alr"><span class="fm-ali b">${I('calendar')}</span><span><b>Reporte de los lunes</b><br>El resumen de la semana de tus familiares.</span><button class="fm-sw${f.reports ? ' on' : ''}" id="sw2" role="switch" aria-checked="${!!f.reports}" aria-label="Reporte de los lunes"></button></div>
           <button class="btn k block fm-payb" id="payb">${I('card')} Planes y pagos</button></div>
         <p class="fm-help"><button class="fm-tourb" id="tourb">Ver recorrido</button> · ¿Dudas? WhatsApp <a href="https://wa.me/573017810841" target="_blank" rel="noopener">301 781 0841</a></p></aside>
       <div class="fm-main"><section class="fm-hero"><span class="fm-hb1"></span><span class="fm-hb2"></span><span class="fm-hdots"></span>
-          <div class="fm-htx"><h1>¡Hola, ${esc(first)}!</h1><p>Aquí ves a tus estudiantes y cómo van con su inglés: sus clases, su práctica y su nivel.</p>
-            <div class="fm-hst"><span><i>${I('users')}</i><b>${kids.length}</b><small>${kids.length === 1 ? 'Estudiante' : 'Estudiantes'}</small></span><span><i>${I('calendar')}</i><b>${kids.filter(k => k.next).length}</b><small>Con clase reservada</small></span><span><i>${I('mail')}</i><b>${f.alerts ? 'Activa' : 'Apagada'}</b><small>Alerta de 7 días</small></span></div></div>
+          <div class="fm-htx"><h1>¡Hola, ${esc(first)}!</h1><p>Aquí ves a tus familiares y cómo van con su inglés: sus clases, su práctica y su nivel.</p>
+            <div class="fm-hst"><span><i>${I('users')}</i><b>${kids.length}</b><small>${kids.length === 1 ? 'Familiar' : 'Familiares'}</small></span><span><i>${I('calendar')}</i><b>${kids.filter(k => k.next).length}</b><small>Con clase reservada</small></span><span><i>${I('mail')}</i><b>${f.alerts ? 'Activa' : 'Apagada'}</b><small>Alerta de 7 días</small></span></div></div>
           <div class="fm-hart"><span class="fm-road"></span><img src="mra-x-bike-blue.webp" alt="Mr. Arrieta"></div></section>
-        <div class="fm-st"><h2>Mis estudiantes</h2><small>${kids.length} ${kids.length === 1 ? 'estudiante' : 'estudiantes'}${kids.length > 1 ? '<span class="fm-sw2"> · desliza →</span>' : ''}</small></div>
-        <div class="fm-kids">${kids.length ? kids.map(kidCard).join('') : '<p class="muted center">Aún no hay estudiantes en tu familia.</p>'}<button class="fm-add" id="add">${I('plus')} Agregar estudiante<small>Elige su plan</small></button></div></div></div>`;
+        <div class="fm-st"><h2>Mis familiares</h2><small>${kids.length} ${kids.length === 1 ? 'familiar' : 'familiares'}${kids.length > 1 ? '<span class="fm-sw2"> · desliza →</span>' : ''}</small></div>
+        <div class="fm-kids">${kids.length ? kids.map(kidCard).join('') : '<p class="muted center">Aún no hay familiares en tu portal.</p>'}<button class="fm-add" id="add">${I('plus')} Agregar familiar<small>Elige su plan</small></button></div>${(r.off || []).length ? `<div class="fm-offl"><small>Quitaste de tu portal:</small>${r.off.map(o => `<span class="fm-offi"><b>${esc(o.first)} ${esc(o.last)}</b><button type="button" data-show="${esc(o.code)}">${I('plus')} Volver a agregar</button></span>`).join('')}</div>` : ''}</div></div>`;
     bikeIn(); $('#tourb').onclick = () => tour();
     let hi = ''; try { hi = sessionStorage.getItem('mra_fam_hi'); sessionStorage.removeItem('mra_fam_hi'); } catch (e) { }
     if (hi) welcome(first, String(f.guardian || '').trim().split(/\s+/)[0]);
     else if (!LS.get('mra_fam_tour')) setTimeout(tour, 700);
+    $('#cc').onclick = () => chCode(r); // v921: el acudiente cambia su código
+    app.querySelectorAll('[data-show]').forEach(b => b.onclick = async () => { b.disabled = true; const x = await MRAC.call('famShow', { fcode: f.fcode, code: b.dataset.show }).catch(() => null); if (x && x.ok) return start(); b.disabled = false; toastF('No se pudo. Inténtalo de nuevo.'); });
     $('#cp').onclick = () => { try { navigator.clipboard.writeText(f.fcode); $('#cp').innerHTML = I('check') + ' Copiado'; } catch (e) { } };
     app.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => detail(r, +b.dataset.tg));
     app.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => { /* 🗺️ v844: el papá ve o arma el plan de clases de su hijo */ const k = (r.kids || [])[+b.dataset.plan]; if (!k || !window.MRPLAN) return; b.disabled = true; const o = await MRAC.call('vipOptions', { code: k.code }).catch(() => null); b.disabled = false; if (!o || !o.ok) return;
@@ -100,11 +102,11 @@
   function detail(r, i) {
     const k = r.kids[i], d = k.detail || {}, w = d.week || {}, g = AG[k.ag] || AG.adult, prem = /^premium/.test(k.plan);
     document.body.classList.remove('fm-k', 'fm-t', 'fm-mx'); if (g[0] === 'k' || g[0] === 't') document.body.classList.add('fm-' + g[0]); // 🎨 v616: al abrir un hijo, el panel toma el color de su edad
-    app.innerHTML = `<div class="fm-det"><aside class="fm-dside"><button class="fm-dback" id="back">${I('chev')} Mis hijos</button>
+    app.innerHTML = `<div class="fm-det"><aside class="fm-dside"><button class="fm-dback" id="back">${I('chev')} Familiares</button>
         <div class="card fm-who"><span class="fm-dav ${g[0]}">${esc((k.first || '?').charAt(0))}</span><h2>${esc(k.first)} ${esc(k.lastName || '')}</h2><p>${esc(k.planName)}${k.module ? ' · ' + LVN[k.module] : ''}</p><i class="fm-tag ${g[0]}">${g[1]}${k.age != null ? ' · ' + k.age + ' AÑOS' : ''}</i>
           <div class="fm-ring" style="--p:${d.pct || 0}"><div><b>${d.pct || 0}%</b><small>${k.module ? 'Módulo ' + k.module : 'Su módulo'}</small></div></div>
           <div class="fm-kv"><div><span>Objetivo</span><b>${esc(GOALN[d.goal] || 'Aún no lo elige')}</b></div><div><span>Código</span><b>${esc(k.code)}</b></div><div><span>${k.expired ? 'Plan venció el' : k.planEnd ? 'Plan activo hasta' : 'Plan'}</span><b>${k.planEnd ? fD(k.planEnd) : esc(k.planName)}</b></div></div>
-          <button class="btn w block" data-in="${esc(k.code)}"><span class="fm-inb"><b>Ver el perfil de ${esc(k.first)}</b><small>(modo lectura)</small></span></button></div></aside>
+          <button class="btn w block" data-in="${esc(k.code)}"><span class="fm-inb"><b>Ver el perfil de ${esc(k.first)}</b><small>(modo lectura)</small></span></button><button type="button" class="fm-rm" id="rm">Quitar de mi portal</button></div></aside>
       <div class="fm-dmain"><div class="fm-wk"><div><small>Lecciones esta semana</small><b>${w.classes || 0}</b></div><div><small>Días que practicó</small><b>${w.days || 0}</b></div><div><small>Medallas</small><b>${d.tp || 0}</b></div>${`<div><small>${prem ? 'Clases con profe del mes' : 'Su nivel'}</small><b>${prem ? (k.credits ? k.credits.used + ' de ' + k.credits.total : '—') : (k.module ? LVN[k.module].split(' ')[0] : '—')}</b></div>`}</div>
         <div class="fm-d2"><div class="card fm-path"><div class="fm-dh"><h3>Su camino</h3><small>${d.done || 0} de ${d.total || '—'} lecciones</small></div>
             <div class="fm-pbar"><i style="width:${Math.max(3, d.pct || 0)}%"></i></div>
@@ -113,6 +115,7 @@
           <div class="fm-dcol"><div class="card"><div class="fm-dh"><h3>Próximas clases con profe</h3></div>${(d.upcoming || []).length ? d.upcoming.map(c => { const dt = new Date(c.date + 'T12:00:00'); return `<div class="fm-cl"><span class="fm-dt">${MES[dt.getMonth()]}<b>${dt.getDate()}</b></span><span><b>${esc(c.teacher || 'Profe')}</b><small>${esc(c.dow)} · ${esc(c.time)}</small></span><i>Reservada</i></div>`; }).join('') : `<p class="fm-empty">${prem ? 'No tiene clases reservadas.' : 'Su plan no incluye clases con profe.'}</p>`}</div>
             <div class="card"><div class="fm-dh"><h3>Último comentario del profe</h3></div>${d.comment ? `<div class="fm-note"><b>${esc(d.comment.teacher || 'Su profe')} · ${esc(d.comment.nice)}:</b> ${esc(d.comment.text)}</div>` : '<p class="fm-empty">Aparecerá aquí después de su próxima clase con profe.</p>'}</div></div></div></div></div>`;
     window.scrollTo(0, 0); $('#back').onclick = () => render(r);
+    $('#rm').onclick = () => { const nm = esc(k.first || 'Tu familiar'); okBox(`<h3>¿Quitar a ${nm} de tu portal?</h3><p>${nm} saldrá de tu portal. <b>Su cuenta, su progreso y sus clases no se pierden:</b> sigue entrando con su código <b>${esc(k.code)}</b>.</p><p>Puedes volver a agregar a ${nm} cuando quieras desde tu portal.</p>`, 'Sí, quitar', async (b) => { const x = await MRAC.call('famHide', { fcode: r.family.fcode, code: k.code }).catch(() => null); if (x && x.ok) { toastF((k.first || 'Tu familiar') + ' salió de tu portal. Puedes volver a agregar a ' + (k.first || 'tu familiar') + ' cuando quieras.'); start(); return true; } toastF('No se pudo. Inténtalo de nuevo.'); return false; }); };
     app.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { try { sessionStorage.setItem('mra_autocode', b.dataset.in); sessionStorage.setItem('mra_from_fam', '1'); sessionStorage.setItem('mra_obs', '1'); } catch (e) { } location.href = 'index.html'; });
   }
   /* v808 · «Agregar otro hijo(a)» sin salir del portal: planes → datos del hijo(a) → resumen y pago → vuelve aquí con su tarjeta */
@@ -128,10 +131,10 @@
     const dots = () => `<div class="fa-steps">${['Plan', 'Sus datos', 'Pago'].map((t, i) => `<span class="${S.step === i + 1 ? 'on' : S.step > i + 1 ? 'ok' : ''}"><i>${S.step > i + 1 ? I('check') : i + 1}</i>${t}</span>`).join('<em></em>')}</div>`;
     const card = (k, ic, t, pr, per, b, tag) => `<button type="button" class="fa-pl${S.plan === k ? ' s' : ''}" data-p="${k}">${tag ? `<span class="fa-tg">${tag}</span>` : ''}<span class="fa-ic">${I(ic)}</span><b>${t}</b><strong>${pr}</strong><small>${per}</small><ul>${b.map(x => `<li>${I('check')}${x}</li>`).join('')}</ul></button>`;
     const draw = () => { let body = '';
-      if (S.step === 1) { const PLS = window.MRPLANS; body = `<h3>Agrega un estudiante</h3><p class="muted fa-sub">Elige su plan. Mes a mes, sin permanencia.</p>
+      if (S.step === 1) { const PLS = window.MRPLANS; body = `<h3>Agrega un familiar</h3><p class="muted fa-sub">Elige su plan. Mes a mes, sin permanencia.</p>
         ${PLS ? `<div class="in-plans lp-pg pl-in n2 fa-pls" role="radiogroup" aria-label="Plan"><button type="button" class="in-plan ${PLS.lpCls('membership')}${S.plan === 'membership' ? ' on' : ''}" data-fp="membership">${PLS.lpCard('membership', { pick: S.plan === 'membership' ? '✓ Seleccionado' : 'Elegir este plan' })}</button>${PLS.pbCard({ mode: 'pick', kid: true, cls: 'in-plan in-pb' + (/^premium/.test(S.plan) ? ' on' : ''), n0: S.n })}</div>` : ''}
         <button class="btn k block lg fa-go" id="fa-n" ${S.plan ? '' : 'disabled'}>Continuar →</button>`; }
-      else if (S.step === 2) body = `<h3>Datos del estudiante</h3><p class="muted fa-sub">Tus datos ya los tenemos: no tienes que escribirlos.</p>
+      else if (S.step === 2) body = `<h3>Datos del familiar</h3><p class="muted fa-sub">Tus datos ya los tenemos: no tienes que escribirlos.</p>
         <div class="fa-par">${I('users')}<span><b>${esc(f.guardian || 'Acudiente')}</b><small>Acudiente · ${esc(f.email || '')}</small></span></div>
         <div class="fa-f"><label>Nombre<input class="inp" id="fa-1" value="${esc(S.first)}" placeholder="Ej.: Sofía" autocomplete="off"></label><label>Apellidos<input class="inp" id="fa-2" value="${esc(S.last)}" placeholder="Ej.: Arrieta" autocomplete="off"></label><label class="w">Fecha de nacimiento<input class="inp" id="fa-3" type="date" value="${esc(S.birth)}"></label></div>
         <p class="fa-rl">¿Qué es de ti?</p><div class="fa-rels">${RELS.map(r => `<button type="button" class="fa-rel${S.rel === r[0] ? ' s' : ''}" data-rel="${r[0]}">${r[1]}</button>`).join('')}</div>
@@ -157,11 +160,11 @@
       m.querySelectorAll('[data-rel]').forEach(b => b.onclick = () => { sv(); S.rel = b.dataset.rel; draw(); }); const au = m.querySelector('#fa-au'); if (au) au.onchange = () => { sv(); S.auth = au.checked; };
       const bk = m.querySelector('#fa-b'); if (bk) bk.onclick = () => { sv(); S.step--; draw(); };
       m.querySelector('#fa-n').onclick = async () => { sv();
-        if (S.step === 2) { const a = age(); if (!S.first || !S.last || a == null) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Escribe su nombre, apellidos y fecha de nacimiento.</b>'; if (a < 9 || a > 17) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Este portal es para estudiantes de 9 a 17 años.</b>'; if (!S.rel) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Elige qué es de ti.</b>'; if (!S.auth) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Marca la casilla de autorización para continuar.</b>'; }
+        if (S.step === 2) { const a = age(); if (!S.first || !S.last || a == null) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Escribe su nombre, apellidos y fecha de nacimiento.</b>'; if (a < 9 || a > 17) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Este portal es para familiares de 9 a 17 años.</b>'; if (!S.rel) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Elige qué es de ti.</b>'; if (!S.auth) return m.querySelector('#fa-ag').innerHTML = '<b class="fa-bad">Marca la casilla de autorización para continuar.</b>'; }
         if (S.step < 3) { S.step++; return draw(); }
         const b = m.querySelector('#fa-n'), er = m.querySelector('#fa-er'); b.disabled = true; b.textContent = 'Procesando…';
         const x = await MRAC.call('famAddKid', { fcode: f.fcode, first: S.first, last: S.last, birth: S.birth, rel: S.rel, auth: S.auth ? 1 : 0, plan: S.plan === 'premium' ? pk(S.n) : S.plan }).catch(() => null);
-        if (!x || !x.ok) { b.disabled = false; b.textContent = S.plan === 'free' ? 'Activar acceso gratuito' : 'Pagar con Mercado Pago →'; return (er.textContent = x && x.err === 'max' ? 'No se pudo agregar.' : x && x.err === 'age' ? 'Este portal es para estudiantes de 9 a 17 años.' : x && (x.err === 'mp_off' || x.err === 'mp_error') ? 'El pago en línea no está disponible en este momento. Escríbenos por WhatsApp al 301 781 0841.' : 'No se pudo procesar. Inténtalo de nuevo o escríbenos por WhatsApp al 301 781 0841.'); }
+        if (!x || !x.ok) { b.disabled = false; b.textContent = S.plan === 'free' ? 'Activar acceso gratuito' : 'Pagar con Mercado Pago →'; return (er.textContent = x && x.err === 'max' ? 'No se pudo agregar.' : x && x.err === 'age' ? 'Este portal es para familiares de 9 a 17 años.' : x && (x.err === 'mp_off' || x.err === 'mp_error') ? 'El pago en línea no está disponible en este momento. Escríbenos por WhatsApp al 301 781 0841.' : 'No se pudo procesar. Inténtalo de nuevo o escríbenos por WhatsApp al 301 781 0841.'); }
         if (x.url) { location.href = x.url; return; } m.remove(); start(); toastF('¡Listo! ' + S.first + ' ya está en tu familia.'); };
       requestAnimationFrame(fit); setTimeout(fit, 250);
     };
@@ -194,7 +197,7 @@
     const m = document.createElement('div'); m.className = 'modal fm-pay'; document.body.appendChild(m);
     const draw = () => { const sel = st.filter(x => x.on && (x.plan !== 'extra' || x.extra > 0) && !calc(x).block), tot = sel.reduce((t, x) => t + calc(x).tot, 0);
       const sc = (m.querySelector('.fm-pay2') || {}).scrollTop || 0; if (m.firstChild) m.classList.add('drawn');
-      m.innerHTML = `<div class="card fm-pay2"><button class="fm-px" aria-label="Cerrar">×</button><h3>Planes y pagos</h3><p class="muted fm-psub">Elige a cuál de tus estudiantes le quieres pagar.</p>
+      m.innerHTML = `<div class="card fm-pay2"><button class="fm-px" aria-label="Cerrar">×</button><h3>Planes y pagos</h3><p class="muted fm-psub">Elige a cuál de tus familiares le quieres pagar.</p>
         <div class="fm-pl">${st.map((x, i) => { const k = x.k, g = AG[k.ag] || AG.adult, isP = /^premium/.test(x.plan), n = isP ? pn(x.plan) : 8;
           const now = k.planEnd ? (k.grace ? `<em class="w">Días de gracia · venció el ${fD(k.planEnd)}</em>` : k.expired ? `<em class="w">Venció el ${fD(k.planEnd)}</em>` : `${esc(k.planName)} · hasta el ${fD(k.planEnd)}${k.credits ? ' · ' + (k.credits.total - k.credits.used) + ' clases por reservar' : ''}`) : esc(k.planName || 'Acceso gratuito');
           const op = (v, t, sm, pr, s) => `<button type="button" class="fm-op${s ? ' s' : ''}" data-o="${i}" data-v="${v}"><span class="fm-r"></span><span class="fm-ot"><b>${t}</b><small>${sm}</small></span><span class="fm-opr">${pr}</span></button>`;
@@ -214,7 +217,7 @@
               + (x.plan === 'extra' ? `<div class="fm-cnt"><button type="button" data-x="${i}" data-d="-1" aria-label="Quitar una clase" ${x.extra <= 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><span><b>${x.extra}</b><small>${x.extra === 1 ? 'clase extra' : 'clases extra'}</small></span><button type="button" data-x="${i}" data-d="1" aria-label="Agregar una clase" ${x.extra >= 10 ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>` : '')
               + `<div class="fm-exp"><p>${c.note}</p>${c.block ? '' : `${c.L.map(l => `<div class="fm-el${l[2] ? ' ' + l[2] : ''}"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}<div class="fm-el t"><span>Pagas por ${esc(k.first)} ${esc(k.lastName || '')}</span><b>${money(c.tot)}</b></div>`}</div>`; }
           return `<div class="fm-pr2${x.on ? ' on' : ''}"><label class="fm-ph"><input type="checkbox" data-i="${i}" ${x.on ? 'checked' : ''}><span class="fm-ck">${I('check')}</span><span class="fm-pn"><b>${esc(k.first)} ${esc(k.lastName || '')} <i class="fm-tag ${g[0]}">${g[1]}${k.age != null ? ' · ' + k.age + ' AÑOS' : ''}</i></b><small><span class="fm-pa">Plan actual</span> ${now}</small>${x.on ? '' : '<em class="fm-tap">Toca aquí para elegir qué pagarle</em>'}</span></label>${body}</div>`; }).join('')}</div>
-        <div class="fm-tot"><span><small>${sel.length ? sel.map(x => esc(x.k.first) + ' ' + esc(x.k.lastName || '')).join(' + ') : 'Marca a uno de tus estudiantes'}</small><b>Total: ${money(tot)}</b></span><button class="btn" id="go" ${sel.length ? '' : 'disabled'}>Pagar ahora →</button></div><p class="fm-err" id="er"></p></div>`;
+        <div class="fm-tot"><span><small>${sel.length ? sel.map(x => esc(x.k.first) + ' ' + esc(x.k.lastName || '')).join(' + ') : 'Marca a uno de tus familiares'}</small><b>Total: ${money(tot)}</b></span><button class="btn" id="go" ${sel.length ? '' : 'disabled'}>Pagar ahora →</button></div><p class="fm-err" id="er"></p></div>`;
       m.querySelector('.fm-pay2').scrollTop = sc; m.querySelector('.fm-px').onclick = () => m.remove(); m.onclick = (e) => { if (e.target === m) m.remove(); };
       m.querySelectorAll('[data-i]').forEach(c => c.onchange = () => { const x = st[+c.dataset.i]; x.on = c.checked; if (x.on && x.plan === 'extra' && !x.extra) x.extra = 1; draw(); });
       m.querySelectorAll('[data-o]').forEach(b => b.onclick = (e) => { e.preventDefault(); const x = st[+b.dataset.o]; x.plan = b.dataset.v; x.extra = x.plan === 'extra' ? Math.max(1, x.extra || 1) : 0; draw(); });
@@ -251,10 +254,10 @@
   function welcome(first, voiceName) { confetti(2600); voice(voiceName || first); if (!LS.get('mra_fam_tour')) setTimeout(tour, 2800); }
   function tour() {
     const S = [
-      ['.fm-hero', 'Bienvenido a tu portal familiar', 'Aquí ves de un vistazo cuántos estudiantes tienes en la escuela, cuántos tienen clase reservada y si tu alerta está activa.'],
-      ['.fm-code', 'Tu código de familia', 'Con este código entras siempre a este portal. Escríbelo en «Ingresar», en el mismo lugar donde entran los estudiantes.'],
-      ['.fm-kid', 'Cada uno de tus estudiantes', 'Ves su grupo (Kids o Teens), su plan, su próxima clase o su última práctica y su nivel. Toca la flecha para ver su código y entrar como él.'],
-      ['.fm-al', 'Alerta de 7 días', 'Si un estudiante pasa una semana sin reservar clase o sin practicar, te escribimos al correo. Puedes apagarla aquí cuando quieras.']].filter(x => document.querySelector(x[0]));
+      ['.fm-hero', 'Bienvenido a tu portal familiar', 'Aquí ves de un vistazo cuántos familiares tienes en la escuela, cuántos tienen clase reservada y si tu alerta está activa.'],
+      ['.fm-code', 'Tu código de familia', 'Con este código entras siempre a este portal. Escríbelo en «Ingresar», en el mismo lugar donde entran tus familiares.'],
+      ['.fm-kid', 'Cada uno de tus familiares', 'Ves su grupo (Kids o Teens), su plan, su próxima clase o su última práctica y su nivel. Toca la flecha para ver su código y entrar como él.'],
+      ['.fm-al', 'Alerta de 7 días', 'Si un familiar pasa una semana sin reservar clase o sin practicar, te escribimos al correo. Puedes apagarla aquí cuando quieras.']].filter(x => document.querySelector(x[0]));
     let i = 0; document.body.classList.add('fm-touring'); const ov = document.createElement('div'); ov.className = 'fm-tour'; document.body.appendChild(ov);
     const end = () => { ov.remove(); document.body.classList.remove('fm-touring'); document.querySelectorAll('.fm-spot').forEach(e => e.classList.remove('fm-spot')); LS.set('mra_fam_tour', '1'); };
     const show = () => { document.querySelectorAll('.fm-spot').forEach(e => e.classList.remove('fm-spot')); const [sel, t, d] = S[i]; const el = document.querySelector(sel); el.classList.add('fm-spot'); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -262,6 +265,18 @@
       ov.querySelector('[data-x]').onclick = end; ov.querySelector('[data-n]').onclick = () => { i++; if (i >= S.length) end(); else show(); }; };
     if (S.length) show(); else end();
   }
+
+  /* v921 · ventana corta de confirmar (quitar familiar / cambiar código) */
+  function okBox(html, yes, fn, init) { const m = document.createElement('div'); m.className = 'modal fm-okm'; m.innerHTML = `<div class="card fm-okc"><button class="fm-px" aria-label="Cerrar">×</button>${html}<div class="fm-okb"><button class="btn w" data-no>Cancelar</button><button class="btn k" data-yes>${yes}</button></div></div>`; document.body.appendChild(m);
+    const close = () => m.remove(); m.querySelector('.fm-px').onclick = close; m.querySelector('[data-no]').onclick = close; m.onclick = (e) => { if (e.target === m) close(); };
+    const b = m.querySelector('[data-yes]'); b.onclick = async () => { b.disabled = true; const ok = await fn(b, m); if (ok) close(); else b.disabled = false; }; if (init) init(m); }
+  function chCode(r) { const f = r.family; okBox(`<h3>Cambiar tu código de familia</h3><p>Escribe el código que quieras. Mínimo 6 letras o números, sin espacios.</p><input class="fm-cin" id="cin" maxlength="20" autocomplete="off" autocapitalize="characters" value="${esc(f.fcode)}"><p class="fm-cer" id="cer"></p><p class="fm-cnt">Te enviamos un correo con tu código nuevo. El anterior deja de funcionar.</p>`, 'Guardar', async (b, m) => {
+      const v = m.querySelector('#cin').value.trim().toUpperCase().replace(/\s+/g, ''), er = m.querySelector('#cer'); er.textContent = '';
+      if (!/^[A-Z0-9-]{6,20}$/.test(v)) { er.textContent = 'Usa mínimo 6 letras o números (sin espacios ni tildes).'; return false; }
+      const x = await MRAC.call('famCode', { fcode: f.fcode, code: v }).catch(() => null);
+      if (x && x.ok) { LS.set('mra_fam', x.fcode); toastF('Listo. Tu nuevo código es ' + x.fcode + '.'); start(); return true; }
+      er.textContent = x && x.err === 'taken' ? 'Ese código ya existe. Prueba con otro.' : x && x.err === 'format' ? 'Usa mínimo 6 letras o números.' : 'No hay conexión. Inténtalo de nuevo.'; return false; },
+    (m) => { const i = m.querySelector('#cin'); i.oninput = () => { const p = i.selectionStart; i.value = i.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); try { i.setSelectionRange(p, p); } catch (e) { } }; setTimeout(() => { i.focus(); i.select(); }, 50); }); }
 
   async function start() {
     const fc = LS.get('mra_fam'); if (!fc) return login();

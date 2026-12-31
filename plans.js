@@ -57,11 +57,13 @@
     return `<div class="${lpCls(k)}${cur ? ' cur' : ''}">${lpBody(k, btn)}</div>`;
   }
   const lpCls = (k) => `lp-pl c-${CC[k]}${V2()[k].hot ? ' hot' : ''}`;
+  /* v921: con código de amigo (no HABLA-…) la Plataforma también trae 1 clase de regalo */
+  function refGift() { try { const r = String(new URLSearchParams(location.search).get('ref') || localStorage.getItem('mra_ref') || '').trim().toUpperCase(); return !!r && !/^HABLA-/.test(r); } catch (e) { return false; } }
   function lpBody(k, btn) {
-    const d = V2()[k], pr = k === 'free' ? { price: US ? 'US$0' : '$0', per: '· 3 días' } : PL[k], note = /^premium/.test(k) ? 'Clases no acumulables: úsalas en tu periodo mensual.' : d.note;
+    const d = V2()[k], pr = k === 'free' ? { price: US ? 'US$0' : '$0', per: '· 3 días' } : PL[k], gift = k === 'membership' && refGift(), note = /^premium/.test(k) ? 'Clases no acumulables: úsalas en tu periodo mensual.' : gift ? 'Incluye 1 clase de regalo con profe en tu primer mes.' : d.note;
     return `${d.rib ? `<span class="lp-tag">${d.rib}</span>` : ''}
       <div class="lp-plh"><span class="ic">${ico(k)}</span><b>${NM[k]}</b></div><div class="lp-pr"><strong>${esc(pr.price)}</strong><small>${esc(pr.per)}</small></div>${per(k) ? `<span class="lp-ppc">Solo ${fmt(per(k))} por clase</span>` : '<span class="lp-ppc gh">' + CUR + '</span>'}
-      <p class="lp-hook">${d.out}</p><ul>${d.li.map(l => `<li>${CK()}<span>${esc(l)}</span></li>`).join('')}</ul><small class="lp-pn">${note}</small>${btn}`;
+      <p class="lp-hook">${d.out}</p><ul>${d.li.map(l => `<li>${CK()}<span>${esc(l)}</span></li>`).join('')}</ul><small class="lp-pn${gift ? ' gift' : ''}">${note}</small>${btn}`;
   }
   /* 🛍️ tarjetas de planes v2 (página de entrada, inscripción y perfil): resultado, precio por clase, condiciones aparte */
   const NM = { free: 'Acceso gratuito', membership: 'Plataforma', premium: 'Premium', premium8: 'Premium', premium12: 'Premium' };
