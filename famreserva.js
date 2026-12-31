@@ -279,8 +279,8 @@
   function rules() {
     const mm = M.modal(`<h3>Antes de reservar la clase de ${esc(FK.name)}</h3><ul class="lv-rules">
         <li><span>📅</span><div><b>¿Cuándo se puede reservar?</b> Desde <b>mañana</b> y durante los <b>próximos 6 días de clase</b> (sin domingos ni festivos). Para hoy no se puede reservar.</div></li>
-        <li><span>✅</span><div><b>¿Se puede cancelar?</b> Sí, gratis hasta <b>12 horas antes</b> de la clase. La clase vuelve al saldo de ${esc(FK.name)}.</div></li>
-        <li><span>⚠️</span><div><b>Si se cancela con menos de 12 horas o ${esc(FK.name)} no se conecta,</b> la clase se descuenta de su plan.</div></li>
+        <li><span>✅</span><div><b>¿Se puede cancelar?</b> Sí, gratis hasta <b>12 horas antes</b> de la clase. La clase vuelve a su saldo.</div></li>
+        <li><span>⚠️</span><div><b>Si se cancela con menos de 12 horas o no se conecta,</b> la clase se descuenta de su plan.</div></li>
         <li><span>⏱️</span><div>Cada clase dura <b>50 minutos</b>.</div></li></ul><button class="btn k block lg" id="vb-go">Entendido, reservar →</button>`, { x: true });
     $('#vb-go', mm).onclick = () => { mm.remove(); vipBooking(); };
   }
@@ -345,9 +345,9 @@
       const d = M.modal(`<div class="ct-m"><p class="ct-tt">${esc(x.name)}</p><p class="ct-vp">Clase con profe · 50 minutos</p>${body}</div>`, { x: true }); d.classList.add('ct-mo');
       const bk = d.querySelector('[data-fx="book"]'); if (bk) bk.onclick = () => { d.remove(); book(x.n); };
       const cx = d.querySelector('[data-fx="cancel"]'); if (cx) cx.onclick = () => { const late = msOf(c) - Date.now() < 12 * 3600e3;
-        const q = M.modal(`<div class="ct-m"><h3>¿Cancelar la clase de ${esc(k.first || '')}?</h3>${late ? '<p class="ct-sub">⚠️ Faltan <b>menos de 12 horas</b>. Si cancelas ahora, esta clase <b>se descuenta de su plan y no será repuesta</b>.</p>' : '<p class="ct-sub">Estás a tiempo: se cancela <b>sin penalización</b> y la clase vuelve a su saldo.</p>'}<p class="ct-sub">Su profe recibe el aviso.</p><div class="ct-two"><button type="button" class="btn k" id="fx-y">Sí, cancelar</button><button type="button" class="btn w" id="fx-n">No</button></div></div>`, { x: true }); q.classList.add('ct-mo');
-        q.querySelector('#fx-n').onclick = () => q.remove();
-        q.querySelector('#fx-y').onclick = async (e) => { e.currentTarget.disabled = true; const rr = await MRAC.call('vipCancel', { code: k.code, classId: c.id }).catch(() => ({ ok: false })); q.remove();
+        const q = M.modal(`<div class="ct-m"><h3>¿Cancelar la clase de ${esc(k.first || '')}?</h3>${late ? '<p class="ct-sub">⚠️ Faltan <b>menos de 12 horas</b>. Si cancelas ahora, esta clase <b>se descuenta de su plan y no será repuesta</b>.</p>' : '<p class="ct-sub">Estás a tiempo: se cancela <b>sin penalización</b> y la clase vuelve a su saldo.</p>'}<p class="ct-sub">Su profe recibe el aviso.</p><div class="cx-nt"><label for="cx-why">Cuéntale al profe por qué <span>(opcional)</span></label><textarea id="cx-why" maxlength="150" rows="2" placeholder="Escribe aquí (opcional)"></textarea><small><span>0</span> / 150</small></div><div class="ct-two"><button type="button" class="btn k" id="fx-y">Sí, cancelar</button><button type="button" class="btn w" id="fx-n">No</button></div></div>`, { x: true }); q.classList.add('ct-mo');
+        const cxw = (m) => { const t = m.querySelector('#cx-why'), n = m.querySelector('.cx-nt small span'); if (t && n) t.oninput = () => { n.textContent = t.value.length; }; }; cxw(q); q.querySelector('#fx-n').onclick = () => q.remove();
+        q.querySelector('#fx-y').onclick = async (e) => { e.currentTarget.disabled = true; const rr = await MRAC.call('vipCancel', { code: k.code, classId: c.id, fcode: 1, note: ((q.querySelector('#cx-why') || {}).value || '').trim().slice(0, 150) }).catch(() => ({ ok: false })); q.remove();
           if (rr && rr.ok) { d.remove(); again(); M.toast(rr.late ? 'Clase cancelada. Se descontó de su plan (menos de 12 horas).' : 'Clase cancelada sin penalidad. La clase volvió a su saldo ✅'); try { window.__famReload && window.__famReload(); } catch (er) { } }
           else M.toast(rr && rr.err === 'started' ? 'La clase ya empezó: no se puede cancelar.' : 'No se pudo cancelar.'); }; }; });
   }
