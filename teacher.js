@@ -31,7 +31,7 @@
   /* ---------- utilidades de UI ---------- */
   function toast(msg, bad) { const t = document.createElement('div'); t.className = 'tp-toast' + (bad ? ' bad' : ''); t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('on')); setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 300); }, 3200); }
   function modal(html) { const m = document.createElement('div'); m.className = 'tp-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.innerHTML = `<div class="tp-modal-card card">${html}</div>`; document.body.appendChild(m); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) m.remove(); }); return m; }
-  const errText = (e) => ({ offline: 'El portal no está conectado a la nube.', network: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.', auth: 'Tu sesión no es válida. Vuelve a entrar.', booked: 'Ese espacio ya fue reservado por un estudiante.', started: 'La clase ya empezó: no se puede cancelar.', reason: 'Escribe el motivo de la cancelación.', doc: 'Escribe tu cédula y el lugar de expedición.', state: 'Esta clase ya no está programada.', notfound: 'No encontramos ese registro.' }[e] || 'Algo salió mal (' + e + '). Inténtalo de nuevo.');
+  const errText = (e) => ({ early: 'Aún no han pasado 15 minutos desde el inicio de la clase.', offline: 'El portal no está conectado a la nube.', network: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.', auth: 'Tu sesión no es válida. Vuelve a entrar.', booked: 'Ese espacio ya fue reservado por un estudiante.', started: 'La clase ya empezó: no se puede cancelar.', reason: 'Escribe el motivo de la cancelación.', doc: 'Escribe tu cédula y el lugar de expedición.', state: 'Esta clase ya no está programada.', notfound: 'No encontramos ese registro.' }[e] || 'Algo salió mal (' + e + '). Inténtalo de nuevo.');
   async function api(action, extra) {
     const r = await MR.call(action, Object.assign({ tcode: S.tcode, pin: S.pin }, extra || {}));
     if (!r.ok && r.err === 'auth') { logout(); toast(errText('auth'), true); }
@@ -171,7 +171,7 @@
       ['present', 'Antes de cada clase', 'En <b>Mis clases</b> toca <b>👤 Ficha</b>: ves el nivel del estudiante, el tema que quiere reforzar y el resumen de sus clases anteriores con otros profes (resultado, qué reforzar y la pizarra). Prepara tu clase con eso.', 'classes'],
       ['watch', 'Puntualidad', 'Conéctate <b>a la hora exacta</b>. La clase dura 50 minutos desde la hora reservada: si el estudiante llega tarde, no se extiende (9:00 → termina 9:50). Si a los <b>15 minutos</b> no se ha conectado, puedes retirarte y marcas <b>No asistió</b>.', null],
       ['pointside', 'Durante la clase', 'Entra desde <b>Mis clases → Entrar a la clase</b> (se activa 5 minutos antes). La clase en vivo te guía paso a paso: qué hacer, audio, respuesta esperada, <b>pizarra</b> y reloj de 50 minutos. Practica antes en <b>Herramientas → Clases en vivo</b>. Haz que el estudiante hable la mayor parte del tiempo.', null],
-      ['present', 'Después de cada clase', 'Al terminar la clase en vivo, el resumen y la pizarra se guardan solos en la <b>ficha del estudiante</b> y puedes marcarla como <b>Dictada</b> ahí mismo. Si no asistió, márcala como <b>No asistió</b> en Mis clases. El estudiante lo ve y el próximo profe sabe qué se vio.', 'classes'],
+      ['present', 'Después de cada clase', 'Al terminar la clase en vivo, el resumen y la pizarra se guardan solos en la <b>ficha del estudiante</b>. Desde el minuto 15 tocas <b>«Terminar la clase»</b> y eliges <b>«Se dictó»</b> o <b>«No se dictó»</b>. Si se te olvida, la marcas en Mis clases.', 'classes'],
       ['pointside', 'Chat con estudiantes', 'En el <b>Chat con estudiantes</b> (menú Mi cuenta) respondes dudas y tareas. Responde con amabilidad y dentro del horario de la escuela.', null],
       ['watch', 'Si no te conectas', `El estudiante puede reportarlo con "Mi profe no se conectó". Si se confirma, la clase vuelve a su saldo y se descuentan <b>${cop(R.penalty || 10000)}</b> de tu pago. Si tienes un imprevisto, avisa a administración lo antes posible.`, null],
       ['thumbs', 'Tus pagos', `No hay sueldo fijo: se paga cada mes por clase. Clase dictada: <b>${cop(R.rate || 21800)}</b>. Si te conectas, esperas 15 minutos y el estudiante no llega: <b>${cop(R.noshow || 10000)}</b>. Las canceladas y no dictadas no se pagan. Revisa tu detalle en <b>Mis pagos</b>.`, 'pay'],
@@ -394,7 +394,7 @@
     return `<div class="tpn"><span class="tpn-h">PLAN DE CLASES · PLAN ${cp.n || 1}</span><p class="tpn-pg">Su plan: <b>${vis} de ${cp.items.length}</b> temas vistos</p><div class="fx-lg"><span><i class="fx-ic v">${FXI('v')}</i>Visto</span><span><i class="fx-ic x">${FXI('s')}</i>Esta clase</span><span><i class="fx-ic p">${FXI('p')}</i>Pendiente</span></div><div class="tpn-pl">${cp.items.map((x, i) => { const h = (window.MRTH && MRTH.get && MRTH.get(x[0], x[1], st.ag || 'adult')) || {}; const now = cur && cur.m === x[0] && cur.t === x[1] && !x[2]; return `<div class="tpn-r${x[2] ? ' ok' : now ? ' nx' : ''}"><span class="n">${i + 1}</span><span class="t"><b>${esc(gName(x[0], x[1]) || h.s || '')}</b><small>Módulo ${x[0]}${h.s ? ' · ' + esc(h.s) : ''}${x[2] ? ' · visto el ' + dd(x[2]) : ''}</small></span><i class="fx-ic ${x[2] ? 'v' : now ? 'x' : 'p'}" title="${x[2] ? 'Visto' : now ? 'Esta clase' : 'Pendiente'}">${FXI(x[2] ? 'v' : now ? 's' : 'p')}</i></div>`; }).join('')}</div></div>`;
   }
   function classRow(c, opt) {
-    const r = rel(c.date), link = meetOf(c), canMark = c.status === 'scheduled' && c.date <= today();
+    const r = rel(c.date), link = meetOf(c), canMark = c.status === 'scheduled' && (c.date < today() || (c.date === today() && endHM(c.time, c.duration) <= nowHM())); /* v932: se marca solo cuando la clase terminó */
     return `<li class="tp-cls${r === 'Hoy' ? ' today' : r === 'Mañana' ? ' tomorrow' : ''}" data-cid="${esc(c.id)}">
       <div class="tp-cls-when"><b>${r || dLabel(c.date)}</b><span>${r ? dLabel(c.date) + ' · ' : ''}${h12(c.time)} – ${h12(endHM(c.time, c.duration))}</span>${stuTz(c)}</div>
       ${opt && opt.acc && c.type === 'vip' ? `<div class="tp-cls-what tp-cls-min">${fcNote(c)}${c.topic && /^El profe elige el tema/.test(c.topic) ? pkBlock(c.topic, c) : c.topt && REPICK.has(c.id) ? pkBlock(c.topt, c) : c.topt ? pkDone(c) : ''}</div>` /* v931: en «Mis clases» solo Ficha y Cancelar; tema, objetivo y nota van en la Ficha */ : `<div class="tp-cls-what">${fcNote(c)}${typeBadge(c)} ${opt && opt.acc ? '' : statusBadge(c)}<div class="tp-cls-who">${whoOf(c)}${c.type === 'vip' && !(opt && opt.acc) ? ' ' + agTag(c.students[0]) : ''}</div>${c.type === 'vip' ? agTip(c.students[0]) : ''}${c.topic && c.type !== 'club' && planOf(c) ? planCard(c) : c.topic && c.type !== 'club' ? (/^El profe elige el tema/.test(c.topic) ? pkBlock(c.topic, c) : c.topt && REPICK.has(c.id) ? pkBlock(c.topt, c) : c.topt ? pkDone(c) : `<small class="muted">${esc(TLB(c.topic))}</small>`) : ''}${(() => { const q = window.MRTH && c.type !== 'club' && !c.topt && c.topic && !planOf(c) && MRTH.parse(c.topic); if (!q) return ''; const st = (D && D.students[String(c.students[0] || '').toUpperCase()]) || {}; return MRTH.html(q.m, q.t, st.ag || 'adult', 't', { ex: 1, g: 1 }); })()}
@@ -404,7 +404,7 @@
         ${c.status === 'scheduled' && (c.date > today() || (c.date === today() && endHM(c.time, c.duration) > nowHM())) ? (c.type === 'vip' ? (c.date === today() ? `<a class="btn k sm" href="clase-en-vivo.html?c=${encodeURIComponent(c.id)}&rol=profe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h11a2 2 0 0 1 2 2v1.6l3.4-2.3A1 1 0 0 1 22 8.1v7.8a1 1 0 0 1-1.6.8L17 14.4V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg> Entrar a la clase</a><small class="muted tp-live-n">Se activa 5 min antes</small>` : (opt && opt.acc ? '' : '<small class="muted">El botón para entrar aparece el día de la clase</small>')) : '') : ''}
         ${c.type === 'vip' && c.students.length && ['cancelled', 'latecancel', 'tlate'].indexOf(c.status) < 0 ? `<button class="btn w sm" data-board="${esc(c.id)}">👤 Ficha</button>` : ''}
         ${c.type === 'vip' && c.status === 'scheduled' && (c.date > today() || (c.date === today() && c.time > nowHM())) ? `<button class="btn w sm tp-cbtn" data-tcancel="${esc(c.id)}">Cancelar clase</button>` : ''}
-        ${canMark ? `<button class="btn ok sm" data-mark="${esc(c.id)}">✓ Marcar como dictada</button><button class="btn w sm" data-noshow="${esc(c.id)}">No asistió</button>` : ''}
+        ${canMark ? `<button class="btn ok sm" data-mark="${esc(c.id)}">✓ Se dictó</button><button class="btn w sm" data-noshow="${esc(c.id)}">No se dictó</button>` : ''}
       </div></li>`;
   }
   function bindMarks(root) {
@@ -412,12 +412,7 @@
     $$('[data-noshow]', root).forEach((b) => b.onclick = () => markDialog(b.dataset.noshow, 'noshow'));
     $$('[data-board]', root).forEach((b) => b.onclick = () => boardDialog(b.dataset.board));
     $$('[data-tcancel]', root).forEach((b) => b.onclick = () => cancelDialog(b.dataset.tcancel));
-    // 📱 celular: «Entrar a la clase» visible; Tablero y Cancelar se despliegan con «Más opciones»
-    $$('.tp-cls-act', root).forEach((a) => { if (a.querySelector('.tp-more')) return; const xs = [...a.querySelectorAll('[data-board],[data-tcancel]')]; if (!xs.length || !a.querySelector('a.btn.k')) return;
-      const box = document.createElement('div'); box.className = 'tp-more'; xs.forEach((x) => box.appendChild(x));
-      const t = document.createElement('button'); t.type = 'button'; t.className = 'btn w sm tp-moreb'; t.textContent = 'Más opciones ▾';
-      t.onclick = () => { const on = a.classList.toggle('open'); t.textContent = on ? 'Menos opciones ▴' : 'Más opciones ▾'; };
-      a.appendChild(t); a.appendChild(box); });
+    /* v932: sin «Más opciones»: Ficha y Cancelar siempre a la vista, lado a lado */
   }
   // 🧑‍🏫 pizarra digital: elegir la clase (para guardarla en su tablero) o usarla libre
   function pzPick() {
@@ -516,7 +511,7 @@
     { const hd = $('.tp-head'), dd = hd && hd.querySelector('.tp-dds'); if (dd && !hd.querySelector('.tp-hs')) dd.insertAdjacentHTML('beforebegin', `<div class="tp-hs"><div><b>${+D.stats.taughtMonth || 0}</b><span>clases dictadas este mes</span></div><div><b>${up.length}</b><span>${up.length === 1 ? 'próxima clase' : 'próximas clases'}</span></div></div>`); } // v672: las cifras van en el saludo
     el.innerHTML = `
       ${'' /* v845: sin calificación ni puesto: los profes se muestran por disponibilidad, no por estrellas */}
-      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>📌 Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} sin marcar.</b><span>Márcalas como dictada o «No asistió».</span><button class="btn k sm" id="tp-pendb">Ver ${pend.length > 1 ? 'cuáles' : 'cuál'}</button></div><ul class="tp-acc-p tp-pendl" hidden>${pend.map((c) => accRow(c, false, true)).join('')}</ul>` : ''}
+      ${pend.length ? `<div class="tp-alert warn tp-pend"><b>📌 Tienes ${pend.length} clase${pend.length > 1 ? 's' : ''} sin marcar.</b><span>Márcalas: «Se dictó» o «No se dictó».</span><button class="btn k sm" id="tp-pendb">Ver ${pend.length > 1 ? 'cuáles' : 'cuál'}</button></div><ul class="tp-acc-p tp-pendl" hidden>${pend.map((c) => accRow(c, true, true)).join('')}</ul>` : ''}
       <div class="card tp-card"><div class="tp-card-h"><h2>Mis clases</h2><small class="muted">hora Colombia</small></div>
         ${D.classes.length ? wkHTML(D.classes) : `<div class="tp-empty"><img src="mra-think.webp" alt="" width="110" height="110"><p>No tienes clases programadas.${free ? '' : ' Agrega espacios en <b>Mi disponibilidad</b> para que tus estudiantes Premium reserven clases individuales.'}</p></div>`}
       </div>
@@ -541,7 +536,7 @@
     if (!wkSel || days.indexOf(wkSel) < 0) wkSel = wkOff === 0 ? days[0] : days[days.length - 1];
     const canBack = wkOff > -10, canFwd = wkOff < 0;
     const arr = (dir, on) => `<button type="button" class="cw-nav" data-wn="${dir}"${on ? '' : ' disabled'} aria-label="${dir < 0 ? 'Días anteriores' : 'Días siguientes'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${dir < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"/></svg></button>`;
-    return `<div class="cw-wk"><p class="cw-wt">${wkOff === 0 ? 'Hoy y tus próximos días' : 'Días anteriores'}</p><div class="cw-row">${arr(-1, canBack)}<div class="cw-ds">${days.map((d) => { const x = new Date(d + 'T12:00:00Z'), k = n(d); return `<button type="button" class="cw-d${d === t0 ? ' hoy' : ''}${d < t0 ? ' pas' : ''}${d === wkSel ? ' on' : ''}" data-wk="${d}"><span>${d === t0 ? 'HOY' : WKD[x.getUTCDay()]}</span><b>${x.getUTCDate()}</b><i class="cw-n${k ? '' : ' no'}" aria-label="${k ? k + (k > 1 ? ' clases' : ' clase') : 'Sin clases'}">${k || ''}</i></button>`; }).join('')}</div>${arr(1, canFwd)}</div><p class="cw-dl"></p></div><ul class="tp-acc-l">${all.filter((c) => days.indexOf(c.date) >= 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map((c) => accRow(c, c.date < t0 || c.status !== 'scheduled')).join('')}</ul><p class="cw-emp" hidden>No tienes clases este día.</p>`;
+    return `<div class="cw-wk"><p class="cw-wt">${wkOff === 0 ? 'Hoy y tus próximos días' : 'Días anteriores'}</p><div class="cw-row">${arr(-1, canBack)}<div class="cw-ds">${days.map((d) => { const x = new Date(d + 'T12:00:00Z'), k = n(d); return `<button type="button" class="cw-d${d === t0 ? ' hoy' : ''}${d < t0 ? ' pas' : ''}${d === wkSel ? ' on' : ''}" data-wk="${d}"><span>${d === t0 ? 'HOY' : WKD[x.getUTCDay()]}</span><b>${x.getUTCDate()}</b><i class="cw-n${k ? '' : ' no'}" aria-label="${k ? k + (k > 1 ? ' clases' : ' clase') : 'Sin clases'}">${k || ''}</i></button>`; }).join('')}</div>${arr(1, canFwd)}</div><p class="cw-dl"></p></div><ul class="tp-acc-l">${all.filter((c) => days.indexOf(c.date) >= 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map((c) => accRow(c, c.date < t0 || c.status !== 'scheduled' || (c.date === t0 && endHM(c.time, c.duration) <= nowHM()))).join('')}</ul><p class="cw-emp" hidden>No tienes clases este día.</p>`;
   }
   function wkBind(el) {
     const sel = (d) => { wkSel = d; const x = new Date(d + 'T12:00:00Z'); let k = 0; $$('.tp-acc-l>.tp-acc', el).forEach((li) => { const on = li.dataset.d === d; li.hidden = !on; if (on) k++; }); $$('.cw-d', el).forEach((b) => b.classList.toggle('on', b.dataset.wk === d)); const dl = $('.cw-dl', el); if (dl) dl.textContent = `${WKL[x.getUTCDay()]} ${x.getUTCDate()} de ${WKM[x.getUTCMonth()]}${k ? '' : ' · sin clases'}`; /* v926: solo el día */ const e = $('.cw-emp', el); if (e) e.hidden = k > 0; };
@@ -598,7 +593,7 @@
         <button class="tp-segb${clsView === 'up' ? ' on' : ''}" data-v="up" role="tab" aria-selected="${clsView === 'up'}">Próximas (${up.length})</button>
         <button class="tp-segb${clsView === 'past' ? ' on' : ''}" data-v="past" role="tab" aria-selected="${clsView === 'past'}">Pasadas · 60 días (${past.length})</button>
       </div>
-      ${pend ? `<div class="tp-alert warn">📌 <b>${pend}</b> clase${pend > 1 ? 's' : ''} de hoy o anteriores sin marcar. Usa <b>“Marcar como dictada”</b> o <b>“No asistió”</b>.</div>` : ''}
+      ${pend ? `<div class="tp-alert warn">📌 <b>${pend}</b> clase${pend > 1 ? 's' : ''} de hoy o anteriores sin marcar. Usa <b>«Se dictó»</b> o <b>«No se dictó»</b>.</div>` : ''}
       <div class="card tp-card">${list.length ? `<ul class="tp-list">${list.map((c) => classRow(c, { notes: true })).join('')}</ul>` : `<div class="tp-empty"><img src="mra-shrug.webp" alt="" width="110" height="110"><p>${clsView === 'up' ? 'No tienes clases próximas.' : 'No hay clases en los últimos 60 días.'}</p></div>`}</div>`;
     $$('.tp-subtabs .tp-segb', el).forEach((b) => b.onclick = () => { clsView = b.dataset.v; classes(el); });
     bindMarks(el);
@@ -607,14 +602,14 @@
     const c = D.classes.find((x) => x.id === id); if (!c) return;
     const done = status === 'done';
     const m = modal(`<button class="tp-x" data-x aria-label="Cerrar">✕</button>
-      <h3 class="tp-mkc">${done ? '✓ Marcar como dictada' : 'Registrar inasistencia'}</h3>
+      <h3 class="tp-mkc">${done ? '✓ Se dictó' : 'No se dictó'}</h3>
       <p class="muted tp-mkc">${typeBadge(c)} ${dLabel(c.date, true)} · ${h12(c.time)} (hora Colombia)</p>
       ${done ? `<div class="tp-l">Asistencia</div><div class="tp-att">${c.students.length ? c.students.map((code) => `<label class="tp-attrow"><input type="checkbox" data-code="${esc(String(code).toUpperCase())}" checked><span>${esc(studentName(code))}</span><small>${esc(code)}</small></label>`).join('') : '<p class="muted">Esta clase no tiene estudiantes asignados.</p>'}</div>`
         : `<p class="tp-mkc">${c.type === 'vip' ? `Se registrará que <b>${esc(studentName(c.students[0] || ''))}</b> no se presentó a la clase.` : 'Se registrará que <b>ningún estudiante</b> se presentó a la clase.'}</p>`}
       <label class="tp-l tp-mkc" for="tp-notes">Notas de la clase <small class="muted">(opcional)</small></label>
       <textarea class="inp tp-inp" id="tp-notes" rows="3" maxlength="800" placeholder="${done ? 'Tema visto, avances, tareas…' : 'Ej: esperé 15 minutos, le escribí por WhatsApp…'}">${esc(c.notes || '')}</textarea>
       <p class="tp-payinfo">💰 ${done ? 'Clase dictada: se paga ' + COP((D.pay && D.pay.cur && D.pay.cur.rate) || 21800) : 'Si te conectaste y el estudiante no llegó, se pagan ' + COP((D.pay && D.pay.cur && D.pay.cur.noshowRate) || 10000)}. Al guardar, les llega un aviso al estudiante, a ti y a administración.</p>
-      <div class="row tp-mbtns"><button class="btn w" data-x>Cancelar</button><button class="btn ${done ? 'ok' : 'k'}" id="tp-msave">${done ? 'Guardar clase dictada ✓' : 'Guardar: no asistió'}</button></div>`);
+      <div class="row tp-mbtns"><button class="btn w" data-x>Cancelar</button><button class="btn ${done ? 'ok' : 'k'}" id="tp-msave">${done ? 'Guardar: se dictó ✓' : 'Guardar: no se dictó'}</button></div>`);
     $('#tp-msave', m).onclick = async () => {
       const attendance = {}; c.students.forEach((code) => { attendance[String(code).toUpperCase()] = false; });
       if (done) $$('[data-code]', m).forEach((x) => { attendance[x.dataset.code] = x.checked; });
