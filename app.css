@@ -12670,3 +12670,21 @@ html body .fr-pg .wrap.t2 .t2-grid{grid-template-columns:repeat(2,minmax(0,1fr))
 .lp-pn.gift{color:#0D2461!important;font-style:normal!important;font-weight:600!important}
 @media(min-width:900px){.fm-offl{grid-column:2;margin-top:4px}}
 .fm-offl{order:4}
+/* v922 · Nota para el profe en «Revisa la reserva» */
+.nt-w{grid-column:1/-1;width:100%;margin:8px 0 10px;text-align:center}
+.nt-add{display:none;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;background:#fff;border:1px dashed #9fb3d6;border-radius:12px;padding:10px 12px;color:#0D2461;font:700 14px var(--fh);cursor:pointer}
+.nt-add span,.nt-box b span{color:#6b7a99;font-weight:500}
+.nt-box{border:1px solid #dfe6f2;border-radius:14px;padding:10px 12px;background:#f7f9fd;text-align:center}
+.nt-box b{display:block;color:#0D2461;font:700 14.5px var(--fh);margin-bottom:2px}
+.nt-box small{display:block;color:#6b7a99;font-size:12.5px;margin-bottom:6px;letter-spacing:normal;text-transform:none}
+.nt-box textarea{display:block;width:100%;box-sizing:border-box;height:60px;border:1px solid #c9d5ea;border-radius:10px;padding:7px 10px;font:500 14px inherit;font-family:inherit;color:#0D2461;resize:none;text-align:left}
+.nt-box textarea:focus{outline:none;border-color:#0D2461}
+.nt-c{text-align:right;font-size:11.5px;color:#6b7a99;margin:2px 0 0}
+@media(max-width:699px){.nt-add{display:block;text-align:center;line-height:1.35}.nt-box{display:none}.nt-open .nt-add{display:none}.nt-open .nt-box{display:block}.nt-open .vb-tpi,.nt-open .vb-fly,.nt-open .rv2-el,.nt-open .rv2-ex{display:none!important}.nt-box small{display:none}}
+/* v922 · Ficha del estudiante (profe): tema de esta clase y nota al reservar */
+.fi-tp{margin:4px 0 10px;padding:12px 14px;border:1px solid #c9d5ea;background:#fff;border-radius:14px;text-align:center}
+.fi-tp small{display:block;color:#6b7a99;font-size:12px;font-weight:700;letter-spacing:.05em}
+.fi-tp b{display:block;color:#0D2461;font:800 18px var(--fh);margin-top:2px}
+.fi-nt{margin:10px 0 14px;padding:12px 14px;border:1px solid #f3c7c7;background:#fff6f6;border-radius:14px;text-align:center}
+.fi-nt b{display:block;color:#E84040;font:800 14px var(--fh);margin-bottom:4px}
+.fi-nt p{margin:0;color:#0D2461;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
