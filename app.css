@@ -12742,3 +12742,6 @@ html body .ft-bts>button{box-sizing:border-box;min-height:40px}
 /* v932: orden de botones de la clase: Entrar → Se dictó / No se dictó → Ficha / Cancelar */
 html body .cw-acc .tp-acc-b .tp-cls-act>a.btn.k,html body .cw-acc .tp-acc-b .tp-cls-act>small{order:-3}
 html body .cw-acc .tp-acc-b .tp-cls-act>[data-mark],html body .cw-acc .tp-acc-b .tp-cls-act>[data-noshow]{order:-2}
+/* v932: «Tu clase está en curso · y 2 clases más reservadas» no se sale de la tarjeta: baja de línea entre las dos partes */
+html body #pt-nc.nb .nb-s .pt-nc-c{white-space:normal!important}
+html body .pt-nc-c .nc-w{white-space:nowrap;display:inline-block;max-width:100%}
