@@ -749,6 +749,7 @@
     return `<div class="tp-nv-i"><span class="ic">${I('bell')}</span><b>${esc(t.replace(/^[^A-Za-zÁÉÍÓÚÑ¡¿]+/, ''))}</b><span>${esc(who)} · ${esc(fmtCls(c))}</span></div>`;
   }
   function popNew() {
+    return; /* v924: sin ventana «Tienes una novedad»: las novedades quedan en la campanita y en el calendario */
     if (!D || document.querySelector('.tp-modal')) return;
     const nw = (D.notifications || []).filter(n => !n.read && (n.type === 'vip' || n.type === 'club') && !POPPED.has(n.id)); if (!nw.length) return;
     nw.forEach(n => POPPED.add(n.id));
